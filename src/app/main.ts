@@ -9,7 +9,7 @@ import { initSquish } from "../ui/fx.ts";
 import * as M from "../models.ts";
 import { DEFAULT_GOAL, membersOf, places, progressToGoal, type Classroom, type Kid } from "./model.ts";
 import { PREK_ID } from "./prek.ts";
-import { actions, avatar, backends, closeModal, currentKid, currentModalKey, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
+import { actions, avatar, backends, closeModal, currentKid, currentModalKey, download, fail, field, modal, passwordField, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
 import { curriculumView, llm, showSkillModal } from "./curriculum.ts";
 import { treesView } from "./trees.ts";
 import { todayLessons, weekView } from "./week.ts";
@@ -234,7 +234,7 @@ function settingsView(): Child[] {
     h("section", { class: "card" }, h("div", { class: "stack" },
       h("h2", null, "AI helper (optional)"),
       h("p", { class: "muted" }, "Used only when you press Suggest. It sends the skill and an age, never a child's name. The key stays in this browser."),
-      field("Service", provider), field("Model", model), field("Address", base), field("API key", key),
+      field("Service", provider), field("Model", model), field("Address", base), field("API key", passwordField(key)),
       actions(h("button", { class: "btn", onclick: () => {
         const all = llm.getConfig();
         llm.saveConfig({ ...all, providerId: provider.value, providers: { ...all.providers, [provider.value]: { model: model.value.trim(), baseUrl: base.value.trim(), apiKey: key.value.trim() } } });

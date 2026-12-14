@@ -1,5 +1,5 @@
 // Shared browser helpers and app state for the teacher and child screens.
-import { h } from "../ui/dom.ts";
+import { h, s } from "../ui/dom.ts";
 import { createStore, emptyData } from "./store.ts";
 import { createBackends, type Backend } from "./backends/index.ts";
 import { adopt, sync } from "./sync.ts";
@@ -147,6 +147,30 @@ export const closeModal = (silent = false) => {
   if (silent) { modalCloseHook = null; modalKey = ""; }
   if (d.open) d.close();
 };
+
+/**
+ * Wraps a password input with a show/hide eye button inside the field on the right.
+ * Only the input's type changes; its autocomplete and other attributes stay as they are.
+ */
+export function passwordField(input: HTMLInputElement): HTMLElement {
+  const icon = (shown: boolean) => s("svg", { class: "ico", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
+    s("path", { d: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" }),
+    s("circle", { cx: 12, cy: 12, r: 3 }),
+    shown ? s("path", { d: "M4 4l16 16" }) : null);
+  const btn = h("button", { type: "button", class: "pw-toggle", "aria-label": "Show password", "aria-pressed": "false" }, icon(false));
+  if (input.id) btn.setAttribute("aria-controls", input.id);
+  btn.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-pressed", String(show));
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    btn.replaceChildren(icon(show));
+  });
+  // Keep typing focus (and the caret) in the field when the button is clicked.
+  btn.addEventListener("mousedown", (e) => e.preventDefault());
+  input.classList.add("pw-input");
+  return h("span", { class: "pw-wrap" }, input, btn);
+}
 
 export const field = (label: string, input: HTMLElement) => h("label", { class: "f" }, label, input);
 

@@ -4,7 +4,7 @@ import { qrCanvas } from "../ui/qr.ts";
 import type { Backend } from "./backends/index.ts";
 import { agentPrompt } from "./agent-prompt.ts";
 import { makeConnectLink, parseConnectInput } from "./connect.ts";
-import { actions, backends, enter, fail, field, joinShared, leaveShared, modal, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
+import { actions, backends, enter, fail, field, joinShared, leaveShared, modal, passwordField, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
 import { isTeacherRoute, navigate } from "./router.ts";
 
 const SWAP = "You can switch at any time in Settings. Your children and curriculums come with you.";
@@ -439,8 +439,8 @@ export function authView(backend: Backend): Child[] {
         h("p", null, unlocking ? "Sign in to accept the invite." : "You've been invited to teach together. Use your own email and a password of your own."),
         h("button", { class: "btn ghost sm", type: "button", onclick: () => { dropInvite(); state.render(); } }, "Ignore the invite")) : null,
       unlocking ? [savedUser, h("p", { class: "muted" }, account.label)] : field(backend.identity.label, who),
-      field("Password", pw),
-      creating ? field("Password again", pw2) : null,
+      field("Password", passwordField(pw)),
+      creating ? field("Password again", passwordField(pw2)) : null,
       go,
       !unlocking && backend.signIn ? h("button", { class: "btn ghost sm", type: "button", onclick: () => { wantsSignIn = creating; state.render(); } },
         creating ? "I already have an account" : "Create a new account") : null,
@@ -477,7 +477,7 @@ export function recoverModal(backend: Backend): void {
     }
     const code = h("input", { placeholder: "xxxx-xxxx-xxxx", autocapitalize: "off" });
     const pw = h("input", { type: "password", autocomplete: "new-password" });
-    body.append(field("Recovery code", code), field("New password", pw), actions(
+    body.append(field("Recovery code", code), field("New password", passwordField(pw)), actions(
       h("button", { class: "btn", onclick: async () => {
         if (pw.value.length < 6) return toast("Use at least 6 characters");
         try {
@@ -513,7 +513,7 @@ export function accountCards(backend: Backend): Child[] {
     deviceCard(backend),
     h("section", { class: "card" }, h("div", { class: "stack" },
       h("h2", null, "Password"),
-      field("Current password", oldPw), field("New password", newPw),
+      field("Current password", passwordField(oldPw)), field("New password", passwordField(newPw)),
       actions(h("button", { class: "btn", onclick: async () => {
         if (newPw.value.length < 6) return toast("Use at least 6 characters");
         try {

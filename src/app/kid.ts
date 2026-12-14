@@ -2,7 +2,7 @@
 import { h, type Child } from "../ui/dom.ts";
 import { burst } from "../ui/fx.ts";
 import { choices, doneOn, finish, mark, places, progressToGoal, safeColor, statusOf, type Kid, type SkillPlace } from "./model.ts";
-import { actions, avatar, backends, fail, field, modal, setUnlocked, state, store, toast } from "./ui.ts";
+import { actions, avatar, backends, fail, field, modal, passwordField, setUnlocked, state, store, toast } from "./ui.ts";
 import { recoverModal } from "./auth.ts";
 import { navigate } from "./router.ts";
 
@@ -67,7 +67,7 @@ function unlockModal(kid: Kid): void {
     };
     body.append(h("form", { method: "post", onsubmit: go },
       account ? field(backend.identity.label === "Email" ? "Teacher email" : "Teacher", user) : null,
-      field("Teacher password", pw),
+      field("Teacher password", passwordField(pw)),
       actions(
         submit,
         h("button", { class: "btn ghost", type: "button", onclick: close }, "Back"),
