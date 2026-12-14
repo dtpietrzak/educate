@@ -1,6 +1,6 @@
-# school
+# educate
 
-Live at **https://school.davidp.dev**
+Live at **https://edu.davidp.dev**
 
 A lifelong learning & homeschool manager shell built with **TypeScript + Vite** (PWA). No hardcoded learners or curriculums — create or import any person, load any custom branching skill-tree curriculum, personalize lessons with an LLM, seal immutable accomplishment records, and plug in your preferred storage backend.
 
