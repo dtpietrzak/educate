@@ -1,8 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Your own account: everything under it.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Teachers you invited: the children, classrooms and curriculums, nothing else.
+    match /users/{uid}/educate/{doc} {
+      allow read, write: if request.auth != null
+        && exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid));
+    }
+    // Joining takes an unexpired invite, and uses it up.
+    match /users/{uid}/members/{member} {
+      allow create: if request.auth != null && request.auth.uid == member
+        && request.resource.data.keys().hasOnly(['code', 'email'])
+        && request.resource.data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/users/$(uid)/invites/$(request.resource.data.code)).data.expires > request.time
+        && !existsAfter(/databases/$(database)/documents/users/$(uid)/invites/$(request.resource.data.code));
+      allow delete: if request.auth != null && request.auth.uid == member;
+    }
+    match /users/{uid}/invites/{code} {
+      allow delete: if request.auth != null
+        && !exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid)).data.code == code;
     }
   }
 }

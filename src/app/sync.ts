@@ -1,7 +1,7 @@
 // Two-way merge between the local copy and a plug-in's database, one document per child, curriculum or classroom.
 import { canonicalJson } from "../models.ts";
 import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
-import { mergeKid, type Data, type Store } from "./store.ts";
+import { emptyData, mergeKid, type Data, type Store } from "./store.ts";
 import type { Remote } from "./backends/types.ts";
 
 const safe = (id: string) => id.replace(/[^\w-]/g, "_");
@@ -65,4 +65,22 @@ export async function sync(store: Store, remote: Remote): Promise<boolean> {
     if (!same) await remote.put(key, json);
   }
   return changed;
+}
+
+/**
+ * After joining a shared space: take what is there, add what only this device has, and sync.
+ * Where both have the same thing, such as an edited Pre-K, the shared one is kept.
+ */
+export async function adopt(store: Store, remote: Remote, owner: string): Promise<void> {
+  const shared = merge(emptyData(owner), await remote.list());
+  const mine = store.data();
+  const add = <T extends { id: string }>(theirs: T[], own: T[]) =>
+    [...theirs, ...own.filter((x) => !shared.deleted[x.id] && !theirs.some((y) => y.id === x.id))];
+  store.replace({
+    ...shared,
+    kids: add(shared.kids, mine.kids),
+    curriculums: add(shared.curriculums, mine.curriculums),
+    classrooms: add(shared.classrooms, mine.classrooms),
+  });
+  await sync(store, remote);
 }

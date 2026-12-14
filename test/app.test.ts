@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { preK } from "../src/app/prek.ts";
@@ -5,8 +6,8 @@ import { forecast, trajectory, lessonsByWeek } from "../src/app/forecast.ts";
 import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
-import { parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
-import { sync } from "../src/app/sync.ts";
+import { FIRESTORE_RULES, parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
+import { adopt, sync } from "../src/app/sync.ts";
 
 const kid = (): Kid => ({ id: "k", name: "Test", birthdate: "2023-06-01", avatar: "", color: "#000000", curriculumId: "educate-prek", progress: {}, log: [] });
 
@@ -429,4 +430,30 @@ test("restore replaces an existing child's progress instead of merging newer loc
   // Restoring the backup should replace the child's progress back to s1 only.
   store.restore(snap);
   assert.deepEqual(Object.keys(store.data().kids[0].progress), ["s1"]);
+});
+
+test("joining a shared space keeps theirs and adds what is only yours", async () => {
+  const docs = new Map<string, string>();
+  const remote = {
+    list: async () => [...docs].map(([key, json]) => ({ key, json })),
+    put: async (key: string, json: string) => void docs.set(key, json),
+  };
+  const theirs = createStore(memory());
+  theirs.saveCurriculum(preK(), true);
+  theirs.saveKid({ ...kid(), id: "theirs" });
+  await sync(theirs, remote);
+
+  const mine = createStore(memory());
+  mine.saveCurriculum({ ...preK(), title: "My copy" });
+  mine.saveKid({ ...kid(), id: "mine" });
+  await adopt(mine, remote, "shared");
+  assert.equal(mine.data().owner, "shared");
+  assert.deepEqual(mine.data().kids.map((k) => k.id).sort(), ["mine", "theirs"]);
+  assert.deepEqual(mine.data().curriculums.map((c) => c.title), [preK().title]);
+  await sync(theirs, remote);
+  assert.equal(theirs.data().kids.length, 2);
+});
+
+test("the rules shown in the app match firestore.rules", () => {
+  assert.equal(FIRESTORE_RULES, readFileSync(new URL("../firestore.rules", import.meta.url), "utf8").trimEnd());
 });

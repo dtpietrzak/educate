@@ -1,22 +1,45 @@
 // Your own Firebase project: Email/Password sign-in and Cloud Firestore, over REST (no SDK).
 import { derive, randomHex } from "./crypto.ts";
-import type { Backend, BackendContext, RemoteDoc } from "./types.ts";
+import type { Backend, BackendContext, RemoteDoc, Sharing } from "./types.ts";
 
 const CONFIG = "educate:t1:firebase:config";
 const SESSION = "educate:t1:firebase:session";
+const INVITE_DAYS = 7;
 
 interface Config { apiKey: string; projectId: string }
 interface Session {
   uid: string; email: string; idToken: string; refreshToken: string; expiresAt: number;
   /** Lets the password unlock the teacher view while offline. */
   salt: string; hash: string;
+  /** Another teacher's account whose data this one shares. */
+  space?: string;
 }
 
 export const FIRESTORE_RULES = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Your own account: everything under it.
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Teachers you invited: the children, classrooms and curriculums, nothing else.
+    match /users/{uid}/educate/{doc} {
+      allow read, write: if request.auth != null
+        && exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid));
+    }
+    // Joining takes an unexpired invite, and uses it up.
+    match /users/{uid}/members/{member} {
+      allow create: if request.auth != null && request.auth.uid == member
+        && request.resource.data.keys().hasOnly(['code', 'email'])
+        && request.resource.data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/users/$(uid)/invites/$(request.resource.data.code)).data.expires > request.time
+        && !existsAfter(/databases/$(database)/documents/users/$(uid)/invites/$(request.resource.data.code));
+      allow delete: if request.auth != null && request.auth.uid == member;
+    }
+    match /users/{uid}/invites/{code} {
+      allow delete: if request.auth != null
+        && !exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid)).data.code == code;
     }
   }
 }`;
@@ -71,9 +94,23 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     `https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${encodeURIComponent(config().apiKey)}`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+  const database = () => `projects/${config().projectId}/databases/(default)/documents`;
+  const api = (path: string) => `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(config().projectId)}/databases/(default)/documents${path}`;
+  const bearer = (idToken: string) => ({ "Content-Type": "application/json", Authorization: `Bearer ${idToken}` });
+
+  /** The shared space this account joined, if any. Kept in the account so every device finds it. */
+  async function joinedSpace(uid: string, idToken: string): Promise<string | undefined> {
+    let res: Response;
+    try { res = await fetch(api(`/users/${uid}/link/space`), { headers: bearer(idToken) }); } catch { throw new OfflineError("Can't reach Firebase. Check your connection."); }
+    if (res.status === 404) return undefined;
+    if (!res.ok) throw new Error("Firestore refused access. Publish the security rules from setup.");
+    return ((await res.json()) as any).fields?.space?.stringValue || undefined;
+  }
+
   async function remember(email: string, password: string, r: any): Promise<void> {
     const salt = randomHex(16);
     keep({
+      space: await joinedSpace(r.localId, r.idToken),
       uid: r.localId, email, idToken: r.idToken, refreshToken: r.refreshToken,
       expiresAt: Date.now() + Number(r.expiresIn ?? 3600) * 1000, salt, hash: await derive(password, salt),
     });
@@ -95,12 +132,91 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     return next;
   }
 
+  /** A request under the signed-in teacher's token. */
   async function firestore(path: string, init: RequestInit = {}): Promise<any> {
     const s = await token();
-    return call(
-      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(config().projectId)}/databases/(default)/documents/users/${s.uid}/educate${path}`,
-      { ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.idToken}` } });
+    return call(api(path), { ...init, headers: bearer(s.idToken) });
   }
+
+  /** The documents of whichever space this account uses. */
+  async function documents(path: string, init: RequestInit = {}): Promise<any> {
+    const s = await token();
+    try {
+      return await firestore(`/users/${s.space ?? s.uid}/educate${path}`, init);
+    } catch (e) {
+      if (s.space && e instanceof Error && e.message.startsWith("Firestore refused")) {
+        throw new Error("These children are no longer shared with you. Choose Stop sharing in Settings.");
+      }
+      throw e;
+    }
+  }
+
+  async function all(get: (query: string) => Promise<any>): Promise<any[]> {
+    const out: any[] = [];
+    let page = "";
+    do {
+      const r = await get(`?pageSize=100${page ? "&pageToken=" + encodeURIComponent(page) : ""}`);
+      out.push(...(r.documents ?? []));
+      page = r.nextPageToken ?? "";
+    } while (page);
+    return out;
+  }
+
+  const lastPart = (name: unknown) => String(name).split("/").pop()!;
+  /** Several writes that all happen or none do. */
+  const commit = (writes: unknown[]) => firestore(":commit", { method: "POST", body: JSON.stringify({ writes }) });
+  const strings = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: v }]));
+
+  const sharing: Sharing = {
+    joined: () => !!session()?.space,
+    async invite() {
+      const s = await token();
+      const code = randomHex(16);
+      await firestore(`/users/${s.uid}/invites/${code}`, {
+        method: "PATCH",
+        body: JSON.stringify({ fields: { expires: { timestampValue: new Date(Date.now() + INVITE_DAYS * 86_400_000).toISOString() } } }),
+      });
+      return { space: s.uid, code };
+    },
+    async join({ space, code }) {
+      const s = await token();
+      if (space === s.uid) throw new Error("That invite is your own. Send it to the other teacher.");
+      if (s.space === space) return;
+      if (s.space) throw new Error("Stop sharing with your current family first, in Settings.");
+      // Both ids go into document paths.
+      if (!/^\w+$/.test(space ?? "") || !/^\w+$/.test(code ?? "")) throw new Error("That invite link is damaged");
+      const at = (path: string) => `${database()}/users/${path}`;
+      try {
+        await commit([
+          { update: { name: at(`${space}/members/${s.uid}`), fields: strings({ code, email: s.email }) } },
+          { delete: at(`${space}/invites/${code}`) },
+          { update: { name: at(`${s.uid}/link/space`), fields: strings({ space }) } },
+        ]);
+      } catch (e) {
+        if (e instanceof Error && !(e instanceof OfflineError)) throw new Error("That invite has been used or has expired. Ask for a new one.");
+        throw e;
+      }
+      keep({ ...session()!, space });
+    },
+    async leave() {
+      const s = await token();
+      if (!s.space) return;
+      await commit([
+        { delete: `${database()}/users/${s.space}/members/${s.uid}` },
+        { delete: `${database()}/users/${s.uid}/link/space` },
+      ]);
+      keep({ ...session()!, space: undefined });
+    },
+    async members() {
+      const s = await token();
+      const found = await all((query) => firestore(`/users/${s.uid}/members${query}`));
+      return found.map((d) => ({ id: lastPart(d.name), label: String(d.fields?.email?.stringValue ?? "A teacher") }));
+    },
+    async remove(id) {
+      const s = await token();
+      await firestore(`/users/${s.uid}/members/${encodeURIComponent(id)}`, { method: "DELETE" });
+    },
+  };
 
   return {
     id: "firebase",
@@ -124,7 +240,8 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     identity: { label: "Email", type: "email" },
     account: () => {
       const s = session();
-      return s ? { id: "firebase:" + s.uid, label: s.email } : null;
+      // Named for the data, not the person, so a copy of shared data never ends up in a private account.
+      return s ? { id: "firebase:" + (s.space ?? s.uid), label: s.email } : null;
     },
     async register(email, password) {
       await remember(email, password, await auth("signUp", { email, password, returnSecureToken: true }));
@@ -150,21 +267,17 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     },
     recover: { kind: "email", send: async (email) => void (await auth("sendOobCode", { requestType: "PASSWORD_RESET", email })) },
     forget: () => storage.removeItem(SESSION),
+    sharing,
     remote: {
       async list() {
         const out: RemoteDoc[] = [];
-        let page = "";
-        do {
-          const r = await firestore(`?pageSize=100${page ? "&pageToken=" + encodeURIComponent(page) : ""}`);
-          for (const d of r.documents ?? []) {
-            const json = d.fields?.json?.stringValue;
-            if (typeof json === "string") out.push({ key: String(d.name).split("/").pop()!, json });
-          }
-          page = r.nextPageToken ?? "";
-        } while (page);
+        for (const d of await all(documents)) {
+          const json = d.fields?.json?.stringValue;
+          if (typeof json === "string") out.push({ key: lastPart(d.name), json });
+        }
         return out;
       },
-      put: async (key, json) => void (await firestore("/" + encodeURIComponent(key), { method: "PATCH", body: JSON.stringify({ fields: { json: { stringValue: json } } }) })),
+      put: async (key, json) => void (await documents("/" + encodeURIComponent(key), { method: "PATCH", body: JSON.stringify({ fields: { json: { stringValue: json } } }) })),
     },
   };
 }

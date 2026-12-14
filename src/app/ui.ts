@@ -2,7 +2,7 @@
 import { h } from "../ui/dom.ts";
 import { createStore, emptyData } from "./store.ts";
 import { createBackends, type Backend } from "./backends/index.ts";
-import { sync } from "./sync.ts";
+import { adopt, sync } from "./sync.ts";
 import { preK } from "./prek.ts";
 import { safeColor, type Kid } from "./model.ts";
 
@@ -151,4 +151,21 @@ export function pickJson(onParsed: (parsed: unknown) => void): void {
   });
   document.body.append(inp);
   inp.click();
+}
+
+/** Joins another teacher's space, bringing along what is on this device. */
+export async function joinShared(backend: Backend, invite: Record<string, string>): Promise<void> {
+  // Finish saving to this teacher's own account before switching away from it.
+  await syncNow();
+  await backend.sharing!.join(invite);
+  await adopt(store, backend.remote!, backend.account()!.id);
+}
+
+/** Back to this teacher's own data; the shared copy is removed from the device. */
+export async function leaveShared(backend: Backend): Promise<void> {
+  await syncNow();
+  await backend.sharing!.leave();
+  store.replace(emptyData(backend.account()!.id));
+  store.setKidMode(null);
+  await enter(backend);
 }

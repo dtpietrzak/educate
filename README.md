@@ -36,6 +36,15 @@ The app always reads and writes a copy in the browser. You choose where that cop
 
 The device-only password keeps children out. It does not encrypt anything.
 
+### Teaching together
+
+With Firebase, a partner or co-teacher can have their own sign-in and share everything: children,
+classrooms, curriculums and records. Open **Settings → Teachers → Invite a teacher** and send them
+the link. It works once, for 7 days. Children already in their account are added to yours. You can
+remove them again in the same place.
+
+If your project was set up before this, publish the new [`firestore.rules`](firestore.rules) first.
+
 **Settings → Save backup** downloads children, curriculums and classrooms as one JSON file, and
 **Restore backup** adds it back.
 

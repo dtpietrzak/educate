@@ -17,6 +17,23 @@ export interface Remote {
   put(key: string, json: string): Promise<void>;
 }
 
+export interface Member { id: string; label: string }
+
+/** Teachers with their own sign-ins using one set of data. */
+export interface Sharing {
+  /** True when this account is using another teacher's data. */
+  joined(): boolean;
+  /** Makes an invite for one person, to travel in a link. */
+  invite(): Promise<Record<string, string>>;
+  /** Moves this signed-in account to the inviter's data. */
+  join(invite: Record<string, string>): Promise<void>;
+  /** Back to this account's own data. */
+  leave(): Promise<void>;
+  /** Who was invited and joined. Only the inviter can ask. */
+  members(): Promise<Member[]>;
+  remove(id: string): Promise<void>;
+}
+
 /** Connection settings a person types in before they can sign in. */
 export interface Setup {
   isDone(): boolean;
@@ -51,6 +68,8 @@ export interface Backend {
     | { kind: "email"; send(email: string): Promise<void> };
   /** Stop remembering the account on this device. */
   forget?(): void;
+  /** Absent means teachers can only share by using one sign-in. */
+  sharing?: Sharing;
   /** Absent means the data stays on this device. */
   remote?: Remote;
 }

@@ -2,7 +2,7 @@
 import { h, type Child } from "../ui/dom.ts";
 import type { Backend } from "./backends/index.ts";
 import { agentPrompt } from "./agent-prompt.ts";
-import { actions, backends, enter, fail, field, modal, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
+import { actions, backends, enter, fail, field, joinShared, leaveShared, modal, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
 
 const SWAP = "You can switch at any time in Settings. Your children and curriculums come with you.";
 
@@ -47,9 +47,19 @@ function buildView(): Child[] {
 }
 
 /** Connection settings are public by design (no password), so they can travel in a link. */
-function connectLink(backend: Backend): string {
-  return `${location.origin}/#connect=${encodeURIComponent(JSON.stringify({ backend: backend.id, values: backend.setup!.values() }))}`;
+function connectLink(backend: Backend, invite?: Record<string, string>): string {
+  return `${location.origin}/#connect=${encodeURIComponent(JSON.stringify({ backend: backend.id, values: backend.setup!.values(), invite }))}`;
 }
+
+/** An invite opened on this device, waiting for the teacher to sign in. */
+const INVITE = "educate:t1:invite";
+function pendingInvite(backend: Backend): Record<string, string> | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(INVITE) ?? "null");
+    return saved?.backend === backend.id && backend.sharing ? saved.invite : null;
+  } catch { return null; }
+}
+const dropInvite = () => localStorage.removeItem(INVITE);
 
 /** Sets this device up from a link made on another one. */
 export function openConnectLink(): void {
@@ -65,10 +75,18 @@ export function openConnectLink(): void {
     const values = Object.fromEntries(backend.setup.fields.map((f) => [f.key, String(link.values?.[f.key] ?? "")]));
     if (Object.values(values).some((v) => !v)) return toast("That link is incomplete");
     const names = backend.setup.fields.map((f) => `${f.label}: ${values[f.key]}`).join("\n");
-    if (!confirm(`Connect this device to ${backend.name}?\n\n${names}\n\nOnly continue if someone in your family sent you this link.`)) return;
+    const invite = backend.sharing && link.invite
+      ? { space: String(link.invite.space ?? ""), code: String(link.invite.code ?? "") } : null;
+    const warning = invite
+      ? "This is an invite to share another teacher's children and classrooms. Any children already on this device are added to theirs, so they can see and change them.\n\nOnly continue if you know who sent it."
+      : "Only continue if someone in your family sent you this link.";
+    if (!confirm(`Connect this device to ${backend.name}?\n\n${names}\n\n${warning}`)) return;
     if (backend.setup.fields.some((f) => backend.setup!.values()[f.key] !== values[f.key])) backend.forget?.();
     backend.setup.save(values);
-    wantsSignIn = true;
+    if (invite) localStorage.setItem(INVITE, JSON.stringify({ backend: backend.id, invite }));
+    else dropInvite();
+    // Someone invited usually has no account yet.
+    wantsSignIn = !invite;
     choose(backend);
   } catch {
     toast("That link is damaged");
@@ -78,21 +96,81 @@ export function openConnectLink(): void {
 function deviceCard(backend: Backend): Child {
   if (!backend.remote || !backend.setup) return null;
   const link = connectLink(backend);
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const box = h("input", { readonly: true, value: link, "aria-label": "Link for another device" });
   return h("section", { class: "card" }, h("div", { class: "stack" },
     h("h2", null, "Add another phone or computer"),
     h("p", null, "Send this link to your other device, open it there and sign in with the same email and password."),
-    local ? h("div", { class: "banner warnbox" }, "This app is only running on this computer, so other devices can't open the link. Put the app online first.") : null,
+    localWarning(),
     h("label", { class: "f" }, "Link", box),
-    actions(h("button", { class: "btn", onclick: () => {
-      const manual = () => { box.select(); toast("Select all and copy the link"); };
-      if (navigator.share) navigator.share({ title: "Educate", url: link }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast("Link copied"), manual);
-      else manual();
-    } }, "Share link")),
-    h("p", { class: "muted" }, "The link holds no password. You both sign in to the same teacher account."),
+    actions(h("button", { class: "btn", onclick: () => shareLink(box) }, "Share link")),
+    h("p", { class: "muted" }, "The link holds no password. It is for your own devices."),
   ));
+}
+
+const localWarning = (): Child => ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  ? h("div", { class: "banner warnbox" }, "This app is only running on this computer, so other devices can't open the link. Put the app online first.")
+  : null;
+
+function shareLink(box: HTMLInputElement): void {
+  const manual = () => { box.select(); toast("Select all and copy the link"); };
+  if (navigator.share) navigator.share({ title: "Educate", url: box.value }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => toast("Link copied"), manual);
+  else manual();
+}
+
+/** Invite other teachers, or stop sharing someone else's. */
+function teachersCard(backend: Backend): Child {
+  const sharing = backend.sharing;
+  if (!sharing || !backend.setup) return null;
+  const card = (...body: Child[]) => h("section", { class: "card" }, h("div", { class: "stack" }, h("h2", null, "Teachers"), body));
+
+  if (sharing.joined()) {
+    return card(
+      h("p", null, "You are sharing another teacher's children, classrooms and curriculums."),
+      actions(h("button", { class: "btn ghost", onclick: async () => {
+        if (!confirm("Stop sharing? The shared children are removed from this device and stay with the other teacher. You go back to what was in your own account.")) return;
+        try { await leaveShared(backend); } catch (e) { return fail(e); }
+        state.render();
+      } }, "Stop sharing")),
+    );
+  }
+
+  const list = h("div", { class: "stack" });
+  const load = async () => {
+    try {
+      const members = await sharing.members();
+      list.replaceChildren(...members.map((m) => h("div", { class: "actions" },
+        h("span", null, m.label),
+        h("button", { class: "btn danger sm", onclick: async () => {
+          if (!confirm(`Remove ${m.label}? They can't sync any more, but their devices keep what they already have.`)) return;
+          try { await sharing.remove(m.id); } catch (e) { return fail(e); }
+          void load();
+        } }, "Remove"))));
+    } catch (e) {
+      list.replaceChildren(h("p", { class: "muted" }, e instanceof Error ? e.message : "Couldn't load the list of teachers."));
+    }
+  };
+  void load();
+
+  const box = h("input", { readonly: true, "aria-label": "Invite link" });
+  const invited = h("div", { class: "stack" },
+    localWarning(),
+    h("label", { class: "f" }, "Invite link", box),
+    actions(h("button", { class: "btn", onclick: () => shareLink(box) }, "Share invite")),
+    h("p", { class: "muted" }, "It works once, for one person, for 7 days. Send it only to them."));
+  const make = h("button", { class: "btn", onclick: async () => {
+    make.disabled = true;
+    try {
+      box.value = connectLink(backend, await sharing.invite());
+      make.after(invited);
+    } catch (e) { fail(e); }
+    make.disabled = false;
+  } }, "Invite a teacher");
+
+  return card(
+    h("p", null, "A partner or co-teacher can use their own email and password, and see and change the same children, classrooms and curriculums."),
+    list, actions(make),
+  );
 }
 
 export function chooseView(): Child[] {
@@ -178,6 +256,15 @@ export function authView(backend: Backend): Child[] {
       else await backend.signIn!(who.value.trim(), pw.value);
       state.view = "kids";
       if (await enter(backend)) {
+        const invite = pendingInvite(backend);
+        if (invite) {
+          // A used or expired invite still leaves them signed in to their own account.
+          try {
+            await joinShared(backend, invite);
+            toast("You're now sharing");
+          } catch (err) { fail(err); }
+          dropInvite();
+        }
         state.render();
         if (code) showCode(code);
       } else backend.forget?.();
@@ -189,6 +276,9 @@ export function authView(backend: Backend): Child[] {
     header,
     h("section", { class: "card" }, h("form", { class: "stack", onsubmit: submit },
       h("h2", null, unlocking ? `Welcome back` : creating ? "Create your teacher account" : "Sign in"),
+      pendingInvite(backend) ? h("div", { class: "banner" },
+        h("p", null, unlocking ? "Sign in to accept the invite." : "You've been invited to teach together. Use your own email and a password of your own."),
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => { dropInvite(); state.render(); } }, "Ignore the invite")) : null,
       unlocking ? h("p", { class: "muted" }, account.label) : field(backend.identity.label, who),
       field("Password", pw),
       creating ? field("Password again", pw2) : null,
@@ -260,6 +350,7 @@ export function accountCards(backend: Backend): Child[] {
       syncState.error ? h("div", { class: "banner warnbox" }, syncState.error) : null,
       actions(h("button", { class: "btn ghost", onclick: () => { state.choosing = true; state.render(); } }, "Switch storage")),
     )),
+    teachersCard(backend),
     deviceCard(backend),
     h("section", { class: "card" }, h("div", { class: "stack" },
       h("h2", null, "Password"),

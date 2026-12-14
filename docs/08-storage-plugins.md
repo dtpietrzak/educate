@@ -19,6 +19,9 @@ One file in `src/app/backends/` that answers two questions:
 
 Leave the second out and the data stays on the device.
 
+A plug-in can also offer `sharing`, so teachers with their own sign-ins use one set of documents
+(`firebase.ts` does). It is optional.
+
 The app supplies everything else: the setup and sign-in screens (built from what your plug-in
 declares), a local copy that works offline, and merging between devices.
 
