@@ -7,7 +7,7 @@ export function agentPrompt(wanted: string): string {
 
 What I want to use: ${wanted.trim() || "(not decided yet: ask me what I already have, then suggest the simplest option)"}
 
-Get the code: if the current folder isn't already the project, clone https://github.com/dtpietrzak/school
+Get the code: if the current folder isn't already the project, clone https://github.com/dtpietrzak/educate
 If there is no src/app/backends folder, stop and tell me: this copy is too old.
 
 Read first: docs/08-storage-plugins.md, src/app/backends/ (firebase.ts is the synced example,
