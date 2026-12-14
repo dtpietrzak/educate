@@ -7,12 +7,12 @@ import { h, type Child } from "../ui/dom.ts";
 import { initSky } from "../ui/sky.ts";
 import { initSquish } from "../ui/fx.ts";
 import * as M from "../models.ts";
-import { DEFAULT_GOAL, doneOn, membersOf, places, progressToGoal, weekPlan, type Classroom, type Kid } from "./model.ts";
+import { DEFAULT_GOAL, membersOf, places, progressToGoal, type Classroom, type Kid } from "./model.ts";
 import { PREK_ID } from "./prek.ts";
 import { actions, avatar, backends, closeModal, currentKid, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
 import { curriculumView, llm, openSkill } from "./curriculum.ts";
 import { treesView } from "./trees.ts";
-import { dayLessons, weekView } from "./week.ts";
+import { todayLessons, weekView } from "./week.ts";
 import { forecastView } from "./forecast-view.ts";
 import { kidView } from "./kid.ts";
 import { classroomView } from "./classroom.ts";
@@ -155,12 +155,10 @@ function kidsView(): Child[] {
     ...roomCards(),
     ...kids.map((kid) => {
       const goal = progressToGoal(kid);
-      const today = new Set(doneOn(kid).map((d) => d.skillId));
       const doc = curriculums.find((c) => c.id === kid.curriculumId);
       const all = doc ? places(doc) : [];
       const got = all.filter((p) => kid.progress[p.skill.id]?.status === "mastered").length;
       const doing = all.filter((p) => kid.progress[p.skill.id]?.status === "practicing").length;
-      const doneTitles = all.filter((p) => today.has(p.skill.id)).map((p) => p.skill.title);
       return h("section", { class: "card" },
         h("div", { class: "card-h" },
           avatar(kid, true),
@@ -173,8 +171,7 @@ function kidsView(): Child[] {
         h("div", { class: "bar" }, h("i", { style: `width:${all.length ? (got / all.length) * 100 : 0}%` })),
         h("div", null, h("b", null, `Today ${goal.today} of ${goal.perDay}`), goal.today >= goal.perDay ? " 🎉 done" : "",
           ` · This week ${goal.days} of ${goal.daysPerWeek} days`),
-        doneTitles.length ? h("div", { class: "muted" }, "Did today: " + doneTitles.join(" · ")) : null,
-        doc ? dayLessons(doc.id, kid, weekPlan(doc, kid).find((d) => d.date === M.dateStr())!) : null,
+        doc ? todayLessons(doc, kid) : null,
         actions(h("button", { class: "btn", onclick: () => startKid(kid) }, `▶ Open ${kid.name}'s screen`)),
       );
     }),
