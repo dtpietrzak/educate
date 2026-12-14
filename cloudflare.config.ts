@@ -6,8 +6,8 @@ export default defineConfig({
     name: "educate",
     compatibilityDate: "2026-12-01",
     domains: ["edu.davidp.dev"],
-  },
-  assets: {
-    notFoundHandling: "single-page-application",
+    assets: {
+      notFoundHandling: "single-page-application",
+    },
   },
 });

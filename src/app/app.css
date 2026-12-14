@@ -182,8 +182,9 @@ div.tree-node.soon { justify-content: center; border-color: var(--line); }
 .choice-icon { display: block; font-size: 2.2rem; }
 .provider-opt .muted { display: block; }
 .snippet { overflow-x: auto; font-size: .75rem; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
-.qr-wrap { display: flex; justify-content: center; padding: 10px; border-radius: 18px; background: #fff; border: 1px solid var(--line); align-self: center; }
-.qr { display: block; width: min(240px, 100%); height: auto; }
+.qr-slot { display: flex; justify-content: center; }
+.qr-wrap { display: inline-flex; justify-content: center; padding: 12px; border-radius: 18px; background: #ffffff; color-scheme: light; border: 1px solid var(--line); align-self: center; }
+.qr { display: block; width: min(240px, 100%); height: auto; aspect-ratio: 1; background: #ffffff; color-scheme: light; }
 .provider-opt.build { border-style: dashed; }
 .prompt { width: 100%; resize: vertical; font: .8rem/1.5 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--solid); }
 a.btn { text-decoration: none; }
@@ -271,6 +272,6 @@ a.btn { text-decoration: none; }
 
 /* A username kept in the form for password managers, out of sight but still readable by them. */
 .autofill-user { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; margin: 0; }
-label.check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
-label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: var(--accent, currentColor); }
+label.tick-row { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+label.tick-row input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: var(--accent, currentColor); }
 input[readonly] { color: var(--muted); }

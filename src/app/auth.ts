@@ -170,7 +170,7 @@ function deviceCard(backend: Backend): Child {
   }
 
   const loginBox = h("input", { readonly: true, "aria-label": "One-time login link" });
-  const loginQr = h("div", null);
+  const loginQr = h("div", { class: "qr-slot" });
   const loginReady = h("div", { class: "stack" },
     loginQr,
     h("label", { class: "f" }, "One-time login link", loginBox),
@@ -247,7 +247,7 @@ function teachersCard(backend: Backend): Child {
   void load();
 
   const box = h("input", { readonly: true, "aria-label": "Invite link" });
-  const qrSlot = h("div", null);
+  const qrSlot = h("div", { class: "qr-slot" });
   const canShare = typeof navigator.share === "function";
   const invited = h("div", { class: "stack" },
     localWarning(),

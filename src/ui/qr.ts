@@ -349,12 +349,15 @@ export function qrSvg(text: string, label = "QR code"): SVGSVGElement {
   }
   return s("svg", {
     class: "qr",
+    width: 240,
+    height: 240,
     viewBox: `0 0 ${full} ${full}`,
     role: "img",
     "aria-label": label,
     "shape-rendering": "crispEdges",
+    style: "background:#ffffff;color-scheme:light",
   },
-    s("rect", { width: full, height: full, fill: "#ffffff" }),
-    s("path", { d: parts.join(""), fill: "#111111" }),
+    s("rect", { x: 0, y: 0, width: full, height: full, fill: "#ffffff", style: "fill:#ffffff" }),
+    s("path", { d: parts.join(""), fill: "#000000", style: "fill:#000000" }),
   );
 }

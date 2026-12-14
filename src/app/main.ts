@@ -191,7 +191,7 @@ function childLockCard(): HTMLElement {
   } });
   return h("section", { class: "card" }, h("div", { class: "stack" },
     h("h2", null, "Child accounts"),
-    h("label", { class: "check" }, box, h("span", null, "Require password to leave a child's account")),
+    h("label", { class: "tick-row" }, box, h("span", null, "Require password to leave a child's account")),
     h("p", { class: "muted" }, "When this is off, leaving a child's account asks you to confirm instead of asking for your password. This setting stays on this device."),
   ));
 }
