@@ -15,7 +15,7 @@ function record(kidId: string, p: SkillPlace, status: Status, e: Event): void {
   assess(kid, p, status);
   try { store.saveKid(kid); } catch (err) { return fail(err); }
   if (status === "mastered") burst(r.left + r.width / 2, r.top);
-  toast(status === "mastered" ? `⭐ ${kid.name} has got it` : `${kid.name} is practising it`);
+  toast(status === "mastered" ? `⭐ ${kid.name} has got it` : `${kid.name} is practicing it`);
   state.render();
 }
 

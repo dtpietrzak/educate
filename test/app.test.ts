@@ -138,7 +138,7 @@ test("a forecast starts from assumptions and follows the record", () => {
   assert.ok(mathAt(daily) < mathAt(start));
   delete math.days;
 
-  // A fortnight of learning a skill in one lesson, on the goal every school day.
+  // Two weeks of learning a skill in one lesson, on the goal every school day.
   const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.stage === 3);
   let i = 0;
   for (const date of [30, 31, 32, 33, 34, 37, 38, 39, 40, 41]) {

@@ -40,13 +40,13 @@ function kidModal(kid: Kid | null): void {
     const colors = h("div", { class: "swatches" });
     const draw = () => {
       avatars.replaceChildren(...M.AVATARS.filter(Boolean).map((a) => h("button", { type: "button", class: a === avatarPick ? "on" : "", "aria-label": a, onclick: () => { avatarPick = a; draw(); } }, a)));
-      colors.replaceChildren(...M.COLORS.map((c) => h("button", { type: "button", class: c === color ? "on" : "", style: "background:" + c, "aria-label": "Colour " + c, onclick: () => { color = c; draw(); } })));
+      colors.replaceChildren(...M.COLORS.map((c) => h("button", { type: "button", class: c === color ? "on" : "", style: "background:" + c, "aria-label": "Color " + c, onclick: () => { color = c; draw(); } })));
     };
     draw();
     body.append(
       field("Name", name), field("Birthday (picks what comes first)", birth), field("Curriculum", cur),
       field("Activities in a day", perDay), field("Days in a week", daysPerWeek),
-      h("div", { class: "muted" }, "Picture"), avatars, h("div", { class: "muted" }, "Colour"), colors,
+      h("div", { class: "muted" }, "Picture"), avatars, h("div", { class: "muted" }, "Color"), colors,
       actions(
         h("button", { class: "btn", onclick: () => {
           if (!name.value.trim()) return toast("Name is required");
@@ -167,7 +167,7 @@ function kidsView(): Child[] {
           h("div", { class: "grow" },
             h("h2", null, kid.name),
             h("div", { class: "muted" }, `${ageText(kid)} · ${doc ? doc.title : "no curriculum"}`),
-            h("div", { class: "muted" }, `⭐ ${got} learned · ◐ ${doing} practising · ${all.length} skills`)),
+            h("div", { class: "muted" }, `⭐ ${got} learned · ◐ ${doing} practicing · ${all.length} skills`)),
           h("button", { class: "mini", "aria-label": "Edit " + kid.name, onclick: () => kidModal(kid) }, "✎"),
         ),
         h("div", { class: "bar" }, h("i", { style: `width:${all.length ? (got / all.length) * 100 : 0}%` })),

@@ -39,7 +39,7 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     return { ...b, top, bottom: height, empty: !nodes.some((n) => n.stage === b.stage) };
   });
 
-  // Each line of skills is centred over the one below.
+  // Each line of skills is centered over the one below.
   const left = new Map<number, number>();
   for (const col of colY.keys()) {
     const rows = nodes.filter((n) => n.col === col).map((n) => n.row);
@@ -84,7 +84,7 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
         class: "tree-node " + (status ?? "") + (n.stage === stage ? "" : " faded") + (hasActivity(n) ? "" : " soon") + (n === next ? " next" : ""),
         style: `left:${x(n)}px;top:${y(n)}px;width:${W}px;height:${H}px`,
         title: outside.length ? "Also builds on: " + outside.join(", ") : null,
-        "aria-label": `${n.skill.title}, ${STAGE_TITLE[n.stage]}${status === "mastered" ? ", got it" : status ? ", practising" : ""}${hasActivity(n) ? "" : ", coming soon"}${n === next ? ", up next" : ""}`,
+        "aria-label": `${n.skill.title}, ${STAGE_TITLE[n.stage]}${status === "mastered" ? ", got it" : status ? ", practicing" : ""}${hasActivity(n) ? "" : ", coming soon"}${n === next ? ", up next" : ""}`,
         onclick: () => openSkill(doc.id, n.skill.id, kid?.id ?? ""),
       },
         n === next ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,

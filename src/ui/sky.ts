@@ -1,4 +1,4 @@
-// The living sky behind the app. Its colours follow the learner's real local time,
+// The living sky behind the app. Its colors follow the learner's real local time,
 // and every sealed accomplishment becomes a permanent star in it.
 import { reducedMotion } from "./dom.ts";
 

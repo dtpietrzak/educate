@@ -53,11 +53,11 @@ export function openSkill(docId: string, skillId: string, kidId: string): void {
         if (status === "mastered") burst(r.left + r.width / 2, r.top);
         close();
         state.render();
-        toast(status === "mastered" ? `⭐ ${kid.name} has got it` : status ? "Marked as practising" : "Cleared");
+        toast(status === "mastered" ? `⭐ ${kid.name} has got it` : status ? "Marked as practicing" : "Cleared");
       };
       body.append(h("div", { class: "mark-row" },
         h("span", { class: "muted" }, `For ${kid.name}:`),
-        h("button", { class: "btn ghost" + (current === "practicing" ? " picked" : ""), onclick: (e: Event) => set("practicing", e) }, "◐ Practising"),
+        h("button", { class: "btn ghost" + (current === "practicing" ? " picked" : ""), onclick: (e: Event) => set("practicing", e) }, "◐ Practicing"),
         h("button", { class: "btn" + (current === "mastered" ? " picked" : ""), onclick: (e: Event) => set("mastered", e) }, "⭐ They've got it"),
         h("button", { class: "btn ghost", onclick: () => {
           finish(kid, place);
@@ -196,8 +196,8 @@ function areaModal(doc: CurriculumDoc): void {
   modal("New area", (body, close) => {
     const title = h("input", { maxlength: 60, placeholder: "e.g. Spanish" });
     const icon = h("input", { value: "🌟", maxlength: 8 });
-    const color = h("select", null, M.COLORS.map((c, i) => h("option", { value: c }, ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Brown", "Grey"][i])));
-    body.append(field("Name", title), field("Picture (emoji)", icon), field("Colour", color), actions(
+    const color = h("select", null, M.COLORS.map((c, i) => h("option", { value: c }, ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Brown", "Gray"][i])));
+    body.append(field("Name", title), field("Picture (emoji)", icon), field("Color", color), actions(
       h("button", { class: "btn", onclick: () => {
         if (!title.value.trim()) return toast("Give it a name");
         state.areaId = addArea(doc, title.value.trim(), icon.value.trim() || "🌟", color.value).id;
@@ -328,7 +328,7 @@ export function curriculumView(): Child[] {
     return h("button", { class: "skill " + (st ?? ""), style: "--area:" + safeColor(p.course.color), onclick: () => openSkill(doc.id, p.skill.id, kid?.id ?? "") },
       h("span", { class: "skill-icon" }, p.skill.icon),
       h("span", { class: "skill-title" }, p.skill.title, hasActivity(p) ? null : h("small", { class: "muted" }, " · Coming soon")),
-      h("span", { class: "skill-state", "aria-label": st === "mastered" ? "Got it" : st ? "Practising" : "Not started" }, st === "mastered" ? "⭐" : st ? "◐" : ""),
+      h("span", { class: "skill-state", "aria-label": st === "mastered" ? "Got it" : st ? "Practicing" : "Not started" }, st === "mastered" ? "⭐" : st ? "◐" : ""),
     );
   };
 

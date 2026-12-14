@@ -257,7 +257,7 @@ export interface RoomLesson {
 /**
  * A classroom's day. Children work through each area in curriculum order, so they stay together
  * until one needs more practice than another. A child's task is the one they did today, or else
- * one marked as practising, or else the first not yet learned.
+ * one marked as practicing, or else the first not yet learned.
  * The subjects are those set for today, filled up to the daily goal with the ones left alone
  * longest, then any added or already done today. `more` is what else could be added.
  */
