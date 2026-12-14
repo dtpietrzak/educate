@@ -19,7 +19,8 @@ const LLM_CONFIG_KEY = "school:v2:llm:config";
 export function readLlmConfig(storage: StorageLike = defaultStorage()): LlmStoredConfig {
   try {
     const raw = storage.getItem(LLM_CONFIG_KEY);
-    return raw ? JSON.parse(raw) : { providerId: "openai-compat", defaultContext: "", providers: {} };
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : { providerId: "openai-compat", defaultContext: "", providers: {} };
   } catch (_) {
     return { providerId: "openai-compat", defaultContext: "", providers: {} };
   }
@@ -82,6 +83,10 @@ export function buildPersonalizationPrompt({
 
 export function parseLlmJson(text: unknown): Record<string, unknown> {
   const s = String(text || "").trim();
+  try {
+    const direct = JSON.parse(s);
+    if (direct && typeof direct === "object" && !Array.isArray(direct)) return direct;
+  } catch { /* fall through to fence/brace extraction */ }
   const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1].trim() : s;
   const start = candidate.indexOf("{");
@@ -155,10 +160,10 @@ export class GeminiLlmProvider implements LlmProvider {
     if (!apiKey || !model) throw new Error("Configure Gemini API Key and Model in Settings → AI / LLM Hookup.");
 
     const { system, user } = buildPersonalizationPrompt({ person, subject, node, prompt, defaultContext });
-    const url = `${baseUrl}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `${baseUrl}/models/${encodeURIComponent(model)}:generateContent`;
     const res = await this._fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
@@ -167,7 +172,8 @@ export class GeminiLlmProvider implements LlmProvider {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error?.message || `Gemini request failed (${res.status})`);
-    const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts: any[] = data?.candidates?.[0]?.content?.parts ?? [];
+    const content = parts.filter((p) => !p?.thought && typeof p?.text === "string").map((p) => p.text).join("");
     const parsed = parseLlmJson(content);
     return M.normalizePersonalization({
       ...parsed,

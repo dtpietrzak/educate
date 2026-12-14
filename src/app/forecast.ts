@@ -84,6 +84,7 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
   const plans = doc.courses.map((course) => {
     const per = record(course.id, overall.per).per;
     // A skill with no activity yet can't be taught, so it doesn't count.
+    const playable = all.some((p) => p.course.id === course.id && hasActivity(p));
     const mine = all.filter((p) => p.course.id === course.id && (hasActivity(p) || statusOf(kid, p.skill.id) === "mastered"));
     let total = 0, done = 0, skills = 0;
     const grades: (GradeForecast & { need: number })[] = [];
@@ -96,21 +97,21 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
       }
       if (skills) grades.push({ stage, done, total: skills, need: total, weeks: total ? null : 0 });
     }
-    return { course, total, grades, at: 0, perWeek: 0 };
+    return { course, playable, total, grades, at: 0, perWeek: 0 };
   });
 
   // Set days give their lessons. What is left of the daily goal is shared by the other areas.
   const { perDay, daysPerWeek } = goalOf(kid);
-  const free = schoolDays(daysPerWeek).reduce((n, day) => n + Math.max(0, perDay - doc.courses.filter((c) => c.days?.includes(day)).length), 0);
+  const free = schoolDays(daysPerWeek).reduce((n, day) => n + Math.max(0, perDay - plans.filter((p) => p.playable && p.course.days?.includes(day)).length), 0);
   for (const plan of plans) {
     const set = plan.course.days?.length;
-    if (!set) continue;
+    if (!set || !plan.playable) continue;
     plan.perWeek = set * pace;
     for (const g of plan.grades) g.weeks = g.need / plan.perWeek;
   }
 
   // As an area finishes, its turns go to the rest.
-  const turns = plans.filter((p) => !p.course.days?.length);
+  const turns = plans.filter((p) => p.playable && !p.course.days?.length);
   const ongoing = turns.filter((p) => p.course.ongoing).length;
   let now = 0;
   for (let first = true; ; first = false) {
@@ -146,4 +147,72 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
   });
 
   return { areas, grades, basis: { lessons: [...had.values()].reduce((a, b) => a + b, 0), learned: overall.learned, weeks, perSkill: overall.per, pace } };
+}
+
+/** A point on a chart over time: weeks from today (the past is negative) and skills learned. */
+export interface Point { week: number; skills: number }
+
+const dayNumber = (date: string) => M.parseDate(date).getTime() / 86400000;
+
+/** How far back the trajectory looks. */
+const HISTORY_WEEKS = 12;
+/** Further off than this is not worth drawing. */
+const HORIZON_WEEKS = 52 * 10;
+
+/** Skills learned so far, then as forecast, in the areas that work toward a grade. */
+export function trajectory(doc: CurriculumDoc, kid: Kid, f: Forecast = forecast(doc, kid), today = M.dateStr()) {
+  const graded = f.areas.flatMap((a) => {
+    const last = a.grades.at(-1);
+    return last ? [{ id: a.course.id, grades: a.grades, done: last.done, total: last.total }] : [];
+  });
+  const total = graded.reduce((n, a) => n + a.total, 0);
+  const done = graded.reduce((n, a) => n + a.done, 0);
+
+  const areaIds = new Set(graded.map((a) => a.id));
+  const learnedOn = places(doc)
+    .filter((p) => areaIds.has(p.course.id) && statusOf(kid, p.skill.id) === "mastered")
+    .map((p) => (dayNumber(kid.progress[p.skill.id].date) - dayNumber(today)) / 7)
+    .sort((a, b) => a - b);
+  const from = Math.max(-HISTORY_WEEKS, Math.min(0, learnedOn[0] ?? 0));
+  const past: Point[] = [{ week: from, skills: learnedOn.filter((w) => w <= from).length }];
+  for (const week of learnedOn) if (week > from && week < 0) past.push({ week, skills: past.at(-1)!.skills + 1 });
+  past.push({ week: 0, skills: done });
+
+  // Each area climbs in a straight line from one grade's date to the next.
+  const climbs = graded.map((a) => {
+    const points: Point[] = [{ week: 0, skills: a.done }];
+    for (const g of a.grades) if (g.weeks) points.push({ week: g.weeks, skills: Math.max(points.at(-1)!.skills, g.total) });
+    return points;
+  });
+  const valueAt = (points: Point[], week: number) => {
+    const i = points.findIndex((p) => p.week >= week);
+    if (i < 0) return points.at(-1)!.skills;
+    if (i === 0) return points[0].skills;
+    const a = points[i - 1], b = points[i];
+    return a.skills + ((b.skills - a.skills) * (week - a.week)) / (b.week - a.week || 1);
+  };
+  const times = [...new Set([0, ...climbs.flat().map((p) => Math.min(p.week, HORIZON_WEEKS))])].sort((a, b) => a - b);
+  const ahead: Point[] = times.map((week) => ({ week, skills: climbs.reduce((n, c) => n + valueAt(c, week), 0) }));
+
+  const milestones = f.grades.flatMap((g) => g.weeks && g.weeks <= HORIZON_WEEKS
+    ? [{ stage: g.stage, week: g.weeks, skills: climbs.reduce((n, c) => n + valueAt(c, g.weeks!), 0) }]
+    : []);
+
+  return { past, ahead, milestones, total, done };
+}
+
+/** Lessons recorded in each recent week (from Sunday), oldest first. The last is still going. */
+export function lessonsByWeek(kid: Kid, today = M.dateStr(), count = 8) {
+  const start = M.parseDate(today);
+  start.setDate(start.getDate() - start.getDay() - 7 * (count - 1));
+  return Array.from({ length: count }, (_, i) => {
+    const day = (n: number) => {
+      const d = new Date(start);
+      d.setDate(d.getDate() + 7 * i + n);
+      return M.dateStr(d);
+    };
+    const from = day(0), to = day(6);
+    const lessons = new Set((kid.done ?? []).filter((d) => d.date >= from && d.date <= to).map((d) => d.skillId + " " + d.date)).size;
+    return { from, lessons };
+  });
 }

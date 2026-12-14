@@ -6,6 +6,8 @@ import * as M from "../models.ts";
 export type Stage = 3 | 4 | 5;
 export const STAGE_TITLE: Record<Stage, string> = { 3: "Around 3", 4: "Around 4", 5: "Ready for K" };
 export const STAGE_LIST: Stage[] = [3, 4, 5];
+/** Each level is somewhere further out: the moon, then a planet, then a star. */
+export const STAGE_PLANET: Record<Stage, string> = { 3: "🌙", 4: "🪐", 5: "🌟" };
 
 export interface SkillDoc { id: string; title: string; icon: string; requires: string[] }
 export interface ActivityData { instructions: string; materials: string; checklist: string[] }
@@ -274,7 +276,7 @@ export function classroomDay(doc: CurriculumDoc, kids: Kid[], today = M.dateStr(
       place = open.find((p) => statusOf(kid, p.skill.id) === "practicing") ?? open.find((p) => !statusOf(kid, p.skill.id));
       // An area with set days, or that keeps going, goes round again.
       if (!place && (course.days?.length || course.ongoing)) {
-        const last = (p: SkillPlace) => (kid.done ?? []).filter((d) => d.skillId === p.skill.id).at(-1)?.date ?? "";
+        const last = (p: SkillPlace) => (kid.done ?? []).reduce((max, d) => (d.skillId === p.skill.id && d.date > max ? d.date : max), "");
         place = [...open].sort((a, b) => last(a).localeCompare(last(b)))[0];
       }
     }
@@ -459,9 +461,21 @@ export function parseCurriculum(raw: unknown): CurriculumDoc {
     }
   }
   if (!d.courses.every((c: any) => isStrings(c.chapters))) bad("an area has no chapter list");
-  if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6)))) bad("an area has unreadable lesson days");
+  if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6) && new Set(c.days).size === c.days.length))) bad("an area has unreadable lesson days");
   if (!d.chapters.every((c: any) => isStrings(c.lessons) && STAGE_LIST.includes(c.stage))) bad("a chapter is incomplete");
   if (!d.skills.every((s: any) => isStrings(s.requires))) bad("a skill has no prerequisite list");
+  const byId = new Map<string, string[]>(d.skills.map((s: any) => [s.id, s.requires]));
+  const visit = new Map<string, number>();
+  const hasCycle = (id: string): boolean => {
+    const st = visit.get(id);
+    if (st === 1) return true;
+    if (st === 2) return false;
+    visit.set(id, 1);
+    for (const req of byId.get(id) ?? []) if (byId.has(req) && hasCycle(req)) return true;
+    visit.set(id, 2);
+    return false;
+  };
+  for (const id of byId.keys()) if (hasCycle(id)) bad("skills form a prerequisite loop");
   const activityOk = (b: any) => isObj(b) && typeof b.id === "string" && typeof b.type === "string" &&
     (b.type !== "offlineTask" || (isObj(b.data) && typeof b.data.instructions === "string" && isStrings(b.data.checklist)));
   if (!d.lessons.every((l: any) => isStrings(l.teaches) && Array.isArray(l.blocks) && l.blocks.every(activityOk))) bad("a lesson is incomplete");

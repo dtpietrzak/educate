@@ -285,8 +285,11 @@ function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[])
       doc ? h("button", { class: "btn sm ghost", onclick: () => nameModal("Rename", "Name", doc.title, (name) => { doc.title = name; save(doc); }) }, "Rename") : null,
       doc ? h("button", { class: "btn sm ghost", onclick: () => download(`${M.slugify(doc.title)}.curriculum.json`, doc) }, "Export") : null,
       doc ? h("button", { class: "btn sm danger", onclick: () => {
-        const using = kids.filter((k) => k.curriculumId === doc.id).map((k) => k.name);
-        if (using.length) return toast(`${using.join(", ")} still uses it. Change that under Children.`);
+        const using = [
+          ...kids.filter((k) => k.curriculumId === doc.id).map((k) => k.name),
+          ...store.data().classrooms.filter((r) => r.curriculumId === doc.id).map((r) => r.name),
+        ];
+        if (using.length) return toast(`${using.join(", ")} still ${using.length === 1 ? "uses" : "use"} it. Change that under Children.`);
         if (!confirm(`Delete "${doc.title}" and all your edits to it?`)) return;
         store.deleteCurriculum(doc.id);
         state.curriculumId = "";
@@ -318,7 +321,7 @@ export function curriculumView(): Child[] {
 
   if (kid) out.push(h("p", { class: "muted" }, `⭐ ${kid.name} has ${got(all)} of ${all.length}`));
 
-  const results = h("div", { class: "results" });
+  const results = h("div", { class: "results", hidden: true });
   const columns = h("div", { class: "stages" });
   const tile = (p: SkillPlace) => {
     const st = statusOf(kid, p.skill.id);
@@ -329,15 +332,7 @@ export function curriculumView(): Child[] {
     );
   };
 
-  const search = h("input", { type: "search", placeholder: `Search all ${all.length} skills…`, "aria-label": "Search skills", oninput: () => {
-    const q = search.value.trim().toLowerCase();
-    columns.hidden = !!q;
-    results.replaceChildren(...(q ? all.filter((p) => `${p.skill.title} ${p.lesson.blocks.map((b) => `${b.data?.instructions ?? ""} ${b.data?.materials ?? ""}`).join(" ")}`.toLowerCase().includes(q)).map(tile) : []));
-    if (q && !results.children.length) results.append(h("div", { class: "empty" }, "Nothing matches."));
-  } });
-
-  out.push(h("div", { class: "search" }, search));
-  out.push(h("div", { class: "areas" },
+  const areas = h("div", { class: "areas" },
     doc.courses.map((c) => {
       const mine = all.filter((p) => p.course.id === c.id);
       return h("button", { class: "area" + (c.id === course?.id ? " on" : ""), style: "--area:" + safeColor(c.color), onclick: () => { state.areaId = c.id; state.render(); } },
@@ -349,7 +344,20 @@ export function curriculumView(): Child[] {
       );
     }),
     h("button", { class: "area add", onclick: () => areaModal(doc) }, "+ Area"),
-  ));
+  );
+  const summary = course?.summary ? h("p", { class: "muted area-summary" }, course.summary) : null;
+  const days = course ? lessonDays(doc, course) : null;
+  const browse = [areas, summary, days, columns].filter((el): el is HTMLElement => !!el);
+
+  const search = h("input", { type: "search", placeholder: `Search all ${all.length} skills…`, "aria-label": "Search skills", oninput: () => {
+    const q = search.value.trim().toLowerCase();
+    for (const el of browse) el.hidden = !!q;
+    results.hidden = !q;
+    results.replaceChildren(...(q ? all.filter((p) => `${p.skill.title} ${p.lesson.blocks.map((b) => `${b.data?.instructions ?? ""} ${b.data?.materials ?? ""}`).join(" ")}`.toLowerCase().includes(q)).map(tile) : []));
+    if (q && !results.children.length) results.append(h("div", { class: "empty" }, "Nothing matches."));
+  } });
+
+  out.push(h("div", { class: "search" }, search), results, areas);
 
   if (course) {
     columns.append(...STAGE_LIST.map((stage) => h("section", { class: "stage" },
@@ -357,7 +365,7 @@ export function curriculumView(): Child[] {
       all.filter((p) => p.course.id === course.id && p.stage === stage).map(tile),
       h("button", { class: "skill add", onclick: () => editSkill(doc, null, course.id, stage) }, "+ Skill"),
     )));
-    out.push(course.summary ? h("p", { class: "muted area-summary" }, course.summary) : null, lessonDays(doc, course), columns, results);
+    out.push(summary, days, columns);
   } else {
     out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area to begin."));
   }

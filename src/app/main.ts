@@ -160,6 +160,7 @@ function kidsView(): Child[] {
       const all = doc ? places(doc) : [];
       const got = all.filter((p) => kid.progress[p.skill.id]?.status === "mastered").length;
       const doing = all.filter((p) => kid.progress[p.skill.id]?.status === "practicing").length;
+      const doneTitles = all.filter((p) => today.has(p.skill.id)).map((p) => p.skill.title);
       return h("section", { class: "card" },
         h("div", { class: "card-h" },
           avatar(kid, true),
@@ -172,7 +173,7 @@ function kidsView(): Child[] {
         h("div", { class: "bar" }, h("i", { style: `width:${all.length ? (got / all.length) * 100 : 0}%` })),
         h("div", null, h("b", null, `Today ${goal.today} of ${goal.perDay}`), goal.today >= goal.perDay ? " 🎉 done" : "",
           ` · This week ${goal.days} of ${goal.daysPerWeek} days`),
-        today.size ? h("div", { class: "muted" }, "Did today: " + all.filter((p) => today.has(p.skill.id)).map((p) => p.skill.title).join(" · ")) : null,
+        doneTitles.length ? h("div", { class: "muted" }, "Did today: " + doneTitles.join(" · ")) : null,
         doc ? dayLessons(doc.id, kid, weekPlan(doc, kid).find((d) => d.date === M.dateStr())!) : null,
         actions(h("button", { class: "btn", onclick: () => startKid(kid) }, `▶ Open ${kid.name}'s screen`)),
       );
@@ -231,7 +232,6 @@ function settingsView(): Child[] {
         toast("Saved");
       } }, "Save AI settings")),
     )),
-    h("p", { class: "muted" }, "The earlier version of the app, with its own separate data, is still at ", h("a", { href: "/classic.html" }, "classic"), "."),
   ];
 }
 

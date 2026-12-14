@@ -16,7 +16,7 @@ export default defineConfig({
     },
   }],
   build: {
-    rollupOptions: { input: ["index.html", "classic.html", "docs/index.html"] },
+    rollupOptions: { input: ["index.html", "docs/index.html"] },
     outDir: "dist",
     sourcemap: true,
   },

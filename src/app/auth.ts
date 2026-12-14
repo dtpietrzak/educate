@@ -12,6 +12,8 @@ function welcome(sub: string): Child {
 
 function choose(backend: Backend): void {
   backends.choose(backend.id);
+  building = false;
+  editingSetup = false;
   state.choosing = false;
   setUnlocked(false);
   state.render();
@@ -131,7 +133,11 @@ function setupForm(backend: Backend, done: () => void): HTMLElement {
       h("ol", null, setup.steps.map((s) => h("li", null, s))),
       setup.snippet ? h("div", null,
         h("pre", { class: "snippet" }, setup.snippet.code),
-        h("button", { class: "btn ghost sm", type: "button", onclick: () => navigator.clipboard.writeText(setup.snippet!.code).then(() => toast("Copied"), fail) }, "Copy " + setup.snippet.title.toLowerCase())) : null),
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => {
+          const copied = navigator.clipboard?.writeText(setup.snippet!.code);
+          if (copied) copied.then(() => toast("Copied"), () => toast("Select and copy the text above"));
+          else toast("Select and copy the text above");
+        } }, "Copy " + setup.snippet.title.toLowerCase())) : null),
     paste ? h("label", { class: "f" }, "Project config", paste) : null,
     setup.fields.map((f, i) => field(f.label, inputs[i][1])),
     h("button", { class: "btn", type: "submit" }, "Save and continue"),
@@ -143,7 +149,7 @@ let wantsSignIn = false;
 
 export function authView(backend: Backend): Child[] {
   const header = welcome(`${backend.icon} ${backend.name}`);
-  const change = h("button", { class: "btn ghost sm", type: "button", onclick: () => { state.choosing = true; state.render(); } }, "Choose a different place to save");
+  const change = h("button", { class: "btn ghost sm", type: "button", onclick: () => { editingSetup = false; building = false; state.choosing = true; state.render(); } }, "Choose a different place to save");
 
   if (backend.setup && (editingSetup || !backend.setup.isDone())) {
     return [header, h("section", { class: "card" }, setupForm(backend, () => { editingSetup = false; state.render(); })), actions(change)];

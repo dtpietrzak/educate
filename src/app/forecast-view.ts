@@ -1,8 +1,9 @@
 // Forecast: when the child in view is likely to finish each grade, and the short form for the editor.
 import { h, type Child } from "../ui/dom.ts";
 import * as M from "../models.ts";
-import { forecast, LESSONS_PER_SKILL, type GradeForecast } from "./forecast.ts";
-import { goalOf, safeColor, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
+import { trajectoryChart, weeksChart } from "./charts.ts";
+import { forecast, lessonsByWeek, LESSONS_PER_SKILL, trajectory, type GradeForecast } from "./forecast.ts";
+import { goalOf, safeColor, STAGE_PLANET, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
 import { currentKid, store } from "./ui.ts";
 
 function dateIn(weeks: number): Date {
@@ -45,26 +46,54 @@ export function forecastView(): Child[] {
   const { lessons, learned, weeks, perSkill, pace } = f.basis;
   const early = weeks < 4 || learned < 5;
   const age = (g: GradeForecast) => {
-    const years = kid.birthdate && g.weeks ? M.ageDecimal({ birthdate: kid.birthdate }, M.dateStr(dateIn(g.weeks))) : null;
+    const years = kid.birthdate && g.weeks && g.weeks <= 52 * 10 ? M.ageDecimal({ birthdate: kid.birthdate }, M.dateStr(dateIn(g.weeks))) : null;
     return years == null ? "" : ` · at age ${Math.floor(years * 2) / 2}`;
   };
-  const bar = (g: GradeForecast) => h("div", { class: "bar", role: "img", "aria-label": `${g.done} of ${g.total} skills` }, h("i", { style: `width:${(g.done / g.total) * 100}%` }));
+  const share = (done: number, total: number) => (total ? (done / total) * 100 : 0);
+  /** A rocket part way to where it is going. */
+  const flight = (done: number, total: number, to: string) => h("div", { class: "flight", role: "img", "aria-label": `${done} of ${total} skills` },
+    h("div", { class: "lane" },
+      h("i", { style: `width:${share(done, total)}%` }),
+      h("span", { class: "ship", style: `left:${share(done, total)}%` }, "🚀")),
+    h("span", { class: "dest" }, to));
+  const path = trajectory(doc, kid, f);
+  const next = f.grades.find((g) => g.weeks !== 0);
 
   return [
-    h("section", { class: "card" },
-      h("h2", null, `${kid.name}'s forecast`),
+    h("section", { class: "card space" },
+      h("h2", null, `🚀 ${kid.name}'s flight plan`),
+      next
+        ? h("p", { class: "next-stop" }, h("span", { class: "big" }, STAGE_PLANET[next.stage]),
+          h("span", null, h("span", { class: "muted" }, "Next stop"), h("b", null, STAGE_TITLE[next.stage]), h("span", { class: "muted" }, when(next))))
+        : null,
       f.grades.length ? f.grades.map((g) => h("div", { class: "grade" },
         h("div", { class: "grade-h" }, h("b", null, STAGE_TITLE[g.stage]), h("b", null, when(g))),
-        bar(g),
+        flight(g.done, g.total, STAGE_PLANET[g.stage]),
         h("div", { class: "muted" }, `${g.done} of ${g.total} skills${age(g)}`, g.slowest ? ` · last to finish: ${g.slowest.title}` : ""),
       )) : h("p", { class: "muted" }, "No areas here work toward a grade."),
     ),
+    path.total ? h("section", { class: "card" },
+      h("h2", null, "🛰️ Trajectory"),
+      h("p", { class: "muted" }, "Skills learned over time"),
+      trajectoryChart(path),
+    ) : null,
     h("section", { class: "card" },
-      h("h2", null, "By area"),
-      f.areas.map((a) => h("div", { class: "area-row", style: "--area:" + safeColor(a.course.color) },
-        h("div", { class: "grade-h" }, h("b", null, `${a.course.icon} ${a.course.title}`), h("span", { class: "muted" }, aWeek(a.perWeek))),
-        h("div", { class: "muted" }, a.course.ongoing ? "Keeps going: no finish date" : a.grades.map((g) => `${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ") || "No skills with an activity yet"),
-      )),
+      h("h2", null, "⛽ Launch log"),
+      h("p", { class: "muted" }, "Lessons each week"),
+      weeksChart(lessonsByWeek(kid), perDay * daysPerWeek),
+    ),
+    h("section", { class: "card" },
+      h("h2", null, "🪐 By area"),
+      f.areas.map((a) => {
+        const last = a.grades.at(-1);
+        return h("div", { class: "area-row", style: "--area:" + safeColor(a.course.color) },
+          h("div", { class: "grade-h" }, h("b", null, `${a.course.icon} ${a.course.title}`), h("span", { class: "muted" }, aWeek(a.perWeek))),
+          last ? h("div", { class: "meter", role: "img", "aria-label": `${last.done} of ${last.total} skills` },
+            h("div", { class: "lane" }, h("i", { style: `width:${share(last.done, last.total)}%` })),
+            h("span", null, `${last.done}/${last.total}`)) : null,
+          h("div", { class: "muted" }, a.course.ongoing ? "In orbit: keeps going, with no finish date" : a.grades.map((g) => `${STAGE_PLANET[g.stage]} ${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ") || "No skills with an activity yet"),
+        );
+      }),
     ),
     h("p", { class: "muted" }, lessons || weeks
       ? `${early ? "Early estimate" : "Estimate"} from ${lessons} recorded ${lessons === 1 ? "lesson" : "lessons"} and ${learned} ${learned === 1 ? "skill" : "skills"} learned with them: about ${Math.round(perSkill * 10) / 10} lessons a skill, at ${Math.round(pace * 100)}% of the goal.`

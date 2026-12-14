@@ -172,6 +172,7 @@ function draw(t: number): void {
 }
 
 export function startShootingStar(): void {
+  if (reducedMotion()) return;
   shooting = { x: Math.random() * w * 0.6, y: Math.random() * ht * 0.3, vx: 11, vy: 4.5, life: 1 };
 }
 
@@ -195,6 +196,7 @@ export function initSky(): void {
   resize();
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", (e) => {
+    if (w <= 0 || ht <= 0) return;
     tx = (e.clientX / w) * 2 - 1;
     ty = (e.clientY / ht) * 2 - 1;
   }, { passive: true });

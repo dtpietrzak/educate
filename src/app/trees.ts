@@ -1,10 +1,10 @@
 // The teacher's trees: pick a subject, then an age level, then see the whole path with that level lit.
 import { h, s, type Child } from "../ui/dom.ts";
-import { hasActivity, layoutTree, places, safeColor, stageFor, statusOf, STAGE_LIST, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid, type Stage } from "./model.ts";
+import { hasActivity, layoutTree, places, safeColor, stageFor, statusOf, STAGE_LIST, STAGE_PLANET, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid, type Stage } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
 
-const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12;
+const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12, GROUND = 64;
 /** The app has no levels past age 5 yet. */
 const LATER = "K and up";
 
@@ -18,6 +18,8 @@ function go(areaId: string, stage: Stage | null = null): void {
   scrolled = null;
   state.render();
 }
+
+const launchPad = () => h("div", { class: "launch-pad", style: `height:${GROUND}px` }, h("span", { "aria-hidden": "true" }, "🌍"), " Launch pad");
 
 /** Drawn like a tree: the youngest skills at the bottom, climbing with age. */
 function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage: Stage): HTMLElement {
@@ -43,6 +45,9 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     const rows = nodes.filter((n) => n.col === col).map((n) => n.row);
     left.set(col, rows.length ? (width - (Math.max(...rows) - Math.min(...rows) + 1) * (W + GAP_X) + GAP_X) / 2 - Math.min(...rows) * (W + GAP_X) : 0);
   }
+  // The rocket waits at the youngest skill that is ready to learn.
+  const next = kid && [...nodes].sort((a, b) => a.col - b.col || a.row - b.row)
+    .find((n) => hasActivity(n) && statusOf(kid, n.skill.id) !== "mastered" && n.skill.requires.every((id) => statusOf(kid, id) === "mastered"));
   const x = (n: { col: number; row: number }) => left.get(n.col)! + n.row * (W + GAP_X);
   const y = (n: { col: number }) => colY.get(n.col)!;
 
@@ -50,23 +55,25 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     const from = byId.get(id);
     if (!from) return null;
     const x1 = x(from) + W / 2, y1 = y(from), x2 = x(n) + W / 2, y2 = y(n) + H, mid = (y1 + y2) / 2;
-    return s("path", { class: n.stage === stage ? "lit" : "", d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}` });
+    const flown = statusOf(kid, id) === "mastered" && statusOf(kid, n.skill.id) === "mastered";
+    return s("path", { class: (n.stage === stage ? "lit" : "") + (flown ? " flown" : ""), d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}` });
   }));
 
   const soonBox = (top: number) =>
     h("div", { class: "tree-node soon", style: `left:${(width - W) / 2}px;top:${top}px;width:${W}px;height:${H}px` }, "🚧 Coming soon");
   const band = (top: number, label: Node) => h("div", { class: "tree-band", style: `top:${top}px;height:${LABEL}px` }, label);
 
-  const inner = h("div", { class: "tree-inner", style: `width:${width}px;height:${height}px` },
+  const inner = h("div", { class: "tree-inner", style: `width:${width}px;height:${height + GROUND}px` },
     s("svg", { width, height, "aria-hidden": "true" }, edges),
-    band(0, h("span", null, LATER)),
+    launchPad(),
+    band(0, h("span", null, "🌌 " + LATER)),
     soonBox(LABEL),
     zones.map((z) => [
       band(z.top, h("button", {
         class: z.stage === stage ? "on" : "",
         "aria-pressed": String(z.stage === stage),
         onclick: () => go(course.id, z.stage),
-      }, STAGE_TITLE[z.stage])),
+      }, `${STAGE_PLANET[z.stage]} ${STAGE_TITLE[z.stage]}`)),
       z.empty ? soonBox(z.top + LABEL) : null,
     ]),
     nodes.map((n) => {
@@ -74,12 +81,13 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
       // Lines only join skills in this subject, so name what comes from elsewhere.
       const outside = n.skill.requires.filter((id) => !byId.has(id)).map((id) => titles.get(id)).filter(Boolean);
       return h("button", {
-        class: "tree-node " + (status ?? "") + (n.stage === stage ? "" : " faded") + (hasActivity(n) ? "" : " soon"),
+        class: "tree-node " + (status ?? "") + (n.stage === stage ? "" : " faded") + (hasActivity(n) ? "" : " soon") + (n === next ? " next" : ""),
         style: `left:${x(n)}px;top:${y(n)}px;width:${W}px;height:${H}px`,
         title: outside.length ? "Also builds on: " + outside.join(", ") : null,
-        "aria-label": `${n.skill.title}, ${STAGE_TITLE[n.stage]}${status === "mastered" ? ", got it" : status ? ", practising" : ""}${hasActivity(n) ? "" : ", coming soon"}`,
+        "aria-label": `${n.skill.title}, ${STAGE_TITLE[n.stage]}${status === "mastered" ? ", got it" : status ? ", practising" : ""}${hasActivity(n) ? "" : ", coming soon"}${n === next ? ", up next" : ""}`,
         onclick: () => openSkill(doc.id, n.skill.id, kid?.id ?? ""),
       },
+        n === next ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
         h("span", { class: "skill-icon" }, n.skill.icon),
         h("span", null, (status === "mastered" ? "⭐ " : status ? "◐ " : "") + n.skill.title + (outside.length ? " ↗" : "")),
         hasActivity(n) ? null : h("small", null, "Coming soon"));
@@ -93,7 +101,9 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     if (scrolled?.key === key) return frame.scrollTo(scrolled.x, scrolled.y);
     const z = zones.find((z) => z.stage === stage)!;
     // Show the chosen age from its foot, or from its heading if it is too tall.
-    frame.scrollTo((width - frame.clientWidth) / 2, Math.min(z.top, z.bottom - frame.clientHeight));
+    // The youngest age takes the launch pad with it.
+    const foot = z.bottom + (z.stage === STAGE_LIST[0] ? GROUND : 0);
+    frame.scrollTo((width - frame.clientWidth) / 2, Math.min(z.top, foot - frame.clientHeight));
   });
   return frame;
 }
@@ -102,8 +112,12 @@ export function treesView(): Child[] {
   const { curriculums } = store.data();
   const kid = currentKid();
   // A child's path is in their own curriculum.
-  const doc = curriculums.find((c) => c.id === (kid?.curriculumId ?? state.curriculumId)) ?? curriculums[0];
-  if (!doc) return [h("div", { class: "empty" }, "No curriculum yet. Add one in the Editor.")];
+  const doc = kid
+    ? curriculums.find((c) => c.id === kid.curriculumId)
+    : curriculums.find((c) => c.id === state.curriculumId) ?? curriculums[0];
+  if (!doc) {
+    return [h("div", { class: "empty" }, kid ? `${kid.name} has no curriculum. Pick one under Children.` : "No curriculum yet. Add one in the Editor.")];
+  }
 
   const all = places(doc);
   const got = (list: typeof all) => list.filter((p) => statusOf(kid, p.skill.id) === "mastered").length;
@@ -111,16 +125,22 @@ export function treesView(): Child[] {
   const course = doc.courses.find((c) => c.id === at.areaId);
   const out: Child[] = [h("p", { class: "muted" }, doc.title)];
 
+  const percent = (list: typeof all) => (kid && list.length ? (got(list) / list.length) * 100 : 0);
+
   if (!course) {
-    out.push(h("div", { class: "areas" }, doc.courses.map((c) => {
-      const mine = all.filter((p) => p.course.id === c.id);
-      return h("button", { class: "area", style: "--area:" + safeColor(c.color), onclick: () => go(c.id) },
-        h("span", { class: "area-icon" }, c.icon),
-        h("span", null, c.title),
-        h("span", { class: "muted" }, mine.some(hasActivity) ? count(mine) : "Coming soon"),
-        kid && mine.length ? h("i", { style: `width:${(got(mine) / mine.length) * 100}%` }) : null);
-    }),
-      h("div", { class: "area soon" }, h("span", { class: "area-icon" }, "🚧"), h("span", null, "More subjects"), h("span", { class: "muted" }, "Coming soon"))));
+    out.push(h("div", { class: "deep galaxy" },
+      h("h2", null, kid ? `🌌 ${kid.name}'s galaxy` : "🌌 The galaxy"),
+      h("p", { class: "muted" }, kid ? `⭐ ${got(all)} of ${all.length} skills learned. Pick a planet to explore.` : "Pick a planet to explore."),
+      h("div", { class: "areas" }, doc.courses.map((c) => {
+        const mine = all.filter((p) => p.course.id === c.id);
+        const done = !!kid && mine.length > 0 && got(mine) === mine.length;
+        return h("button", { class: "area" + (done ? " done" : ""), style: "--area:" + safeColor(c.color), onclick: () => go(c.id) },
+          // The ring round the planet fills as its skills are learned.
+          h("span", { class: "orbit", style: `--p:${percent(mine)}%` }, h("span", { class: "area-icon" }, c.icon)),
+          h("span", null, c.title),
+          h("span", { class: "muted" }, mine.some(hasActivity) ? (done ? "⭐ " : "") + count(mine) : "Coming soon"));
+      }),
+        h("div", { class: "area soon" }, h("span", { class: "orbit" }, h("span", { class: "area-icon" }, "🚧")), h("span", null, "More subjects"), h("span", { class: "muted" }, "Coming soon")))));
     if (!doc.courses.length) out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area in the Editor."));
     return out;
   }
@@ -135,17 +155,23 @@ export function treesView(): Child[] {
   if (at.stage) {
     out.push(skillTree(doc, course, kid, at.stage));
   } else {
-    out.push(h("div", { class: "levels", style: "--area:" + safeColor(course.color) },
-      h("div", { class: "level soon" }, h("b", null, LATER), h("div", { class: "muted" }, "🚧 Coming soon")),
-      [...STAGE_LIST].reverse().map((stage) => {
-      const level = mine.filter((p) => p.stage === stage);
-      return h("button", { class: "level", onclick: () => go(course.id, stage) },
-        h("b", null, STAGE_TITLE[stage]),
-        h("div", { class: "muted" }, (level.some(hasActivity) ? count(level) + (kid ? " learned" : " skills") : "Coming soon") +
-          (kid && stageFor(kid) === stage ? ` · ${kid.name}'s age` : "")),
-        h("div", { class: "level-icons", "aria-hidden": "true" },
-          level.map((p) => h("span", { class: statusOf(kid, p.skill.id) === "mastered" ? "on" : "" }, p.skill.icon))));
-    })));
+    out.push(h("div", { class: "deep", style: "--area:" + safeColor(course.color) },
+      h("div", { class: "levels" },
+        h("div", { class: "level soon" }, h("b", null, "🌌 " + LATER), h("div", { class: "muted" }, "🚧 Coming soon")),
+        [...STAGE_LIST].reverse().map((stage) => {
+          const level = mine.filter((p) => p.stage === stage);
+          const here = !!kid && stageFor(kid) === stage;
+          const done = !!kid && level.length > 0 && got(level) === level.length;
+          return h("button", { class: "level" + (done ? " done" : "") + (here ? " current" : ""), onclick: () => go(course.id, stage) },
+            here ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
+            h("b", null, `${STAGE_PLANET[stage]} ${STAGE_TITLE[stage]}`),
+            h("div", { class: "muted" }, (level.some(hasActivity) ? count(level) + (kid ? " learned" : " skills") : "Coming soon") +
+              (here ? ` · ${kid!.name}'s age` : "")),
+            kid && level.length ? h("div", { class: "lane", "aria-hidden": "true" }, h("i", { style: `width:${percent(level)}%` })) : null,
+            h("div", { class: "level-icons", "aria-hidden": "true" },
+              level.map((p) => h("span", { class: statusOf(kid, p.skill.id) === "mastered" ? "on" : "" }, p.skill.icon))));
+        })),
+      launchPad()));
   }
   return out;
 }

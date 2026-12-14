@@ -86,7 +86,7 @@ function initLean(): void {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       el.style.setProperty("--mx", `${x}px`);
       el.style.setProperty("--my", `${y}px`);
-      if (!reducedMotion()) {
+      if (!reducedMotion() && r.width > 0 && r.height > 0) {
         const unit = (v: number) => Math.max(-1, Math.min(1, v * 2 - 1)).toFixed(3);
         el.style.setProperty("--px", unit(x / r.width));
         el.style.setProperty("--py", unit(y / r.height));
@@ -129,8 +129,8 @@ function poses(el: HTMLElement, x: number, y: number): { pose: string; rest: str
   const side = (v: number) => Math.max(-1, Math.min(1, v * 2 - 1));
   // Tilt by a few pixels of depth, so small and wide things feel equally soft.
   const angle = (length: number) => Math.min(9, (Math.atan((big ? 3 : 2.5) / (length / 2)) * 180) / Math.PI);
-  const rx = -side((y - r.top) / r.height) * angle(r.height);
-  const ry = side((x - r.left) / r.width) * angle(r.width);
+  const rx = r.height > 0 ? -side((y - r.top) / r.height) * angle(r.height) : 0;
+  const ry = r.width > 0 ? side((x - r.left) / r.width) * angle(r.width) : 0;
   const lens = `perspective(${big ? 1100 : 500}px)`;
   return {
     pose: `${lens} rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${big ? 0.996 : 0.975})`,
@@ -147,9 +147,14 @@ function spring(el: HTMLElement, pose: string, rest: string): void {
 function initPress(): void {
   let presses: Press[] = [];
   let x = 0, y = 0;
+  const cancelAll = () => {
+    for (const p of presses) p.held.cancel();
+    presses = [];
+  };
   document.addEventListener("pointerdown", (e) => {
-    const target = e.target as Element;
-    if (reducedMotion() || e.button !== 0 || target.closest(FIELDS)) return;
+    const target = e.target as Element | null;
+    if (reducedMotion() || e.button !== 0 || !target?.closest || target.closest(FIELDS)) return;
+    cancelAll();
     x = e.clientX;
     y = e.clientY;
     presses = chain(target).filter((el) => !el.matches(":disabled")).map((el) => {
@@ -159,6 +164,7 @@ function initPress(): void {
       return { el, box: el.getBoundingClientRect(), pose, rest, held };
     });
   }, { passive: true });
+  window.addEventListener("blur", cancelAll);
 
   const release = () => {
     const let_go = presses;

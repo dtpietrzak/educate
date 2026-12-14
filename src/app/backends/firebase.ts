@@ -61,8 +61,9 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     const body: any = await res.json().catch(() => ({}));
     if (res.ok) return body;
     const code = String(body?.error?.message ?? "").split(/[ :]/)[0];
-    if (res.status === 403) throw new Error("Firestore refused access. Publish the security rules from setup.");
-    if (res.status === 404) throw new Error("Firestore database not found. Create it in your Firebase project.");
+    const isFirestore = url.startsWith("https://firestore.googleapis.com/");
+    if (isFirestore && res.status === 403) throw new Error("Firestore refused access. Publish the security rules from setup.");
+    if (isFirestore && res.status === 404) throw new Error("Firestore database not found. Create it in your Firebase project.");
     throw new Error(ERRORS[code] ?? body?.error?.message ?? `Firebase error ${res.status}`);
   }
 

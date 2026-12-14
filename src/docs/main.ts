@@ -42,11 +42,13 @@ function show(): void {
   // The content is our own repository files, bundled at build time.
   doc.innerHTML = marked.parse(pages.get(name)!, { async: false });
   for (const a of doc.querySelectorAll("a")) {
-    const href = a.getAttribute("href") ?? "";
-    if (pages.has(href)) a.setAttribute("href", "#" + href);
+    const href = (a.getAttribute("href") ?? "").replace(/^\.\//, "");
+    const target = href.split("#")[0];
+    if (pages.has(target)) a.setAttribute("href", "#" + target);
   }
   for (const a of nav.querySelectorAll("a")) {
-    a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + name);
+    if (a.getAttribute("href") === "#" + name) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   }
   // On narrow screens the nav is one scrolling row; keep the current page in it visible.
   const current = nav.querySelector<HTMLAnchorElement>("a[aria-current]");

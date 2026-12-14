@@ -17,11 +17,14 @@ function say(text: string): void {
 function unlockModal(): void {
   modal("Grown-ups only", (body, close) => {
     const pw = h("input", { type: "password", autocomplete: "current-password" });
+    const submit = h("button", { class: "btn", type: "submit" }, "Unlock");
     const go = async (e: Event) => {
       e.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
       try {
-        if (!(await backends.active()!.verify(pw.value))) { pw.value = ""; return toast("That's not the password"); }
-      } catch (err) { return fail(err); }
+        if (!(await backends.active()!.verify(pw.value))) { pw.value = ""; submit.disabled = false; return toast("That's not the password"); }
+      } catch (err) { submit.disabled = false; return fail(err); }
       store.setKidMode(null);
       open = null;
       setUnlocked(true);
@@ -32,7 +35,7 @@ function unlockModal(): void {
     body.append(h("form", { onsubmit: go },
       field("Teacher password", pw),
       actions(
-        h("button", { class: "btn", type: "submit" }, "Unlock"),
+        submit,
         h("button", { class: "btn ghost", type: "button", onclick: close }, "Back"),
       ),
       h("p", { class: "muted" }, "Forgotten it?"),
@@ -63,7 +66,11 @@ function holdButton(cls: string, label: string, run: () => void) {
   const stop = () => { clearTimeout(timer); timer = undefined; button.classList.remove("holding"); };
   const button = h("button", {
     class: "btn hold " + cls,
-    onpointerdown: () => { button.classList.add("holding"); timer = setTimeout(() => { stop(); run(); }, 1000); },
+    onpointerdown: (e: PointerEvent) => {
+      if (timer || (e.pointerType === "mouse" && e.button !== 0)) return;
+      button.classList.add("holding");
+      timer = setTimeout(() => { stop(); run(); }, 1000);
+    },
     onpointerup: () => { if (timer) toast("Press and hold to save"); stop(); },
     onpointerleave: stop,
     onpointercancel: stop,

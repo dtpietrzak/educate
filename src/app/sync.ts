@@ -58,7 +58,11 @@ export async function sync(store: Store, remote: Remote): Promise<boolean> {
   for (const [key, value] of toDocs(merged)) {
     const json = canonicalJson(value);
     const old = theirs.get(key);
-    if (old === undefined || canonicalJson(JSON.parse(old)) !== json) await remote.put(key, json);
+    let same = false;
+    if (old !== undefined) {
+      try { same = canonicalJson(JSON.parse(old)) === json; } catch { /* damaged remote doc: repair by overwriting */ }
+    }
+    if (!same) await remote.put(key, json);
   }
   return changed;
 }

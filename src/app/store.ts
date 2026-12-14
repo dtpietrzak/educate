@@ -36,8 +36,11 @@ export function mergeKid(a: Kid, b: Kid): Kid {
 
 export function createStore(storage: StorageLike) {
   const data = (): Data => {
-    const raw = storage.getItem(DATA);
-    return raw ? { ...emptyData(), ...JSON.parse(raw) } : emptyData();
+    try {
+      const raw = storage.getItem(DATA);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" ? { ...emptyData(), ...parsed } : emptyData();
+    } catch { return emptyData(); }
   };
   const write = (d: Data) => storage.setItem(DATA, JSON.stringify(d));
   const now = () => new Date().toISOString();
@@ -49,11 +52,11 @@ export function createStore(storage: StorageLike) {
     /** For syncing: replaces the copy without counting as a change. */
     replace: write,
 
-    saveKid(kid: Kid): void {
+    saveKid(kid: Kid, replace = false): void {
       const d = data();
       const i = d.kids.findIndex((k) => k.id === kid.id);
       const stamped = { ...kid, updatedAt: now() };
-      if (i < 0) d.kids.push(stamped); else d.kids[i] = mergeKid(d.kids[i], stamped);
+      if (i < 0) d.kids.push(stamped); else d.kids[i] = replace ? stamped : mergeKid(d.kids[i], stamped);
       delete d.deleted[kid.id];
       write(d);
       api.changed();
@@ -92,9 +95,11 @@ export function createStore(storage: StorageLike) {
 
     /** Children not here on a day, for classroom screens. Kept on this device only. */
     away(date: string): string[] {
-      const raw = storage.getItem(AWAY);
-      const saved = raw ? JSON.parse(raw) : null;
-      return saved?.date === date ? saved.ids : [];
+      try {
+        const raw = storage.getItem(AWAY);
+        const saved = raw ? JSON.parse(raw) : null;
+        return saved?.date === date && Array.isArray(saved.ids) ? saved.ids : [];
+      } catch { return []; }
     },
     setAway(date: string, ids: string[]): void { storage.setItem(AWAY, JSON.stringify({ date, ids })); },
 
@@ -112,7 +117,7 @@ export function createStore(storage: StorageLike) {
       const kids: Kid[] = raw.kids.filter((k: any) => k && typeof k.id === "string" && typeof k.name === "string")
         .map((k: any) => ({ birthdate: "", avatar: "", color: M.COLORS[4], curriculumId: "", ...k, progress: k.progress ?? {}, log: k.log ?? [] }));
       for (const c of curriculums) api.saveCurriculum(c);
-      for (const k of kids) api.saveKid(k);
+      for (const k of kids) api.saveKid(k, true);
       // Older backups have no classrooms.
       for (const r of raw.classrooms ?? []) {
         if (r && typeof r.id === "string" && typeof r.name === "string" && Array.isArray(r.kidIds)) {

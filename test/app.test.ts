@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { preK } from "../src/app/prek.ts";
-import { forecast } from "../src/app/forecast.ts";
-import { makesLoop, mark, choices, classroomDay, assess, finish, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
+import { forecast, trajectory, lessonsByWeek } from "../src/app/forecast.ts";
+import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
 import { parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
@@ -191,6 +191,13 @@ test("a tree runs from young to old, left to right, without overlaps", () => {
 test("bad curriculum files are refused", () => {
   assert.throws(() => parseCurriculum({ format: "nope" }));
   assert.throws(() => parseCurriculum({ ...preK(), skills: [{ id: 1 }] }));
+  const dupDays = preK();
+  dupDays.courses[0].days = [1, 1];
+  assert.throws(() => parseCurriculum(dupDays), /lesson days/);
+  const looped = preK();
+  looped.skills[0].requires = [looped.skills[1].id];
+  looped.skills[1].requires = [looped.skills[0].id];
+  assert.throws(() => parseCurriculum(looped), /loop/);
 });
 
 test("device account: password, recovery code and backup", async () => {
@@ -348,4 +355,78 @@ test("classrooms are kept, synced, backed up and deleted", async () => {
 
   a.store.setAway("2026-12-09", ["k"]);
   assert.deepEqual([a.store.away("2026-12-09"), a.store.away("2026-12-10")], [["k"], []]);
+});
+
+test("the forecast charts run from the record to the forecast's end", () => {
+  const doc = preK();
+  const k = kid();
+  const today = "2026-10-05";
+  const skills = places(doc).filter(hasActivity);
+  mark(k, skills[0].skill.id, "mastered", new Date("2026-09-07T12:00:00"));
+  finish(k, skills[1], new Date("2026-10-05T12:00:00"));
+  const f = forecast(doc, k, today);
+  const path = trajectory(doc, k, f, today);
+  assert.equal(path.past[0].week, -4);
+  assert.equal(path.past.at(-1)!.skills, 1);
+  assert.equal(path.ahead[0].skills, 1);
+  assert.ok(path.ahead.every((p, i) => !i || p.skills >= path.ahead[i - 1].skills), "never goes down");
+  assert.ok(Math.abs(path.ahead.at(-1)!.skills - path.total) < 1e-6, "ends with everything learned");
+  assert.equal(path.milestones.length, f.grades.length);
+
+  const weeks = lessonsByWeek(k, today);
+  assert.equal(weeks.length, 8);
+  assert.equal(weeks.at(-1)!.lessons, 1);
+});
+
+test("sync recovers from a damaged remote document instead of crashing", async () => {
+  const cloud = fakeFirebase();
+  const storage = memory();
+  const backend = createBackends({ storage, fetch: cloud.fetch }).list[1];
+  backend.setup!.save({ apiKey: "k", projectId: "p" });
+  const store = createStore(storage);
+  await backend.register("t@example.test", "secret-1");
+  store.saveKid(kid());
+  store.saveCurriculum(preK(), true);
+  // Seed a corrupted remote doc under the same key as the local kid.
+  cloud.docs.set("kid-k", { json: { stringValue: "{not valid json" } });
+
+  await sync(store, backend.remote!);
+  const repaired = JSON.parse((cloud.docs.get("kid-k") as any).json.stringValue);
+  assert.equal(repaired.id, "k");
+  assert.ok(cloud.docs.has("cur-school-prek"), "continues uploading remaining docs");
+});
+
+test("forecast ignores empty areas when allocating weekly slots", () => {
+  const doc = emptyCurriculum("Test");
+  const real = addArea(doc, "Real", "📘", "#2563eb");
+  saveSkill(doc, null, { title: "Skill 1", icon: "1️⃣", requires: [], courseId: real.id, stage: 3, blocks: [newActivity({ instructions: "Do it" })] });
+  const emptySet = addArea(doc, "Empty Set", "⏳", "#999999");
+  emptySet.days = [1, 2, 3, 4, 5];
+  const emptyOngoing = addArea(doc, "Empty Ongoing", "🎵", "#999999");
+  emptyOngoing.ongoing = true;
+
+  const f = forecast(doc, { ...kid(), goal: { perDay: 1, daysPerWeek: 5 } }, "2026-10-05");
+  const byId = new Map(f.areas.map((a) => [a.course.id, a]));
+  assert.equal(byId.get(emptySet.id)!.perWeek, 0);
+  assert.equal(byId.get(emptyOngoing.id)!.perWeek, 0);
+  assert.equal(byId.get(real.id)!.perWeek, 5, "real area gets all 5 weekly slots");
+  assert.ok(byId.get(real.id)!.grades[0].weeks! > 0);
+});
+
+test("restore replaces an existing child's progress instead of merging newer local marks", () => {
+  const store = createStore(memory());
+  const k = kid();
+  mark(k, "s1", "mastered", new Date("2026-01-01T10:00:00Z"));
+  store.saveKid(k);
+  const snap = JSON.parse(JSON.stringify(store.backup()));
+
+  // Make a newer local mark after the backup was taken.
+  const current = store.data().kids[0];
+  mark(current, "s2", "mastered", new Date("2026-02-01T10:00:00Z"));
+  store.saveKid(current);
+  assert.deepEqual(Object.keys(store.data().kids[0].progress).sort(), ["s1", "s2"]);
+
+  // Restoring the backup should replace the child's progress back to s1 only.
+  store.restore(snap);
+  assert.deepEqual(Object.keys(store.data().kids[0].progress), ["s1"]);
 });

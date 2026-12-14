@@ -49,7 +49,7 @@ store.changed = () => {
 export async function enter(backend: Backend): Promise<boolean> {
   const account = backend.account()!;
   const data = store.data();
-  const hasData = data.kids.length + data.curriculums.length > 0;
+  const hasData = data.kids.length + data.curriculums.length + data.classrooms.length > 0;
   if (data.owner && data.owner !== account.id && data.owner !== "device" && account.id !== "device" && hasData) {
     if (!confirm("This device holds another account's data. Remove it from this device and continue? Anything already synced stays in that account.")) return false;
     store.replace(emptyData(account.id));
@@ -96,13 +96,19 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(msg: string): void {
   const t = document.getElementById("toast")!;
   t.textContent = msg;
-  // Re-open as a popover so the toast sits above any open dialog.
-  t.popover = "manual";
-  if (t.matches(":popover-open")) t.hidePopover();
-  t.showPopover();
+  const hasPopover = typeof t.showPopover === "function";
+  if (hasPopover) {
+    // Re-open as a popover so the toast sits above any open dialog.
+    t.popover = "manual";
+    if (t.matches(":popover-open")) t.hidePopover();
+    t.showPopover();
+  }
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.classList.remove("show"); t.hidePopover(); }, 3000);
+  toastTimer = setTimeout(() => {
+    t.classList.remove("show");
+    if (hasPopover && t.matches(":popover-open")) t.hidePopover();
+  }, 3000);
 }
 
 export const fail = (e: unknown) => toast(e instanceof Error ? e.message : "Something went wrong");
