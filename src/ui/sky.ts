@@ -185,12 +185,20 @@ export function initSky(): void {
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    ht = window.innerHeight;
+    const nw = window.innerWidth;
+    const nh = window.innerHeight;
+    // Setting canvas.width/height wipes the canvas, even when the size is unchanged.
+    // iOS fires resize events during scroll rubberbanding, and the sky only redraws
+    // about 30 times a second, so a needless reset left the clouds blank on every
+    // other frame (visible flickering). Skip resets that change nothing.
+    if (nw === w && nh === ht && canvas.width === Math.round(nw * dpr) && canvas.height === Math.round(nh * dpr)) return;
+    w = nw;
+    ht = nh;
     canvas.width = w * dpr;
     canvas.height = ht * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (reducedMotion()) draw(0);
+    // Repaint right away so a real resize never shows an empty sky for a frame.
+    draw(performance.now() / 1000);
   };
   refreshPhase();
   resize();
