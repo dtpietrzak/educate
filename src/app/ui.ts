@@ -4,7 +4,8 @@ import { createStore, emptyData } from "./store.ts";
 import { createBackends, type Backend } from "./backends/index.ts";
 import { adopt, sync } from "./sync.ts";
 import { preK } from "./prek.ts";
-import { safeColor, type Kid } from "./model.ts";
+import { safeColor, type Kid, type Stage } from "./model.ts";
+import type { Route } from "./router.ts";
 
 export const store = createStore(localStorage);
 
@@ -66,11 +67,17 @@ export async function enter(backend: Backend): Promise<boolean> {
 export type TeacherView = "kids" | "week" | "trees" | "forecast" | "editor" | "settings" | "classroom";
 
 export const state = {
-  view: "editor" as TeacherView,
+  route: { screen: "kids" } as Route,
+  view: "kids" as TeacherView,
   curriculumId: "",
   areaId: "",
   trackKidId: "",
   roomId: "",
+  treeAreaId: "",
+  treeStage: null as Stage | null,
+  weekDay: "",
+  kidSkillId: "",
+  storageMode: null as "choose" | "custom" | "setup" | "connect" | null,
   render: () => {},
   /** Redraw after data arrived from elsewhere. */
   refresh: () => {},
@@ -113,8 +120,19 @@ export function toast(msg: string): void {
 
 export const fail = (e: unknown) => toast(e instanceof Error ? e.message : "Something went wrong");
 
-export function modal(title: string, build: (body: HTMLDivElement, close: () => void) => void): void {
+let modalCloseHook: (() => void) | null = null;
+let modalKey = "";
+
+export function modal(title: string, build: (body: HTMLDivElement, close: () => void) => void, opts: { key?: string; onClose?: () => void } = {}): void {
   const d = dlg();
+  modalCloseHook = opts.onClose ?? null;
+  modalKey = opts.key ?? "";
+  d.onclose = () => {
+    const hook = modalCloseHook;
+    modalCloseHook = null;
+    modalKey = "";
+    hook?.();
+  };
   const close = () => { if (d.open) d.close(); };
   const body = h("div", { class: "dlg" }, h("h2", null, title));
   build(body, close);
@@ -122,7 +140,13 @@ export function modal(title: string, build: (body: HTMLDivElement, close: () => 
   if (!d.open) d.showModal();
 }
 
-export const closeModal = () => { if (dlg().open) dlg().close(); };
+export const currentModalKey = () => (dlg().open ? modalKey : "");
+
+export const closeModal = (silent = false) => {
+  const d = dlg();
+  if (silent) { modalCloseHook = null; modalKey = ""; }
+  if (d.open) d.close();
+};
 
 export const field = (label: string, input: HTMLElement) => h("label", { class: "f" }, label, input);
 

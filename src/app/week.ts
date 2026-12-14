@@ -4,8 +4,7 @@ import * as M from "../models.ts";
 import { choices, progressToGoal, safeColor, weekPlan, type CurriculumDoc, type Kid, type PlanDay, type SkillPlace } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
-
-let picked = "";
+import { navigate } from "./router.ts";
 
 const dayText = (date: string, options: Intl.DateTimeFormatOptions) => M.parseDate(date).toLocaleDateString(undefined, options);
 
@@ -56,6 +55,7 @@ export function weekView(): Child[] {
   const today = M.dateStr();
   const goal = progressToGoal(kid, today);
   const week = weekPlan(doc, kid, today);
+  const picked = state.weekDay;
   const open = week.find((d) => d.date === picked);
 
   const subject = (p: SkillPlace | null, kind: "did" | "must" | "maybe") =>
@@ -64,7 +64,10 @@ export function weekView(): Child[] {
   const cell = (d: PlanDay) => h("button", {
     class: "day" + (d.date === today ? " now" : "") + (d.date === picked ? " on" : ""),
     "aria-pressed": String(d.date === picked),
-    onclick: () => { picked = picked === d.date ? "" : d.date; state.render(); },
+    onclick: () => {
+      const next = picked === d.date ? undefined : d.date;
+      navigate({ screen: "week", ...(state.trackKidId ? { kidId: state.trackKidId } : {}), ...(next ? { day: next } : {}) }, { scroll: false });
+    },
   },
     h("span", { class: "day-h" },
       h("b", null, dayText(d.date, { weekday: "short" })),

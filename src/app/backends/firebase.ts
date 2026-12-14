@@ -1,10 +1,11 @@
 // Your own Firebase project: Email/Password sign-in and Cloud Firestore, over REST (no SDK).
-import { derive, randomHex } from "./crypto.ts";
-import type { Backend, BackendContext, RemoteDoc, Sharing } from "./types.ts";
+import { decrypt, derive, encrypt, randomHex } from "./crypto.ts";
+import type { Backend, BackendContext, Handoff, RemoteDoc, Sharing } from "./types.ts";
 
 const CONFIG = "educate:t1:firebase:config";
 const SESSION = "educate:t1:firebase:session";
 const INVITE_DAYS = 7;
+const HANDOFF_MINUTES = 10;
 
 interface Config { apiKey: string; projectId: string }
 interface Session {
@@ -40,6 +41,11 @@ service cloud.firestore {
       allow delete: if request.auth != null
         && !exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid)).data.code == code;
+    }
+    // One-time login links for your other devices: encrypted with a key in the link,
+    // expires in 10 minutes, and is deleted on first use.
+    match /users/{uid}/handoffs/{code} {
+      allow get, delete: if resource.data.expires > request.time;
     }
   }
 }`;
@@ -218,6 +224,68 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     },
   };
 
+  const handoff: Handoff = {
+    async create() {
+      const s = await token();
+      const code = randomHex(16);
+      const { key, iv, cipher } = await encrypt(JSON.stringify({
+        email: s.email, refreshToken: s.refreshToken, salt: s.salt, hash: s.hash,
+      }));
+      await firestore(`/users/${s.uid}/handoffs/${code}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          fields: {
+            cipher: { stringValue: cipher },
+            iv: { stringValue: iv },
+            expires: { timestampValue: new Date(Date.now() + HANDOFF_MINUTES * 60_000).toISOString() },
+          },
+        }),
+      });
+      return { uid: s.uid, code, key };
+    },
+    async redeem({ uid, code, key }) {
+      if (!/^\w+$/.test(uid ?? "") || !/^\w+$/.test(code ?? "") || !key) {
+        throw new Error("That login link is damaged");
+      }
+      const path = api(`/users/${uid}/handoffs/${code}`);
+      let res: Response;
+      try { res = await fetch(path); } catch { throw new OfflineError("Can't reach Firebase. Check your connection."); }
+      if (res.status === 404) throw new Error("That login link has already been used or has expired. Make a new one on your other device.");
+      if (res.status === 403) throw new Error("That login link has expired, was already used, or your Firestore rules need updating.");
+      if (!res.ok) throw new Error(`Firebase error ${res.status}`);
+      const doc: any = await res.json();
+      // Delete immediately so the link can only be used once.
+      await fetch(path, { method: "DELETE" }).catch(() => {});
+      const cipher = doc.fields?.cipher?.stringValue;
+      const iv = doc.fields?.iv?.stringValue;
+      if (typeof cipher !== "string" || typeof iv !== "string") throw new Error("That login link is damaged");
+      let payload: { email: string; refreshToken: string; salt: string; hash: string };
+      try {
+        payload = JSON.parse(await decrypt(cipher, iv, key));
+      } catch {
+        throw new Error("That login link is damaged");
+      }
+      if (!payload?.email || !payload?.refreshToken) throw new Error("That login link is damaged");
+      const r = await call(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(config().apiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ grant_type: "refresh_token", refresh_token: payload.refreshToken }),
+      });
+      const resolvedUid = String(r.user_id ?? uid);
+      const idToken = String(r.id_token);
+      const refreshToken = String(r.refresh_token ?? payload.refreshToken);
+      keep({
+        space: await joinedSpace(resolvedUid, idToken),
+        uid: resolvedUid,
+        email: payload.email,
+        idToken,
+        refreshToken,
+        expiresAt: Date.now() + Number(r.expires_in ?? 3600) * 1000,
+        salt: payload.salt ?? "",
+        hash: payload.hash ?? "",
+      });
+    },
+  };
+
   return {
     id: "firebase",
     name: "Your Firebase",
@@ -268,6 +336,7 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     recover: { kind: "email", send: async (email) => void (await auth("sendOobCode", { requestType: "PASSWORD_RESET", email })) },
     forget: () => storage.removeItem(SESSION),
     sharing,
+    handoff,
     remote: {
       async list() {
         const out: RemoteDoc[] = [];

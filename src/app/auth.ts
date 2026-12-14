@@ -1,8 +1,11 @@
 // Choosing where data lives, then signing in. Screens are built from what each plug-in declares.
 import { h, type Child } from "../ui/dom.ts";
+import { qrSvg } from "../ui/qr.ts";
 import type { Backend } from "./backends/index.ts";
 import { agentPrompt } from "./agent-prompt.ts";
+import { makeConnectLink, parseConnectInput } from "./connect.ts";
 import { actions, backends, enter, fail, field, joinShared, leaveShared, modal, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
+import { isTeacherRoute, navigate } from "./router.ts";
 
 const SWAP = "You can switch at any time in Settings. Your children and curriculums come with you.";
 
@@ -12,14 +15,11 @@ function welcome(sub: string): Child {
 
 function choose(backend: Backend): void {
   backends.choose(backend.id);
-  building = false;
-  editingSetup = false;
-  state.choosing = false;
   setUnlocked(false);
-  state.render();
+  if (state.route.screen === "storage") navigate({ screen: "kids" }, { replace: true });
+  else state.render();
 }
 
-let building = false;
 let wanted = "";
 
 function buildView(): Child[] {
@@ -42,13 +42,26 @@ function buildView(): Child[] {
         if (copied) copied.then(() => toast("Copied. Paste it into your coding agent."), manual); else manual();
       } }, "Copy prompt")),
     )),
-    actions(h("button", { class: "btn ghost sm", onclick: () => { building = false; state.render(); window.scrollTo(0, 0); } }, "← Back")),
+    actions(h("button", { class: "btn ghost sm", onclick: () => navigate({ screen: "storage", mode: "choose" }) }, "← Back")),
   ];
 }
 
 /** Connection settings are public by design (no password), so they can travel in a link. */
-function connectLink(backend: Backend, invite?: Record<string, string>): string {
-  return `${location.origin}/#connect=${encodeURIComponent(JSON.stringify({ backend: backend.id, values: backend.setup!.values(), invite }))}`;
+function connectLink(backend: Backend, extra: { invite?: Record<string, string>; login?: Record<string, string> } = {}): string {
+  return makeConnectLink(location.origin, {
+    backend: backend.id,
+    values: backend.setup!.values(),
+    email: extra.invite || extra.login ? undefined : backend.account()?.label,
+    ...extra,
+  });
+}
+
+function qrBlock(link: string, label: string): Child {
+  try {
+    return h("div", { class: "qr-wrap" }, qrSvg(link, label));
+  } catch {
+    return null;
+  }
 }
 
 /** An invite opened on this device, waiting for the teacher to sign in. */
@@ -61,49 +74,130 @@ function pendingInvite(backend: Backend): Record<string, string> | null {
 }
 const dropInvite = () => localStorage.removeItem(INVITE);
 
+let prefillIdentity = "";
+
+/** Applies a connect link (from the URL hash or pasted by the user). */
+async function applyConnectLink(raw: string): Promise<boolean> {
+  const link = parseConnectInput(raw);
+  if (!link) { toast("That doesn't look like a connection link"); return false; }
+  const backend = backends.list.find((b) => b.id === link.backend);
+  if (!backend?.setup) { toast("That link is for a kind of storage this app doesn't have"); return false; }
+  const values = Object.fromEntries(backend.setup.fields.map((f) => [f.key, String(link.values[f.key] ?? "")]));
+  if (Object.values(values).some((v) => !v)) { toast("That link is incomplete"); return false; }
+  const names = backend.setup.fields.map((f) => `${f.label}: ${values[f.key]}`).join("\n");
+
+  if (link.login) {
+    if (!backend.handoff) { toast("That storage doesn't support one-time login links"); return false; }
+    if (!confirm(`Sign in on this device with ${backend.name}?\n\n${names}\n\nThis is a one-time login link. Only continue if you made it on another of your own devices.`)) return false;
+    const prevValues = backend.setup.values();
+    backend.setup.save(values);
+    try {
+      await backend.handoff.redeem(link.login);
+    } catch (err) {
+      if (Object.values(prevValues).some(Boolean)) backend.setup.save(prevValues);
+      fail(err);
+      return false;
+    }
+    dropInvite();
+    prefillIdentity = "";
+    backends.choose(backend.id);
+    if (await enter(backend)) {
+      toast("Signed in");
+      if (isTeacherRoute(state.route)) state.render();
+      else navigate({ screen: "kids" }, { replace: true });
+      return true;
+    }
+    backend.forget?.();
+    return false;
+  }
+
+  const invite = backend.sharing && link.invite
+    ? { space: String(link.invite.space ?? ""), code: String(link.invite.code ?? "") } : null;
+  const warning = invite
+    ? "This is an invite to share another teacher's children and classrooms. Any children already on this device are added to theirs, so they can see and change them.\n\nOnly continue if you know who sent it."
+    : "Only continue if someone in your family sent you this link.";
+  if (!confirm(`Connect this device to ${backend.name}?\n\n${names}\n\n${warning}`)) return false;
+  if (backend.setup.fields.some((f) => backend.setup!.values()[f.key] !== values[f.key])) backend.forget?.();
+  backend.setup.save(values);
+  if (invite) localStorage.setItem(INVITE, JSON.stringify({ backend: backend.id, invite }));
+  else dropInvite();
+  prefillIdentity = invite ? "" : (link.email ?? "");
+  // Someone invited usually has no account yet.
+  wantsSignIn = !invite;
+  choose(backend);
+  return true;
+}
+
 /** Sets this device up from a link made on another one. */
 export function openConnectLink(): void {
   if (!location.hash.startsWith("#connect=")) return;
-  const raw = location.hash.slice("#connect=".length);
-  history.replaceState(null, "", location.pathname);
+  const raw = location.hash;
+  history.replaceState(null, "", location.pathname + location.search);
   // A child's locked screen never changes where data goes.
   if (store.kidMode()) return;
-  try {
-    const link = JSON.parse(decodeURIComponent(raw));
-    const backend = backends.list.find((b) => b.id === link.backend);
-    if (!backend?.setup) return toast("That link is for a kind of storage this app doesn't have");
-    const values = Object.fromEntries(backend.setup.fields.map((f) => [f.key, String(link.values?.[f.key] ?? "")]));
-    if (Object.values(values).some((v) => !v)) return toast("That link is incomplete");
-    const names = backend.setup.fields.map((f) => `${f.label}: ${values[f.key]}`).join("\n");
-    const invite = backend.sharing && link.invite
-      ? { space: String(link.invite.space ?? ""), code: String(link.invite.code ?? "") } : null;
-    const warning = invite
-      ? "This is an invite to share another teacher's children and classrooms. Any children already on this device are added to theirs, so they can see and change them.\n\nOnly continue if you know who sent it."
-      : "Only continue if someone in your family sent you this link.";
-    if (!confirm(`Connect this device to ${backend.name}?\n\n${names}\n\n${warning}`)) return;
-    if (backend.setup.fields.some((f) => backend.setup!.values()[f.key] !== values[f.key])) backend.forget?.();
-    backend.setup.save(values);
-    if (invite) localStorage.setItem(INVITE, JSON.stringify({ backend: backend.id, invite }));
-    else dropInvite();
-    // Someone invited usually has no account yet.
-    wantsSignIn = !invite;
-    choose(backend);
-  } catch {
-    toast("That link is damaged");
-  }
+  void applyConnectLink(raw);
+}
+
+function copyLink(box: HTMLInputElement): void {
+  const manual = () => { box.select(); toast("Select all and copy the link"); };
+  if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => toast("Link copied"), manual);
+  else manual();
 }
 
 function deviceCard(backend: Backend): Child {
   if (!backend.remote || !backend.setup) return null;
   const link = connectLink(backend);
   const box = h("input", { readonly: true, value: link, "aria-label": "Link for another device" });
+  const canShare = typeof navigator.share === "function";
+
+  const setupSection = h("div", { class: "stack" },
+    qrBlock(link, "QR code to connect another device"),
+    h("label", { class: "f" }, "Setup link", box),
+    actions(
+      canShare ? h("button", { class: "btn", onclick: () => shareLink(box) }, "Share link") : null,
+      h("button", { class: canShare ? "btn ghost" : "btn", onclick: () => copyLink(box) }, "Copy link"),
+    ),
+    h("p", { class: "muted" }, "This link holds no password. Open or paste it on your other device, then sign in with your password."),
+  );
+
+  if (!backend.handoff) {
+    return h("section", { class: "card" }, h("div", { class: "stack" },
+      h("h2", null, "Add another phone or computer"),
+      h("p", null, "Scan this code with your other device's camera, or send the link and open or paste it there. Then sign in with your password."),
+      localWarning(),
+      setupSection,
+    ));
+  }
+
+  const loginBox = h("input", { readonly: true, "aria-label": "One-time login link" });
+  const loginQr = h("div", null);
+  const loginReady = h("div", { class: "stack" },
+    loginQr,
+    h("label", { class: "f" }, "One-time login link", loginBox),
+    actions(
+      canShare ? h("button", { class: "btn", onclick: () => shareLink(loginBox) }, "Share login link") : null,
+      h("button", { class: canShare ? "btn ghost" : "btn", onclick: () => copyLink(loginBox) }, "Copy login link"),
+    ),
+    h("p", { class: "muted" }, "Works once, for 10 minutes — signs your other device straight in without typing your password. Send it only to yourself."),
+  );
+  const makeLogin = h("button", { class: "btn", onclick: async () => {
+    makeLogin.disabled = true;
+    try {
+      const loginLink = connectLink(backend, { login: await backend.handoff!.create() });
+      loginBox.value = loginLink;
+      const qr = qrBlock(loginLink, "QR code to sign in on another device");
+      loginQr.replaceChildren(...(qr ? [qr as Node] : []));
+      if (!loginReady.isConnected) makeLogin.parentElement!.after(loginReady);
+    } catch (e) { fail(e); }
+    makeLogin.disabled = false;
+  } }, "Create a login link");
+
   return h("section", { class: "card" }, h("div", { class: "stack" },
     h("h2", null, "Add another phone or computer"),
-    h("p", null, "Send this link to your other device, open it there and sign in with the same email and password."),
+    h("p", null, "Send a one-time login link or QR code to sign in on another device without typing your password."),
     localWarning(),
-    h("label", { class: "f" }, "Link", box),
-    actions(h("button", { class: "btn", onclick: () => shareLink(box) }, "Share link")),
-    h("p", { class: "muted" }, "The link holds no password. It is for your own devices."),
+    actions(makeLogin),
+    h("details", null, h("summary", null, "Or connect with your password instead"), setupSection),
   ));
 }
 
@@ -153,15 +247,24 @@ function teachersCard(backend: Backend): Child {
   void load();
 
   const box = h("input", { readonly: true, "aria-label": "Invite link" });
+  const qrSlot = h("div", null);
+  const canShare = typeof navigator.share === "function";
   const invited = h("div", { class: "stack" },
     localWarning(),
+    qrSlot,
     h("label", { class: "f" }, "Invite link", box),
-    actions(h("button", { class: "btn", onclick: () => shareLink(box) }, "Share invite")),
+    actions(
+      canShare ? h("button", { class: "btn", onclick: () => shareLink(box) }, "Share invite") : null,
+      h("button", { class: canShare ? "btn ghost" : "btn", onclick: () => copyLink(box) }, "Copy invite"),
+    ),
     h("p", { class: "muted" }, "It works once, for one person, for 7 days. Send it only to them."));
   const make = h("button", { class: "btn", onclick: async () => {
     make.disabled = true;
     try {
-      box.value = connectLink(backend, await sharing.invite());
+      const link = connectLink(backend, { invite: await sharing.invite() });
+      box.value = link;
+      const qr = qrBlock(link, "QR code for teacher invite");
+      qrSlot.replaceChildren(...(qr ? [qr as Node] : []));
       make.after(invited);
     } catch (e) { fail(e); }
     make.disabled = false;
@@ -173,8 +276,39 @@ function teachersCard(backend: Backend): Child {
   );
 }
 
+function connectView(): Child[] {
+  const input = h("textarea", {
+    rows: 3,
+    placeholder: "Paste the login or setup link from your other device",
+    autocapitalize: "off",
+    spellcheck: "false",
+  });
+  const go = h("button", { class: "btn", type: "submit" }, "Continue");
+  return [
+    welcome("🔗 Sign in on this device"),
+    h("section", { class: "card" }, h("form", { class: "stack", onsubmit: async (e: Event) => {
+      e.preventDefault();
+      if (!input.value.trim()) return toast("Paste the link from your other device");
+      go.disabled = true;
+      try { await applyConnectLink(input.value); } finally { go.disabled = false; }
+    } },
+      h("h2", null, "Connect from another device"),
+      h("ol", null,
+        h("li", null, "On your other device, open ", h("b", null, "Settings → Add another phone or computer"), " and press ", h("b", null, "Create a login link"), "."),
+        h("li", null, "Scan the QR code with this device's camera — or copy the link there and paste it below."),
+      ),
+      field("Login or setup link", input),
+      actions(go),
+      h("p", { class: "muted" }, "Using Educate installed on your home screen? Copy the link on your other device and paste it here so it stays inside the app."),
+    )),
+    actions(h("button", { class: "btn ghost sm", onclick: () => navigate({ screen: "storage", mode: "choose" }) }, "← Back")),
+  ];
+}
+
 export function chooseView(): Child[] {
-  if (building) return buildView();
+  if (state.storageMode === "custom") return buildView();
+  if (state.storageMode === "connect") return connectView();
+  const hasRemote = backends.list.some((b) => b.remote && b.setup);
   return [
     welcome("First, where should your family's learning be saved?"),
     h("section", { class: "card" },
@@ -182,12 +316,17 @@ export function chooseView(): Child[] {
         h("span", { class: "choice-icon" }, b.icon),
         h("b", null, b.name),
         h("span", { class: "muted" }, b.summary))),
-        h("button", { class: "provider-opt build", onclick: () => { building = true; state.render(); window.scrollTo(0, 0); } },
+        h("button", { class: "provider-opt build", onclick: () => navigate({ screen: "storage", mode: "custom" }) },
           h("span", { class: "choice-icon" }, "🔌"),
           h("b", null, "Add your own storage"),
           h("span", { class: "muted" }, "Supabase, your own server or anything else. Comes with a prompt for an AI agent."))),
       h("p", { class: "muted" }, SWAP),
     ),
+    hasRemote ? h("section", { class: "card" }, h("div", { class: "stack" },
+      h("h2", null, "Already using Educate on another device?"),
+      h("p", { class: "muted" }, "Connect this device using a QR code or link from your other device — no setup keys to copy."),
+      actions(h("button", { class: "btn", onclick: () => navigate({ screen: "storage", mode: "connect" }) }, "Sign in from another device")),
+    )) : null,
   ];
 }
 
@@ -195,9 +334,14 @@ function setupForm(backend: Backend, done: () => void): HTMLElement {
   const setup = backend.setup!;
   const values = setup.values();
   const inputs = setup.fields.map((f) => [f.key, h("input", { value: values[f.key] ?? "", placeholder: f.placeholder ?? "", autocapitalize: "off", spellcheck: "false" })] as const);
-  const paste = setup.parse && h("textarea", { rows: 3, placeholder: "Paste the config from your project here to fill these in", oninput: () => {
-    const found = setup.parse!(paste!.value);
+  const paste = setup.parse && h("textarea", { rows: 3, placeholder: "Paste the config from your project (or a link from another device) here", oninput: () => {
+    const link = parseConnectInput(paste!.value);
+    const found = link && link.backend === backend.id ? link.values : setup.parse!(paste!.value);
     for (const [key, input] of inputs) if (found[key]) input.value = found[key];
+    if (link && link.backend === backend.id) {
+      wantsSignIn = !link.invite;
+      if (!link.invite && link.email) prefillIdentity = link.email;
+    }
   } });
   return h("form", { class: "stack", onsubmit: (e: Event) => {
     e.preventDefault();
@@ -206,7 +350,10 @@ function setupForm(backend: Backend, done: () => void): HTMLElement {
     done();
   } },
     h("h2", null, `Connect ${backend.name}`),
-    backend.remote ? h("p", { class: "muted" }, "Already using it on another device? Skip all this: there, open Settings → Add another phone or computer, and send yourself the link.") : null,
+    backend.remote ? h("div", { class: "banner" },
+      h("p", null, "Already using this on another device? Skip setup with a QR code or link from Settings → Add another phone or computer."),
+      h("button", { class: "btn ghost sm", type: "button", onclick: () => navigate({ screen: "storage", mode: "connect" }) }, "Sign in from another device"),
+    ) : null,
     h("details", { open: !setup.isDone() }, h("summary", null, "How to set it up (once)"),
       h("ol", null, setup.steps.map((s) => h("li", null, s))),
       setup.snippet ? h("div", null,
@@ -222,22 +369,27 @@ function setupForm(backend: Backend, done: () => void): HTMLElement {
   );
 }
 
-let editingSetup = false;
 let wantsSignIn = false;
 
 export function authView(backend: Backend): Child[] {
   const header = welcome(`${backend.icon} ${backend.name}`);
-  const change = h("button", { class: "btn ghost sm", type: "button", onclick: () => { editingSetup = false; building = false; state.choosing = true; state.render(); } }, "Choose a different place to save");
+  const change = h("button", { class: "btn ghost sm", type: "button", onclick: () => navigate({ screen: "storage", mode: "choose" }) }, "Choose a different place to save");
 
-  if (backend.setup && (editingSetup || !backend.setup.isDone())) {
-    return [header, h("section", { class: "card" }, setupForm(backend, () => { editingSetup = false; state.render(); })), actions(change)];
+  if (backend.setup && (state.storageMode === "setup" || !backend.setup.isDone())) {
+    return [header, h("section", { class: "card" }, setupForm(backend, () => {
+      if (state.storageMode === "setup") navigate({ screen: "kids" }, { replace: true });
+      else state.render();
+    })), actions(change)];
   }
 
   const account = backend.account();
   // Unlock: the device already knows who you are.
   const unlocking = !!account;
   const creating = !unlocking && !(wantsSignIn && backend.signIn);
-  const who = h("input", { type: backend.identity.type, name: "username", autocomplete: "username", maxlength: 120 });
+  const who = h("input", {
+    type: backend.identity.type, name: "username", autocomplete: "username", maxlength: 120,
+    value: !unlocking && !creating ? prefillIdentity : "",
+  });
   const pw = h("input", { type: "password", name: "password", autocomplete: creating ? "new-password" : "current-password" });
   // Unlocking: the account is already known, but password managers still look for the
   // username next to the password, so it travels along out of sight (not display:none).
@@ -260,7 +412,6 @@ export function authView(backend: Backend): Child[] {
         if (!(await backend.verify(pw.value))) { go.disabled = false; return toast("That's not the password"); }
       } else if (creating) code = (await backend.register(who.value.trim(), pw.value)).recoveryCode;
       else await backend.signIn!(who.value.trim(), pw.value);
-      state.view = "kids";
       if (await enter(backend)) {
         const invite = pendingInvite(backend);
         if (invite) {
@@ -271,7 +422,9 @@ export function authView(backend: Backend): Child[] {
           } catch (err) { fail(err); }
           dropInvite();
         }
-        state.render();
+        prefillIdentity = "";
+        if (isTeacherRoute(state.route)) state.render();
+        else navigate({ screen: "kids" }, { replace: true });
         if (code) showCode(code);
       } else backend.forget?.();
     } catch (err) { fail(err); }
@@ -294,7 +447,7 @@ export function authView(backend: Backend): Child[] {
       !creating ? h("button", { class: "btn ghost sm", type: "button", onclick: () => recoverModal(backend) }, "I forgot my password") : null,
       unlocking && backend.forget ? h("button", { class: "btn ghost sm", type: "button", onclick: () => { backend.forget!(); wantsSignIn = true; state.render(); } }, "Use a different account") : null,
     )),
-    actions(change, backend.setup ? h("button", { class: "btn ghost sm", onclick: () => { editingSetup = true; state.render(); } }, "Connection settings") : null),
+    actions(change, backend.setup ? h("button", { class: "btn ghost sm", onclick: () => navigate({ screen: "storage", mode: "setup" }) }, "Connection settings") : null),
   ];
 }
 
@@ -354,7 +507,7 @@ export function accountCards(backend: Backend): Child[] {
       h("h2", null, "Where your data is saved"),
       h("p", { class: "muted" }, `${backend.icon} ${backend.name} · ${backend.account()?.label ?? ""}`),
       syncState.error ? h("div", { class: "banner warnbox" }, syncState.error) : null,
-      actions(h("button", { class: "btn ghost", onclick: () => { state.choosing = true; state.render(); } }, "Switch storage")),
+      actions(h("button", { class: "btn ghost", onclick: () => navigate({ screen: "storage", mode: "choose" }) }, "Switch storage")),
     )),
     teachersCard(backend),
     deviceCard(backend),

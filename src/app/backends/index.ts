@@ -3,7 +3,7 @@ import { deviceBackend } from "./device.ts";
 import { firebaseBackend } from "./firebase.ts";
 import type { Backend, BackendContext } from "./types.ts";
 
-export type { Account, Backend, Member, Remote, RemoteDoc, Sharing } from "./types.ts";
+export type { Account, Backend, Handoff, Member, Remote, RemoteDoc, Sharing } from "./types.ts";
 
 const CHOICE = "educate:t1:backend";
 

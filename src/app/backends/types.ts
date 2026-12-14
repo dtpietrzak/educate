@@ -34,6 +34,14 @@ export interface Sharing {
   remove(id: string): Promise<void>;
 }
 
+/** One-time expiring login links for signing in on another of your own devices. */
+export interface Handoff {
+  /** Creates a short-lived, single-use login payload to travel in a link or QR code. */
+  create(): Promise<Record<string, string>>;
+  /** Redeems a login payload on a new device, signing this device in. */
+  redeem(login: Record<string, string>): Promise<void>;
+}
+
 /** Connection settings a person types in before they can sign in. */
 export interface Setup {
   isDone(): boolean;
@@ -70,6 +78,8 @@ export interface Backend {
   forget?(): void;
   /** Absent means teachers can only share by using one sign-in. */
   sharing?: Sharing;
+  /** Absent means other devices sign in with email and password. */
+  handoff?: Handoff;
   /** Absent means the data stays on this device. */
   remote?: Remote;
 }

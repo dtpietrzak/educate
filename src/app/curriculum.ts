@@ -10,7 +10,8 @@ import {
   safeColor, saveSkill, statusOf, STAGE_LIST, STAGE_TITLE,
   type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type SkillPlace, type Stage, type Status,
 } from "./model.ts";
-import { actions, currentKid, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
+import { actions, currentKid, currentModalKey, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
+import { href, linkClick, navigate, withSkill } from "./router.ts";
 
 export const llm = createLlmRegistry({ storage: localStorage });
 
@@ -19,21 +20,45 @@ function save(doc: CurriculumDoc): void {
   state.render();
 }
 
+function editorRoute(curriculumId?: string, areaId?: string) {
+  return {
+    screen: "editor" as const,
+    ...(state.trackKidId ? { kidId: state.trackKidId } : {}),
+    ...(curriculumId ? { curriculumId } : {}),
+    ...(curriculumId && areaId ? { areaId } : {}),
+  };
+}
+
 function show(doc: CurriculumDoc): void {
   state.curriculumId = doc.id;
   state.areaId = "";
+  navigate(editorRoute(doc.id), { scroll: false });
 }
 
 // ---- Running a skill ----
 
 export function openSkill(docId: string, skillId: string, kidId: string): void {
+  const r = state.route;
+  const needDoc = !(r.screen === "editor" && r.curriculumId === docId);
+  navigate(withSkill(r, skillId, needDoc ? docId : undefined, kidId || undefined), { scroll: false });
+}
+
+export function showSkillModal(docId: string, skillId: string, kidId: string): void {
   const data = store.data();
-  const doc = data.curriculums.find((c) => c.id === docId);
+  const doc = (docId ? data.curriculums.find((c) => c.id === docId) : undefined)
+    ?? data.curriculums.find((c) => c.skills.some((s) => s.id === skillId));
   const place = doc && places(doc).find((p) => p.skill.id === skillId);
   if (!doc || !place) return;
+  const key = `skill:${doc.id}:${skillId}:${kidId}`;
+  if (currentModalKey() === key) return;
   const kid = data.kids.find((k) => k.id === kidId) ?? null;
   const { skill, lesson, course, stage } = place;
   const byId = new Map(doc.skills.map((s) => [s.id, s]));
+  const clearSkillParam = () => {
+    if ("skillId" in state.route && state.route.skillId) {
+      navigate(withSkill(state.route, undefined), { replace: true, scroll: false });
+    }
+  };
 
   modal(`${skill.icon} ${skill.title}`, (body, close) => {
     body.append(h("div", { class: "muted" }, `${course.icon} ${course.title} · ${STAGE_TITLE[stage]}`));
@@ -70,10 +95,10 @@ export function openSkill(docId: string, skillId: string, kidId: string): void {
       ));
     }
     body.append(actions(
-      h("button", { class: "btn ghost", onclick: () => editSkill(doc, place) }, "✎ Edit"),
+      h("button", { class: "btn ghost", onclick: () => editSkill(doc, place, undefined, 3, clearSkillParam) }, "✎ Edit"),
       h("button", { class: "btn ghost", onclick: close }, "Close"),
     ));
-  });
+  }, { key, onClose: clearSkillParam });
 }
 
 function activityCard(block: BlockDoc) {
@@ -88,7 +113,7 @@ function activityCard(block: BlockDoc) {
 
 // ---- Editing a skill ----
 
-function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, stage: Stage = 3): void {
+function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, stage: Stage = 3, onClose?: () => void): void {
   if (!doc.courses.length) return toast("Add an area first");
   const skill = place?.skill;
   const blocks: BlockDoc[] = structuredClone(place?.lesson.blocks ?? [newActivity()]);
@@ -177,7 +202,7 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
         } }, "Delete skill") : null,
       ),
     );
-  });
+  }, { onClose });
 }
 
 // ---- Curriculum files ----
@@ -200,9 +225,11 @@ function areaModal(doc: CurriculumDoc): void {
     body.append(field("Name", title), field("Picture (emoji)", icon), field("Color", color), actions(
       h("button", { class: "btn", onclick: () => {
         if (!title.value.trim()) return toast("Give it a name");
-        state.areaId = addArea(doc, title.value.trim(), icon.value.trim() || "🌟", color.value).id;
+        const created = addArea(doc, title.value.trim(), icon.value.trim() || "🌟", color.value);
+        state.areaId = created.id;
         close();
         save(doc);
+        navigate(editorRoute(doc.id, created.id), { replace: true, scroll: false });
       } }, "Add area"),
       h("button", { class: "btn ghost", onclick: close }, "Cancel"),
     ));
@@ -244,8 +271,8 @@ function lessonDays(doc: CurriculumDoc, course: CourseDoc): Child {
 }
 
 function add(doc: CurriculumDoc): void {
+  try { store.saveCurriculum(doc); } catch (e) { return fail(e); }
   show(doc);
-  save(doc);
   toast(`Added "${doc.title}"`);
 }
 
@@ -268,7 +295,7 @@ function usedBy(doc: CurriculumDoc, kids: Kid[]): Child {
 }
 
 function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[]): Child {
-  const pick = h("select", { "aria-label": "Curriculum", value: doc?.id ?? "", onchange: () => { show(all.find((c) => c.id === pick.value)!); state.render(); } },
+  const pick = h("select", { "aria-label": "Curriculum", value: doc?.id ?? "", onchange: () => { show(all.find((c) => c.id === pick.value)!); } },
     all.map((c) => h("option", { value: c.id }, c.title)));
   return h("section", { class: "card" },
     h("div", { class: "manage" },
@@ -293,7 +320,8 @@ function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[])
         if (!confirm(`Delete "${doc.title}" and all your edits to it?`)) return;
         store.deleteCurriculum(doc.id);
         state.curriculumId = "";
-        state.render();
+        state.areaId = "";
+        navigate(editorRoute(), { replace: true });
       } }, "Delete") : null,
     ),
     doc ? usedBy(doc, kids) : null,
@@ -335,7 +363,8 @@ export function curriculumView(): Child[] {
   const areas = h("div", { class: "areas" },
     doc.courses.map((c) => {
       const mine = all.filter((p) => p.course.id === c.id);
-      return h("button", { class: "area" + (c.id === course?.id ? " on" : ""), style: "--area:" + safeColor(c.color), onclick: () => { state.areaId = c.id; state.render(); } },
+      const target = editorRoute(doc.id, c.id);
+      return h("a", { class: "area" + (c.id === course?.id ? " on" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: linkClick(target, { scroll: false }) },
         h("span", { class: "area-icon" }, c.icon),
         h("span", null, c.title),
         h("span", { class: "per-week", title: "Scheduled lessons a week", "aria-label": `${c.days?.length ?? 0} scheduled a week` }, `(${c.days?.length ?? 0})`),

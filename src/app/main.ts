@@ -9,14 +9,15 @@ import { initSquish } from "../ui/fx.ts";
 import * as M from "../models.ts";
 import { DEFAULT_GOAL, membersOf, places, progressToGoal, type Classroom, type Kid } from "./model.ts";
 import { PREK_ID } from "./prek.ts";
-import { actions, avatar, backends, closeModal, currentKid, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
-import { curriculumView, llm, openSkill } from "./curriculum.ts";
+import { actions, avatar, backends, closeModal, currentKid, currentModalKey, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
+import { curriculumView, llm, showSkillModal } from "./curriculum.ts";
 import { treesView } from "./trees.ts";
 import { todayLessons, weekView } from "./week.ts";
 import { forecastView } from "./forecast-view.ts";
 import { kidView } from "./kid.ts";
 import { classroomView } from "./classroom.ts";
 import { accountCards, authView, chooseView, openConnectLink, syncBadge } from "./auth.ts";
+import { currentRoute, href, initRouter, linkClick, navigate, routeTitle, type Route } from "./router.ts";
 
 const app = document.getElementById("app")!;
 
@@ -75,8 +76,8 @@ function kidModal(kid: Kid | null): void {
 function startKid(kid: Kid): void {
   store.setKidMode(kid.id);
   setUnlocked(false);
-  closeModal();
-  state.render();
+  closeModal(true);
+  navigate({ screen: "kid", kidId: kid.id });
 }
 
 function ageText(kid: Kid): string {
@@ -122,18 +123,12 @@ function roomModal(room: Classroom | null): void {
   });
 }
 
-function startRoom(room: Classroom): void {
-  state.roomId = room.id;
-  state.view = "classroom";
-  state.render();
-  window.scrollTo(0, 0);
-}
-
 function roomCards(): Child[] {
   const { classrooms, kids, curriculums } = store.data();
   return classrooms.map((room) => {
     const members = membersOf(room, kids);
     const doc = curriculums.find((c) => c.id === room.curriculumId);
+    const target: Route = { screen: "classroom", roomId: room.id };
     return h("section", { class: "card" },
       h("div", { class: "card-h" },
         h("div", { class: "grow" },
@@ -144,7 +139,9 @@ function roomCards(): Child[] {
       h("div", { class: "used-by" }, members.length
         ? members.map((k) => h("span", { class: "chip" }, avatar(k), k.name))
         : h("span", { class: "muted" }, "Nobody in it yet. Press ✎ to add children.")),
-      actions(h("button", { class: "btn", disabled: !members.length || !doc, onclick: () => startRoom(room) }, "▶ Open classroom screen")),
+      actions(members.length && doc
+        ? h("a", { class: "btn", href: href(target), onclick: linkClick(target) }, "▶ Open classroom screen")
+        : h("button", { class: "btn", disabled: true }, "▶ Open classroom screen")),
     );
   });
 }
@@ -258,10 +255,26 @@ function childPicker(): HTMLElement {
   const others = store.data().kids.filter((k) => k.id !== current?.id);
   const pick = (k: Kid) => {
     state.trackKidId = k.id;
-    // The editor follows to the curriculum this child uses.
-    state.curriculumId = k.curriculumId;
-    state.areaId = "";
-    state.render();
+    let next: Route;
+    if (state.view === "week") {
+      next = { screen: "week", kidId: k.id, ...(state.weekDay ? { day: state.weekDay } : {}) };
+    } else if (state.view === "trees") {
+      const sameCurriculum = k.curriculumId === current?.curriculumId;
+      next = {
+        screen: "trees",
+        kidId: k.id,
+        ...(sameCurriculum && state.treeAreaId ? { areaId: state.treeAreaId } : {}),
+        ...(sameCurriculum && state.treeAreaId && state.treeStage ? { stage: state.treeStage } : {}),
+      };
+    } else if (state.view === "forecast") {
+      next = { screen: "forecast", kidId: k.id };
+    } else {
+      // The editor follows to the curriculum this child uses.
+      state.curriculumId = k.curriculumId;
+      state.areaId = "";
+      next = { screen: "editor", kidId: k.id, ...(k.curriculumId ? { curriculumId: k.curriculumId } : {}) };
+    }
+    navigate(next, { scroll: false });
   };
   return h("div", { class: "child-picker" },
     !current || !PER_CHILD.includes(state.view) ? null
@@ -273,13 +286,36 @@ function childPicker(): HTMLElement {
         ]);
 }
 
+function tabRoute(v: TeacherView): Route {
+  const kidId = state.trackKidId || currentKid()?.id || undefined;
+  switch (v) {
+    case "kids": return { screen: "kids" };
+    case "week": return { screen: "week", ...(kidId ? { kidId } : {}) };
+    case "trees": return { screen: "trees", ...(kidId ? { kidId } : {}) };
+    case "forecast": return { screen: "forecast", ...(kidId ? { kidId } : {}) };
+    case "editor": return {
+      screen: "editor",
+      ...(kidId ? { kidId } : {}),
+      ...(state.curriculumId ? { curriculumId: state.curriculumId } : {}),
+      ...(state.curriculumId && state.areaId ? { areaId: state.areaId } : {}),
+    };
+    case "settings": return { screen: "settings" };
+    case "classroom": return state.roomId ? { screen: "classroom", roomId: state.roomId } : { screen: "kids" };
+  }
+}
+
 function teacherView(): Child[] {
   const tabs: [TeacherView, string][] = [["kids", "Children"], ["week", "Week"], ["trees", "Trees"], ["forecast", "Forecast"], ["editor", "Editor"], ["settings", "Settings"]];
   const views = { kids: kidsView, week: weekView, trees: treesView, forecast: forecastView, editor: curriculumView, settings: settingsView, classroom: classroomView };
-  const links = () => tabs.map(([v, label]) => h("button", {
-    class: state.view === v ? "on" : "", "aria-current": state.view === v ? "page" : null,
-    onclick: () => { state.view = v; state.render(); window.scrollTo(0, 0); },
-  }, label));
+  const links = () => tabs.map(([v, label]) => {
+    const target = tabRoute(v);
+    return h("a", {
+      href: href(target),
+      class: state.view === v ? "on" : "",
+      "aria-current": state.view === v ? "page" : null,
+      onclick: linkClick(target),
+    }, label);
+  });
   return [
     h("div", { class: "topbar" },
       h("div", null,
@@ -290,10 +326,50 @@ function teacherView(): Child[] {
       childPicker(),
       h("div", { class: "top-right" },
         syncBadge(),
-        h("button", { class: "btn ghost sm", onclick: () => { setUnlocked(false); state.render(); } }, "Lock")),
+        h("button", { class: "btn ghost sm", onclick: () => { setUnlocked(false); closeModal(true); state.render(); } }, "Lock")),
     ),
     ...views[state.view](),
   ];
+}
+
+function applyRoute(route: Route): void {
+  state.route = route;
+  state.storageMode = route.screen === "storage" ? route.mode : null;
+  state.choosing = route.screen === "storage" && (route.mode === "choose" || route.mode === "custom" || route.mode === "connect");
+
+  if (route.screen === "kid") {
+    state.kidSkillId = route.skillId ?? "";
+    return;
+  }
+  state.kidSkillId = "";
+  if (route.screen === "storage") return;
+
+  state.view = route.screen;
+  if ("kidId" in route && route.kidId && route.screen !== "kids") state.trackKidId = route.kidId;
+  if (route.screen === "classroom") state.roomId = route.roomId;
+  if (route.screen === "trees") {
+    state.treeAreaId = route.areaId ?? "";
+    state.treeStage = route.stage ?? null;
+  }
+  if (route.screen === "week") state.weekDay = route.day ?? "";
+  if (route.screen === "editor") {
+    if (route.curriculumId !== undefined) state.curriculumId = route.curriculumId;
+    state.areaId = route.areaId ?? "";
+  }
+}
+
+function syncSkillModal(): void {
+  const r = state.route;
+  if ("skillId" in r && r.skillId) {
+    const kidId = ("kidId" in r && r.kidId) || currentKid()?.id || "";
+    const kid = store.data().kids.find((k) => k.id === kidId) ?? currentKid();
+    const docId = ("docId" in r && r.docId)
+      || (r.screen === "editor" ? state.curriculumId : kid?.curriculumId ?? state.curriculumId)
+      || "";
+    showSkillModal(docId, r.skillId, kidId);
+  } else if (currentModalKey().startsWith("skill:")) {
+    closeModal(true);
+  }
 }
 
 function render(): void {
@@ -304,15 +380,21 @@ function render(): void {
   const kid = kidId ? store.data().kids.find((k) => k.id === kidId) : null;
   let screen: string;
   let view: Child[];
+  let teacher = false;
   // A locked child screen stays locked whatever else changes.
   if (kid && backend && account) [screen, view] = ["kid", kidView(kid)];
   else if (!backend || state.choosing) [screen, view] = ["choose", chooseView()];
   else if (!account || !owned || !unlocked()) [screen, view] = ["auth", authView(backend)];
-  else [screen, view] = [state.view, teacherView()];
+  else { teacher = true; [screen, view] = [state.view, teacherView()]; }
   app.dataset.screen = screen;
+  const room = state.roomId ? store.data().classrooms.find((r) => r.id === state.roomId) : undefined;
+  document.title = kid && screen === "kid"
+    ? routeTitle({ screen: "kid", kidId: kid.id }, { kid: kid.name })
+    : teacher ? routeTitle(state.route, { room: room?.name }) : "Educate";
   const y = window.scrollY;
   app.replaceChildren(...(view.flat().filter(Boolean) as Node[]));
   window.scrollTo(0, y);
+  if (teacher) syncSkillModal();
 }
 
 state.render = render;
@@ -324,11 +406,17 @@ initSquish();
 const dlg = document.getElementById("dlg") as HTMLDialogElement;
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 // Another tab locked or unlocked.
-window.addEventListener("storage", (e) => { if (e.key === "educate:t1:kid" || e.key === "educate:t1:backend") { closeModal(); render(); } });
+window.addEventListener("storage", (e) => { if (e.key === "educate:t1:kid" || e.key === "educate:t1:backend") { closeModal(true); render(); } });
 window.addEventListener("online", () => void syncNow());
 // Redraw on return, so yesterday's stars don't linger.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { state.refresh(); void syncNow(); } });
 window.addEventListener("hashchange", openConnectLink);
+applyRoute(currentRoute());
+initRouter((route, { fromPop }) => {
+  applyRoute(route);
+  if (fromPop && !("skillId" in route && route.skillId)) closeModal(true);
+  render();
+});
 render();
 openConnectLink();
 void syncNow();

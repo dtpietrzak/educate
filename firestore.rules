@@ -24,5 +24,10 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/users/$(uid)/members/$(request.auth.uid)).data.code == code;
     }
+    // One-time login links for your other devices: encrypted with a key in the link,
+    // expires in 10 minutes, and is deleted on first use.
+    match /users/{uid}/handoffs/{code} {
+      allow get, delete: if resource.data.expires > request.time;
+    }
   }
 }

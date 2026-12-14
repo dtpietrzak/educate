@@ -4,6 +4,7 @@ import { burst } from "../ui/fx.ts";
 import { choices, doneOn, finish, mark, places, progressToGoal, safeColor, statusOf, type Kid, type SkillPlace } from "./model.ts";
 import { actions, avatar, backends, fail, field, modal, setUnlocked, state, store, toast } from "./ui.ts";
 import { recoverModal } from "./auth.ts";
+import { navigate } from "./router.ts";
 
 function say(text: string): void {
   if (!("speechSynthesis" in window)) return;
@@ -17,10 +18,8 @@ function say(text: string): void {
 /** Leaves the child's locked screen and returns to the teacher view. */
 function leaveKidMode(): void {
   store.setKidMode(null);
-  open = null;
   setUnlocked(true);
-  state.view = "kids";
-  state.render();
+  navigate({ screen: "kids" });
 }
 
 const firstName = (kid: Kid) => kid.name.trim().split(/\s+/)[0] || kid.name;
@@ -80,17 +79,12 @@ function unlockModal(kid: Kid): void {
   });
 }
 
-// The lesson on screen. Forgotten on reload, which lands back on the cards.
-let open: { kidId: string; skillId: string } | null = null;
-
 // Skill titles are written for the grown-up, so the child hears the kind of play instead.
 const invite = (p: SkillPlace) =>
   "Let's do " + p.course.title.replace("&", "and").replace(/\bmy(self)?\b/gi, "your$1") + "! Go and get your grown-up.";
 
-function show(next: typeof open): void {
-  open = next;
-  state.render();
-  window.scrollTo(0, 0);
+function show(kidId: string, skillId?: string): void {
+  navigate({ screen: "kid", kidId, ...(skillId ? { skillId } : {}) });
 }
 
 const lockButton = (kid: Kid) => h("button", { class: "lock", "aria-label": "Grown-ups", title: "Grown-ups", onclick: () => unlockModal(kid) }, "🔒");
@@ -125,14 +119,14 @@ function didIt(kid: Kid, p: SkillPlace, gotIt: boolean): void {
   const reached = before.today < before.perDay && after.today >= after.perDay;
   say(reached ? "Hooray! You did it all today!" : "Great job!");
   burst(innerWidth / 2, innerHeight / 2);
-  show(null);
+  show(kid.id);
 }
 
 /** One activity: a picture and voice for the child, the steps for the grown-up beside them. */
 function lessonView(kid: Kid, p: SkillPlace): Child[] {
   return [
     h("header", { class: "kid-head" },
-      h("button", { class: "kid-back", "aria-label": "Back", onclick: () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); show(null); } }, "⬅️"),
+      h("button", { class: "kid-back", "aria-label": "Back", onclick: () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); show(kid.id); } }, "⬅️"),
       lockButton(kid),
     ),
     h("section", { class: "kid-lesson", style: "--area:" + safeColor(p.course.color) },
@@ -165,7 +159,9 @@ export function kidView(kid: Kid): Child[] {
   const had = new Set(doc ? doneOn(kid).map((d) => d.areaId) : []);
   const stars = Object.values(kid.progress).filter((p) => p.status === "mastered").length;
   const first = kid.name.trim().split(/\s+/)[0];
-  const current = doc && open?.kidId === kid.id ? places(doc).find((p) => p.skill.id === open!.skillId) : undefined;
+  const current = doc && state.route.screen === "kid" && state.route.kidId === kid.id && state.kidSkillId
+    ? places(doc).find((p) => p.skill.id === state.kidSkillId)
+    : undefined;
   if (current) return lessonView(kid, current);
 
   return [
@@ -191,7 +187,7 @@ export function kidView(kid: Kid): Child[] {
           say(invite(p));
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
           burst(r.left + r.width / 2, r.top + r.height / 2);
-          show({ kidId: kid.id, skillId: p.skill.id });
+          show(kid.id, p.skill.id);
         },
       }, h("span", { class: "big" }, p.locked && had.has(p.course.id) ? "✅" : p.skill.icon), h("span", null, p.course.icon))),
       picks.length ? null : h("div", { class: "kid-card done" }, h("span", { class: "big" }, "🎉")),

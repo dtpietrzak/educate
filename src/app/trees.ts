@@ -3,20 +3,27 @@ import { h, s, type Child } from "../ui/dom.ts";
 import { hasActivity, layoutTree, places, safeColor, stageFor, statusOf, STAGE_LIST, STAGE_PLANET, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid, type Stage } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
+import { href, linkClick, navigate } from "./router.ts";
 
 const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12, GROUND = 64;
 /** The app has no levels past age 5 yet. */
 const LATER = "K and up";
 
-/** Where we are: no area is the subject list, no stage is that subject's levels. */
-let at: { areaId: string; stage: Stage | null } = { areaId: "", stage: null };
 /** Where the tree was scrolled, so marking a skill doesn't jump it. */
 let scrolled: { key: string; x: number; y: number } | null = null;
 
+function treeRoute(areaId?: string, stage?: Stage | null) {
+  return {
+    screen: "trees" as const,
+    ...(state.trackKidId ? { kidId: state.trackKidId } : {}),
+    ...(areaId ? { areaId } : {}),
+    ...(areaId && stage ? { stage } : {}),
+  };
+}
+
 function go(areaId: string, stage: Stage | null = null): void {
-  at = { areaId, stage };
   scrolled = null;
-  state.render();
+  navigate(treeRoute(areaId || undefined, stage));
 }
 
 const launchPad = () => h("div", { class: "launch-pad", style: `height:${GROUND}px` }, h("span", { "aria-hidden": "true" }, "🌍"), " Launch pad");
@@ -122,7 +129,8 @@ export function treesView(): Child[] {
   const all = places(doc);
   const got = (list: typeof all) => list.filter((p) => statusOf(kid, p.skill.id) === "mastered").length;
   const count = (list: typeof all) => kid ? `${got(list)}/${list.length}` : String(list.length);
-  const course = doc.courses.find((c) => c.id === at.areaId);
+  const course = doc.courses.find((c) => c.id === state.treeAreaId);
+  const stageNow = state.treeStage;
   const out: Child[] = [h("p", { class: "muted" }, doc.title)];
 
   const percent = (list: typeof all) => (kid && list.length ? (got(list) / list.length) * 100 : 0);
@@ -134,7 +142,8 @@ export function treesView(): Child[] {
       h("div", { class: "areas" }, doc.courses.map((c) => {
         const mine = all.filter((p) => p.course.id === c.id);
         const done = !!kid && mine.length > 0 && got(mine) === mine.length;
-        return h("button", { class: "area" + (done ? " done" : ""), style: "--area:" + safeColor(c.color), onclick: () => go(c.id) },
+        const target = treeRoute(c.id);
+        return h("a", { class: "area" + (done ? " done" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
           // The ring round the planet fills as its skills are learned.
           h("span", { class: "orbit", style: `--p:${percent(mine)}%` }, h("span", { class: "area-icon" }, c.icon)),
           h("span", null, c.title),
@@ -146,14 +155,16 @@ export function treesView(): Child[] {
   }
 
   const mine = all.filter((p) => p.course.id === course.id);
+  const allTarget = treeRoute();
+  const areaTarget = treeRoute(course.id);
   out.push(h("nav", { class: "crumbs", "aria-label": "Where you are" },
-    h("button", { class: "btn ghost sm", onclick: () => go("") }, "All subjects"), "›",
-    at.stage
-      ? [h("button", { class: "btn ghost sm", onclick: () => go(course.id) }, `${course.icon} ${course.title}`), "›", h("b", null, STAGE_TITLE[at.stage])]
+    h("a", { class: "btn ghost sm", href: href(allTarget), onclick: (e: MouseEvent) => { scrolled = null; linkClick(allTarget)(e); } }, "All subjects"), "›",
+    stageNow
+      ? [h("a", { class: "btn ghost sm", href: href(areaTarget), onclick: (e: MouseEvent) => { scrolled = null; linkClick(areaTarget)(e); } }, `${course.icon} ${course.title}`), "›", h("b", null, STAGE_TITLE[stageNow])]
       : h("b", null, `${course.icon} ${course.title}`)));
 
-  if (at.stage) {
-    out.push(skillTree(doc, course, kid, at.stage));
+  if (stageNow) {
+    out.push(skillTree(doc, course, kid, stageNow));
   } else {
     out.push(h("div", { class: "deep", style: "--area:" + safeColor(course.color) },
       h("div", { class: "levels" },
@@ -162,7 +173,8 @@ export function treesView(): Child[] {
           const level = mine.filter((p) => p.stage === stage);
           const here = !!kid && stageFor(kid) === stage;
           const done = !!kid && level.length > 0 && got(level) === level.length;
-          return h("button", { class: "level" + (done ? " done" : "") + (here ? " current" : ""), onclick: () => go(course.id, stage) },
+          const target = treeRoute(course.id, stage);
+          return h("a", { class: "level" + (done ? " done" : "") + (here ? " current" : ""), href: href(target), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
             here ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
             h("b", null, `${STAGE_PLANET[stage]} ${STAGE_TITLE[stage]}`),
             h("div", { class: "muted" }, (level.some(hasActivity) ? count(level) + (kid ? " learned" : " skills") : "Coming soon") +

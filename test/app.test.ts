@@ -8,6 +8,8 @@ import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
 import { FIRESTORE_RULES, parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
 import { adopt, sync } from "../src/app/sync.ts";
+import { makeConnectLink, parseConnectInput } from "../src/app/connect.ts";
+import { encodeQr } from "../src/ui/qr.ts";
 
 const kid = (): Kid => ({ id: "k", name: "Test", birthdate: "2023-06-01", avatar: "", color: "#000000", curriculumId: "educate-prek", progress: {}, log: [] });
 
@@ -223,6 +225,7 @@ test("device account: password, recovery code and backup", async () => {
 /** Stands in for Firebase Auth and Firestore. */
 function fakeFirebase() {
   const docs = new Map<string, unknown>();
+  const handoffs = new Map<string, any>();
   const users = new Map<string, string>();
   let offline = false;
   const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -235,11 +238,29 @@ function fakeFirebase() {
       else if (users.get(body.email) !== body.password) return reply(400, { error: { message: "INVALID_LOGIN_CREDENTIALS" } });
       return reply(200, { localId: "u1", idToken: "t", refreshToken: "r", expiresIn: "3600" });
     }
+    if (url.hostname === "securetoken.googleapis.com") {
+      if (body.refresh_token !== "r") return reply(400, { error: { message: "INVALID_REFRESH_TOKEN" } });
+      return reply(200, { user_id: "u1", id_token: "t", refresh_token: "r", expires_in: "3600" });
+    }
+    if (url.pathname.includes("/handoffs/")) {
+      const code = decodeURIComponent(url.pathname.split("/").pop()!);
+      if (init.method === "PATCH") {
+        assert.equal(init.headers?.Authorization, "Bearer t");
+        handoffs.set(code, body.fields);
+        return reply(200, {});
+      }
+      const existing = handoffs.get(code);
+      if (!existing) return reply(404, {});
+      if (Date.parse(existing.expires?.timestampValue ?? "") <= Date.now()) return reply(403, {});
+      if (init.method === "DELETE") { handoffs.delete(code); return reply(200, {}); }
+      return reply(200, { name: "x/" + code, fields: existing });
+    }
     assert.equal(init.headers.Authorization, "Bearer t");
+    if (url.pathname.endsWith("/link/space")) return reply(404, {});
     if (init.method === "PATCH") { docs.set(decodeURIComponent(url.pathname.split("/").pop()!), body.fields); return reply(200, {}); }
     return reply(200, { documents: [...docs].map(([k, fields]) => ({ name: "x/" + k, fields })) });
   }) as typeof fetch;
-  return { fetch: fetcher, docs, goOffline: () => (offline = true) };
+  return { fetch: fetcher, docs, handoffs, goOffline: () => (offline = true) };
 }
 
 test("firebase: two devices share an account, merge progress and pass on deletions", async () => {
@@ -471,4 +492,132 @@ test("leaving a child's account asks for the password unless the device setting 
   assert.equal(store.kidMode(), "k", "changing the setting doesn't leave the child's screen");
   storage.setItem("educate:t1:prefs", "{broken");
   assert.equal(store.prefs().requirePasswordToLeaveKid, true, "damaged setting falls back to asking");
+});
+
+test("connect links round-trip from URLs, hashes, pasted messages, and raw JSON", () => {
+  const payload = {
+    backend: "firebase",
+    values: { apiKey: "AIzaSyTestKey123", projectId: "my-family-educate" },
+    email: "parent@example.test",
+  };
+  const link = makeConnectLink("https://edu.davidp.dev/", payload);
+  assert.ok(link.startsWith("https://edu.davidp.dev/#connect="));
+  assert.deepEqual(parseConnectInput(link), payload);
+  assert.deepEqual(parseConnectInput(link.slice("https://edu.davidp.dev/".length)), payload);
+  assert.deepEqual(parseConnectInput(`Open this on your tablet: ${link} thanks!`), payload);
+  assert.deepEqual(parseConnectInput(JSON.stringify(payload)), payload);
+
+  const inviteLink = makeConnectLink("https://edu.davidp.dev", {
+    backend: "firebase",
+    values: { apiKey: "AIzaSyTestKey123", projectId: "my-family-educate" },
+    invite: { space: "uid123", code: "abc456" },
+  });
+  const parsedInvite = parseConnectInput(inviteLink);
+  assert.equal(parsedInvite?.email, undefined);
+  assert.deepEqual(parsedInvite?.invite, { space: "uid123", code: "abc456" });
+
+  assert.equal(parseConnectInput(""), null);
+  assert.equal(parseConnectInput("not a link"), null);
+  assert.equal(parseConnectInput("#connect=%ZZ"), null);
+  assert.equal(parseConnectInput('{"values":{}}'), null);
+});
+
+test("QR encoder produces valid matrices across versions and realistic connect links", () => {
+  const short = encodeQr("HELLO WORLD");
+  assert.equal(short.version, 1);
+  assert.equal(short.size, 21);
+  assert.equal(short.modules.length, 21 * 21);
+
+  const link = makeConnectLink("https://edu.davidp.dev", {
+    backend: "firebase",
+    values: { apiKey: "AIzaSyD1234567890abcdefghijklmnopqrstuv", projectId: "my-family-educate" },
+    email: "teacher@example.test",
+  });
+  const qr = encodeQr(link);
+  assert.ok(qr.version >= 7 && qr.version <= 14, `expected version 7-14, got ${qr.version}`);
+  assert.equal(qr.size, 17 + 4 * qr.version);
+
+  const at = (r: number, c: number) => qr.modules[r * qr.size + c];
+  // Top-left, top-right, and bottom-left finder centers and borders.
+  for (const [tr, tc] of [[0, 0], [0, qr.size - 7], [qr.size - 7, 0]]) {
+    assert.equal(at(tr, tc), 1);
+    assert.equal(at(tr + 3, tc + 3), 1);
+    assert.equal(at(tr + 1, tc + 1), 0);
+  }
+  // Dark module at (size - 8, 8).
+  assert.equal(at(qr.size - 8, 8), 1);
+  // Timing patterns alternate dark/light.
+  for (let i = 8; i < qr.size - 8; i++) {
+    assert.equal(at(6, i), (i & 1) === 0 ? 1 : 0);
+    assert.equal(at(i, 6), (i & 1) === 0 ? 1 : 0);
+  }
+  // Both copies of format info must match bit-for-bit.
+  for (let i = 0; i < 15; i++) {
+    const c1 = i < 6 ? at(i, 8) : i < 8 ? at(i + 1, 8) : i === 8 ? at(8, 7) : at(8, 14 - i);
+    const c2 = i < 8 ? at(8, qr.size - 1 - i) : at(qr.size - 15 + i, 8);
+    assert.equal(c1, c2, `format bit ${i}`);
+  }
+  // Version info blocks (v >= 7) are transposes of each other.
+  for (let i = 0; i < 18; i++) {
+    const r = Math.floor(i / 3);
+    const c = qr.size - 11 + (i % 3);
+    assert.equal(at(r, c), at(c, r), `version bit ${i}`);
+  }
+
+  assert.throws(() => encodeQr("x".repeat(500)), /too long/);
+});
+
+test("firebase: one-time login link signs in another device, fits in a QR code, and cannot be reused", async () => {
+  const cloud = fakeFirebase();
+  const makeDevice = () => {
+    const storage = memory();
+    const backend = createBackends({ storage, fetch: cloud.fetch }).list[1];
+    backend.setup!.save({ apiKey: "AIzaSyD1234567890abcdefghijklmnopqrstuv", projectId: "my-family-educate" });
+    const store = createStore(storage);
+    return { backend, store, sync: () => sync(store, backend.remote!) };
+  };
+  const a = makeDevice(), b = makeDevice(), c = makeDevice();
+  await a.backend.register("parent@example.test", "secret-1");
+  a.store.saveKid(kid());
+  await a.sync();
+
+  // Device A creates a one-time encrypted login link.
+  const login = await a.backend.handoff!.create();
+  const link = makeConnectLink("https://edu.davidp.dev", {
+    backend: a.backend.id,
+    values: a.backend.setup!.values(),
+    login,
+  });
+  // Fits in a QR code and round-trips through parseConnectInput.
+  const qr = encodeQr(link);
+  assert.ok(qr.version <= 14);
+  const parsed = parseConnectInput(link);
+  assert.deepEqual(parsed?.login, login);
+
+  // Stored Firestore document is encrypted (doesn't contain raw refresh token or email).
+  const stored = JSON.stringify(cloud.handoffs.get(login.code));
+  assert.ok(!stored.includes("parent@example.test"));
+
+  // Device B redeems the login link without typing a password.
+  await b.backend.handoff!.redeem(parsed!.login!);
+  assert.deepEqual(b.backend.account(), { id: "firebase:u1", label: "parent@example.test" });
+  await b.sync();
+  assert.equal(b.store.data().kids.length, 1);
+
+  // Reusing the same link fails because it was deleted on first use.
+  await assert.rejects(() => c.backend.handoff!.redeem(parsed!.login!), /already been used|expired/);
+
+  // Tampering with the key fails decryption.
+  const login2 = await a.backend.handoff!.create();
+  await assert.rejects(() => c.backend.handoff!.redeem({ ...login2, key: "A".repeat(43) }), /damaged/);
+
+  // Expired handoff is rejected.
+  const login3 = await a.backend.handoff!.create();
+  cloud.handoffs.get(login3.code).expires.timestampValue = new Date(Date.now() - 1000).toISOString();
+  await assert.rejects(() => c.backend.handoff!.redeem(login3), /expired/);
+
+  // Offline unlock works immediately on Device B using the password hash carried in the encrypted handoff.
+  cloud.goOffline();
+  assert.equal(await b.backend.verify("secret-1"), true);
+  assert.equal(await b.backend.verify("wrong"), false);
 });

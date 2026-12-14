@@ -7,4 +7,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     domains: ["edu.davidp.dev"],
   },
+  assets: {
+    notFoundHandling: "single-page-application",
+  },
 });

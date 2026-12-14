@@ -144,7 +144,7 @@ h2 { font-size: 1.38rem; }
 .check.on { border: 0; background: radial-gradient(circle at 35% 30%, #fff3bd, var(--gold) 65%, #ff9a52); box-shadow: 0 0 0 5px rgba(255, 201, 77, .22), 0 0 22px rgba(255, 180, 60, .6); }
 
 /* ---- Buttons ---- */
-.btn { position: relative; overflow: hidden; isolation: isolate; border: 0; border-radius: 999px; padding: 0 20px; min-height: 46px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+.btn { position: relative; overflow: hidden; isolation: isolate; border: 0; border-radius: 999px; padding: 0 20px; min-height: 46px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   background: linear-gradient(120deg, var(--accent), var(--accent-2)); color: var(--accent-ink); box-shadow: 0 10px 22px -10px var(--accent); transition: transform .25s var(--spring), box-shadow .25s; }
 .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .25s; background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .18), transparent 75%); }
 .btn:hover:not(:disabled)::after { opacity: 1; }

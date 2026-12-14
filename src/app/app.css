@@ -15,15 +15,15 @@
 /* 100vw includes the scrollbar; don't let that add sideways scrolling. */
 html { overflow-x: clip; }
 .teacher-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); }
-.teacher-tabs button { border: 0; background: none; border-radius: 999px; min-height: 40px; padding: 0 16px; font-weight: 700; color: var(--muted); }
-.teacher-tabs button.on { background: linear-gradient(140deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.teacher-tabs a, .teacher-tabs button { display: inline-flex; align-items: center; border: 0; background: none; border-radius: 999px; min-height: 40px; padding: 0 16px; font-weight: 700; color: var(--muted); text-decoration: none; }
+.teacher-tabs a.on, .teacher-tabs button.on { background: linear-gradient(140deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
 .menu-button, .menu { display: none; }
 @media (max-width: 960px) {
   .teacher-tabs { display: none; }
   .menu-button { display: inline-flex; font-size: 1.3rem; }
   .menu:popover-open { display: flex; flex-direction: column; gap: 4px; position: fixed; inset: calc(64px + env(safe-area-inset-top, 0px)) auto auto 12px; margin: 0; min-width: 190px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--solid); color: var(--ink); box-shadow: var(--shadow); }
-  .menu button { border: 0; background: none; border-radius: 12px; min-height: 44px; padding: 0 14px; text-align: left; font-weight: 700; }
-  .menu button.on { background: linear-gradient(140deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+  .menu a, .menu button { display: flex; align-items: center; border: 0; background: none; border-radius: 12px; min-height: 44px; padding: 0 14px; text-align: left; font-weight: 700; color: inherit; text-decoration: none; }
+  .menu a.on, .menu button.on { background: linear-gradient(140deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
 }
 
 .manage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -32,7 +32,7 @@ html { overflow-x: clip; }
 .search input { width: 100%; min-height: 46px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); padding: 0 18px; }
 
 .areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; margin: 14px 0 6px; }
-.area { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 2px solid var(--line); border-radius: 18px; background: var(--glass); padding: 11px 13px 13px; font-weight: 700; line-height: 1.25; }
+.area { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 2px solid var(--line); border-radius: 18px; background: var(--glass); padding: 11px 13px 13px; font-weight: 700; line-height: 1.25; color: inherit; text-decoration: none; }
 .area.on { border-color: var(--area); box-shadow: 0 0 22px -4px var(--area); }
 .area-icon { font-size: 1.5rem; }
 .area i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--area); }
@@ -100,7 +100,7 @@ details summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
 /* Trees: subjects, then a subject's levels, then its skills. */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
 .levels { display: flex; flex-direction: column; align-items: center; }
-.level { width: min(100%, 560px); text-align: left; border: 3px solid var(--area); border-radius: 22px; background: var(--solid); padding: 14px 16px; }
+.level { display: block; width: min(100%, 560px); text-align: left; border: 3px solid var(--area); border-radius: 22px; background: var(--solid); padding: 14px 16px; color: inherit; text-decoration: none; }
 .level + .level { margin-top: 30px; position: relative; }
 .level + .level::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 3px); width: 4px; height: 30px; background: var(--area); }
 .level b { font-size: 1.2rem; }
@@ -138,7 +138,7 @@ details summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
 .galaxy h2, .galaxy > p { text-align: center; margin: 0; }
 .galaxy .areas { margin-bottom: 0; }
 .galaxy .area { align-items: center; text-align: center; gap: 4px; padding: 14px 10px; background: rgba(27, 32, 80, .82); border-color: color-mix(in srgb, var(--area, var(--line)) 55%, transparent); transition: translate .2s var(--ease), box-shadow .2s; }
-.galaxy button.area:hover, .galaxy button.area:focus-visible { translate: 0 -4px; box-shadow: 0 0 24px -4px var(--area); }
+.galaxy a.area:hover, .galaxy a.area:focus-visible, .galaxy button.area:hover, .galaxy button.area:focus-visible { translate: 0 -4px; box-shadow: 0 0 24px -4px var(--area); }
 .galaxy .area.done { border-color: var(--gold); box-shadow: 0 0 18px -4px var(--gold); }
 .orbit { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: conic-gradient(var(--gold) var(--p, 0%), var(--line) 0); }
 .orbit .area-icon { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; font-size: 2.1rem; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--area, #5c6b73) 60%, #fff), var(--area, #3a4270) 45%, #0a0e2a 115%); }
@@ -182,6 +182,8 @@ div.tree-node.soon { justify-content: center; border-color: var(--line); }
 .choice-icon { display: block; font-size: 2.2rem; }
 .provider-opt .muted { display: block; }
 .snippet { overflow-x: auto; font-size: .75rem; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+.qr-wrap { display: flex; justify-content: center; padding: 10px; border-radius: 18px; background: #fff; border: 1px solid var(--line); align-self: center; }
+.qr { display: block; width: min(240px, 100%); height: auto; }
 .provider-opt.build { border-style: dashed; }
 .prompt { width: 100%; resize: vertical; font: .8rem/1.5 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--solid); }
 a.btn { text-decoration: none; }
