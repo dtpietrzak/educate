@@ -1,0 +1,51 @@
+// Renders the Markdown in docs/ so the repository and the /docs/ page share one source.
+import { marked } from "marked";
+import schema from "../../docs/schema.ts?raw";
+import storageTypes from "../app/backends/types.ts?raw";
+import "./docs.css";
+
+const files = import.meta.glob<string>("../../docs/*.md", { query: "?raw", import: "default", eager: true });
+
+const pages = new Map<string, string>(
+  Object.entries(files)
+    .map(([path, text]): [string, string] => [path.split("/").pop()!, text])
+    // README is the overview; the rest sort by their number prefix.
+    .sort(([a], [b]) => Number(b === "README.md") - Number(a === "README.md") || a.localeCompare(b)),
+);
+pages.set("schema.ts", "# Types\n\n```ts\n" + schema + "```\n");
+pages.set("storage-types.ts", "# Storage plug-in types\n\n```ts\n" + storageTypes + "```\n");
+
+const nav = document.getElementById("nav")!;
+const doc = document.getElementById("doc")!;
+const title = (text: string) => text.match(/^# (.+)$/m)?.[1] ?? "Untitled";
+const label = (name: string) => (name === "README.md" ? "Overview" : title(pages.get(name)!));
+
+for (const name of pages.keys()) {
+  const a = document.createElement("a");
+  a.href = "#" + name;
+  a.textContent = label(name);
+  nav.append(a);
+}
+const back = document.createElement("a");
+back.href = "/";
+back.textContent = "← Open the app";
+nav.append(back);
+
+function show(): void {
+  const wanted = location.hash.slice(1);
+  const name = pages.has(wanted) ? wanted : "README.md";
+  // The content is our own repository files, bundled at build time.
+  doc.innerHTML = marked.parse(pages.get(name)!, { async: false });
+  for (const a of doc.querySelectorAll("a")) {
+    const href = a.getAttribute("href") ?? "";
+    if (pages.has(href)) a.setAttribute("href", "#" + href);
+  }
+  for (const a of nav.querySelectorAll("a")) {
+    a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + name);
+  }
+  document.title = label(name) + " · School docs";
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", show);
+show();

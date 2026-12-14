@@ -4,12 +4,21 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "python3 -m http.server 5183 --directory public",
-    "test": "node --test \"test/*.test.mjs\"",
-    "deploy": "cf deploy ./public"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "deploy": "npm run build && cf deploy ./dist"
   },
   "devDependencies": {
     "cf": "^1.0.0-rc.1",
-    "fake-indexeddb": "^6.0.0"
+    "marked": "^18.4.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2"
   }
 }

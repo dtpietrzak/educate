@@ -1,0 +1,79 @@
+/* Teacher and child screens, on top of the shared sky and glass styles. */
+#app[data-screen="curriculum"] { max-width: 1100px; }
+#app { padding-bottom: 60px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack .actions { margin-top: 0; }
+.code { font: 700 1.6rem ui-monospace, monospace; text-align: center; letter-spacing: .08em; user-select: all; }
+
+/* The top bar spans the window, breaking out of the width-limited #app. */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-inline: calc(50% - 50vw); padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 6px calc(16px + env(safe-area-inset-left, 0px)); }
+/* 100vw includes the scrollbar; don't let that add sideways scrolling. */
+html { overflow-x: clip; }
+.teacher-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); }
+.teacher-tabs button { border: 0; background: none; border-radius: 999px; min-height: 40px; padding: 0 16px; font-weight: 700; color: var(--muted); }
+.teacher-tabs button.on { background: linear-gradient(140deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+
+.manage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.manage select { flex: 1 1 220px; font-weight: 700; }
+.manage + .banner { margin-bottom: 0; }
+.tracking { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 8px 0; }
+.tracking .avatar { width: 28px; height: 28px; font-size: .95rem; }
+.search input { width: 100%; min-height: 46px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); padding: 0 18px; }
+
+.areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; margin: 14px 0 6px; }
+.area { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 2px solid var(--line); border-radius: 18px; background: var(--glass); padding: 11px 13px 13px; font-weight: 700; line-height: 1.25; }
+.area.on { border-color: var(--area); box-shadow: 0 0 22px -4px var(--area); }
+.area-icon { font-size: 1.5rem; }
+.area i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--area); }
+.area.add { align-items: center; justify-content: center; border-style: dashed; color: var(--muted); }
+.area-summary { margin: 4px 2px; }
+
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.stages[hidden] { display: none; }
+.stage { background: var(--glass); border: 1px solid var(--line); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.stage h3 { padding: 2px 4px; font-size: 1.15rem; }
+.skill { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; border: 1px solid var(--line); border-left: 6px solid var(--area, var(--line)); border-radius: 16px; background: var(--solid); padding: 10px 12px; min-height: 58px; }
+.skill-icon { font-size: 1.6rem; flex: none; }
+.skill-title { flex: 1; font-weight: 650; line-height: 1.3; }
+.skill.mastered { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 18px -4px var(--gold); }
+.skill.practicing { border-style: dashed; border-left-style: solid; }
+.skill.add { justify-content: center; border: 2px dashed var(--line); background: none; color: var(--muted); font-weight: 700; }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 9px; margin-top: 8px; }
+
+.activity { border: 1px solid var(--line); border-radius: 18px; padding: 12px 15px; background: var(--accent-soft); margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.activity p { margin: 0; }
+.activity .how { font-size: 1.08rem; white-space: pre-line; }
+.activity ul { margin: 4px 0 0; padding-left: 20px; }
+.editor-blocks { display: flex; flex-direction: column; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair input { width: 100%; }
+.mark-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.btn.picked { outline: 3px solid var(--gold); outline-offset: 2px; }
+details summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+
+.today-h { margin: 14px 0 6px; font-size: 1.1rem; }
+.today-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 16px; background: var(--glass-2); padding: 10px 13px; margin-top: 7px; }
+.today-row .grow { flex: 1; display: flex; flex-direction: column; }
+.card .bar { height: 9px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.card .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ff9a52); }
+
+/* Ages 3-5: huge targets, no reading needed. */
+.kid-head { display: flex; justify-content: space-between; align-items: center; padding: calc(22px + env(safe-area-inset-top, 0px)) 0 10px; }
+.kid-me { display: flex; align-items: center; gap: 16px; border: 0; background: none; padding: 0; }
+.kid-me h1 { font-size: clamp(2rem, 8vw, 3.4rem); }
+.kid-me .avatar.lg { width: 84px; height: 84px; font-size: 2.8rem; }
+.lock { border: 0; background: none; opacity: .5; font-size: 1.1rem; min-width: 44px; height: 44px; }
+.kid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-top: 14px; }
+.kid-card { position: relative; display: grid; place-items: center; min-height: 230px; border: 6px solid var(--area, var(--gold)); border-radius: 44px; background: var(--solid); box-shadow: var(--shadow); }
+.kid-card .big { font-size: 7rem; line-height: 1; }
+.kid-card > span + span { position: absolute; right: 18px; bottom: 12px; font-size: 1.8rem; }
+.kid-card.doing { border-style: dashed; }
+.kid-stars { text-align: center; font-size: 2rem; margin-top: 26px; word-break: break-all; }
+
+.choice-icon { display: block; font-size: 2.2rem; }
+.provider-opt .muted { display: block; }
+.snippet { overflow-x: auto; font-size: .75rem; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+.topbar .sync { margin-left: auto; }
+.provider-opt.build { border-style: dashed; }
+.prompt { width: 100%; resize: vertical; font: .8rem/1.5 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--solid); }
+a.btn { text-decoration: none; }

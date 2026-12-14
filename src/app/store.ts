@@ -1,0 +1,109 @@
+// The local copy of children and curriculums. Storage plug-ins sync it; screens read only this.
+import * as M from "../models.ts";
+import type { StorageLike } from "../types.ts";
+import { parseCurriculum, type CurriculumDoc, type Kid } from "./model.ts";
+
+const DATA = "school:t1:data";
+const KID = "school:t1:kid";
+
+export interface Data {
+  /** Account this copy belongs to. */
+  owner: string;
+  curriculums: CurriculumDoc[];
+  kids: Kid[];
+  /** Deleted ids and when, so a deletion reaches other devices. */
+  deleted: Record<string, string>;
+}
+
+export const emptyData = (owner = ""): Data => ({ owner, curriculums: [], kids: [], deleted: {} });
+
+/** Both sides' marks are kept; for each skill the latest one wins. */
+export function mergeKid(a: Kid, b: Kid): Kid {
+  const newer = (b.updatedAt ?? "") >= (a.updatedAt ?? "") ? b : a;
+  const log = [...new Map([...a.log, ...b.log].map((e) => [`${e.at}|${e.skillId}|${e.status}`, e])).values()]
+    .sort((x, y) => x.at.localeCompare(y.at));
+  const progress = { ...(newer === a ? b : a).progress, ...newer.progress };
+  for (const e of log) {
+    if (e.status === "cleared") delete progress[e.skillId];
+    else progress[e.skillId] = { status: e.status, date: M.dateStr(new Date(e.at)) };
+  }
+  return { ...newer, log, progress };
+}
+
+export function createStore(storage: StorageLike) {
+  const data = (): Data => {
+    const raw = storage.getItem(DATA);
+    return raw ? { ...emptyData(), ...JSON.parse(raw) } : emptyData();
+  };
+  const write = (d: Data) => storage.setItem(DATA, JSON.stringify(d));
+  const now = () => new Date().toISOString();
+
+  const api = {
+    data,
+    /** Called after a change made here (not by syncing). */
+    changed: () => {},
+    /** For syncing: replaces the copy without counting as a change. */
+    replace: write,
+
+    saveKid(kid: Kid): void {
+      const d = data();
+      const i = d.kids.findIndex((k) => k.id === kid.id);
+      const stamped = { ...kid, updatedAt: now() };
+      if (i < 0) d.kids.push(stamped); else d.kids[i] = mergeKid(d.kids[i], stamped);
+      delete d.deleted[kid.id];
+      write(d);
+      api.changed();
+    },
+
+    /** A seed is the built-in copy: it loses to any edited or deleted version elsewhere. */
+    saveCurriculum(doc: CurriculumDoc, seed = false): void {
+      const d = data();
+      const stamped = { ...doc, updatedAt: seed ? new Date(0).toISOString() : now() };
+      const i = d.curriculums.findIndex((c) => c.id === doc.id);
+      if (i < 0) d.curriculums.push(stamped); else d.curriculums[i] = stamped;
+      if (!seed) delete d.deleted[doc.id];
+      write(d);
+      api.changed();
+    },
+
+    deleteKid(id: string): void { remove(id); },
+    deleteCurriculum(id: string): void { remove(id); },
+
+    /** The child whose screen is locked on, if any. Survives reloads. */
+    kidMode: () => storage.getItem(KID),
+    setKidMode(id: string | null): void {
+      if (id) storage.setItem(KID, id); else storage.removeItem(KID);
+    },
+
+    backup() {
+      const { kids, curriculums } = data();
+      return { format: "school/backup", specVersion: 1, savedAt: now(), kids, curriculums };
+    },
+
+    /** Adds or replaces by id; nothing already here is removed. */
+    restore(raw: any): { kids: number; curriculums: number } {
+      if (raw?.format !== "school/backup" || !Array.isArray(raw.kids) || !Array.isArray(raw.curriculums)) {
+        throw new Error("Not a school backup file.");
+      }
+      const curriculums = raw.curriculums.map(parseCurriculum);
+      const kids: Kid[] = raw.kids.filter((k: any) => k && typeof k.id === "string" && typeof k.name === "string")
+        .map((k: any) => ({ birthdate: "", avatar: "", color: M.COLORS[4], curriculumId: "", ...k, progress: k.progress ?? {}, log: k.log ?? [] }));
+      for (const c of curriculums) api.saveCurriculum(c);
+      for (const k of kids) api.saveKid(k);
+      return { kids: kids.length, curriculums: curriculums.length };
+    },
+  };
+
+  function remove(id: string): void {
+    const d = data();
+    d.kids = d.kids.filter((k) => k.id !== id);
+    d.curriculums = d.curriculums.filter((c) => c.id !== id);
+    d.deleted[id] = now();
+    write(d);
+    api.changed();
+  }
+
+  return api;
+}
+
+export type Store = ReturnType<typeof createStore>;
