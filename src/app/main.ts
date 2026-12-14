@@ -213,7 +213,7 @@ function settingsView(): Child[] {
         ? "A file copy you control, as well as the synced one."
         : "Your children's progress lives only in this browser. Clearing browser data erases it, so save a backup now and then."),
       actions(
-        h("button", { class: "btn", onclick: () => download(`school-backup-${M.dateStr()}.json`, store.backup()) }, "Save backup"),
+        h("button", { class: "btn", onclick: () => download(`educate-backup-${M.dateStr()}.json`, store.backup()) }, "Save backup"),
         h("button", { class: "btn ghost", onclick: () => pickJson((raw) => {
           if (!confirm("Restore this backup? Children and curriculums with the same id are replaced.")) return;
           const n = store.restore(raw);
@@ -312,7 +312,7 @@ initSquish();
 const dlg = document.getElementById("dlg") as HTMLDialogElement;
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 // Another tab locked or unlocked.
-window.addEventListener("storage", (e) => { if (e.key === "school:t1:kid" || e.key === "school:t1:backend") { closeModal(); render(); } });
+window.addEventListener("storage", (e) => { if (e.key === "educate:t1:kid" || e.key === "educate:t1:backend") { closeModal(); render(); } });
 window.addEventListener("online", () => void syncNow());
 // Redraw on return, so yesterday's stars don't linger.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { state.refresh(); void syncNow(); } });

@@ -86,7 +86,7 @@ export function currentKid(): Kid | null {
   return kids.find((k) => k.id === state.trackKidId) ?? kids[0] ?? null;
 }
 
-const SESSION = "school:t1:unlocked";
+const SESSION = "educate:t1:unlocked";
 export const unlocked = () => sessionStorage.getItem(SESSION) === "1";
 export const setUnlocked = (on: boolean) => (on ? sessionStorage.setItem(SESSION, "1") : sessionStorage.removeItem(SESSION));
 

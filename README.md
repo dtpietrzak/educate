@@ -2,81 +2,98 @@
 
 Live at **https://edu.davidp.dev**
 
-A lifelong learning & homeschool manager shell built with **TypeScript + Vite** (PWA). No hardcoded learners or curriculums — create or import any person, load any custom branching skill-tree curriculum, personalize lessons with an LLM, seal immutable accomplishment records, and plug in your preferred storage backend.
+A free, open-source homeschool app for children aged about 3 to 5. An adult (the "teacher": a parent,
+tutor or classroom teacher) picks what to do, does each activity with the child, and records how it
+went. It is an installable web app, built with TypeScript and Vite and no UI framework.
 
-## Architecture: Three Separated Data Shapes + Pluggable APIs
+It works in one browser with no account or internet service beyond loading the app, or syncs between
+devices through storage you own.
 
-### 1. Person Storage API (`public/storage/registry.js`)
-All mutable learner state is stored **per person** (isolated `school-person` documents: profile, daily/weekly activities, completions, skill progress, draft AI personalizations, journal notes, and a reference to their chosen curriculum).
+## What it does
 
-Built-in providers:
-- **Browser + File Export (`local-file`)**: Stores each person in `localStorage` (`school:v2:person:<id>`). Tracks unexported changes so you can export a person's `.json` file to persist permanently or import it on another device.
-- **Firebase Cloud (`firebase`)**: Zero-SDK Firebase Auth REST + Cloud Firestore REST sync (`users/{uid}/people/{personId}`). Bring your own Firebase Web API Key and Project ID in Settings.
+- **Children.** Add each child with a birthday, a curriculum and a goal (activities a day, days a week).
+- **Child screen.** A locked screen with picture cards and voice, so the child needs no reading. The
+  grown-up sees the steps, and the teacher password is needed to get back.
+- **Classrooms.** Do activities with several children together, and record each one separately.
+- **Week, Trees and Forecast.** See what is planned, how skills build on each other, and about when
+  each level is likely to be finished.
+- **Editor.** Change any area, skill or activity. Create, duplicate, import and export curriculums, and
+  give an area set lesson days.
+- **Built-in Pre-K curriculum.** Ten areas, from talking and listening to moving and creating. It was
+  drafted by AI and has **not been reviewed by an early-childhood educator**.
+- **AI suggestions (optional).** "Suggest an activity" uses an OpenAI-compatible service, Google Gemini
+  or Anthropic Claude with your own key. It sends the skill and an approximate age, never a child's
+  name. The key stays in the browser.
 
-Anyone can add a custom storage backend by registering a provider on `window.SchoolAPI.personRegistry.register(provider)` implementing:
-`listPeople()`, `loadPerson(id)`, `savePerson(person)`, `deletePerson(id)`, `exportPerson(id)`, `importPerson(raw)`.
+## Where data is saved
 
-### 2. Curriculum API (`public/storage/registry.js`)
-Curriculums are stored **completely separately** from person progress and modeled as **lifelong branching skill trees (DAGs)** per subject.
+The app always reads and writes a copy in the browser. You choose where that copy goes:
 
-Built-in providers:
-- **Local Curriculums (`local-curriculum`)**: Import/export curriculum JSON files or author custom subject trees in `localStorage`.
-- **Remote URL (`url-curriculum`)**: Connect to any HTTPS curriculum JSON URL and cache it offline.
-- **Firebase Curriculums (`firebase-curriculum`)**: Sync shared curriculums via Firestore (`users/{uid}/curriculums/{id}`).
+| Choice | What happens |
+|---|---|
+| **This device only** | Nothing is uploaded. Clearing browser data erases it, so save backups. |
+| **Your Firebase** | Email sign-in and sync through your own Firebase project. |
 
-Anyone can register custom curriculum sources on `window.SchoolAPI.curriculumRegistry.register(provider)` implementing:
-`listCurriculums()`, `loadCurriculum(id)`, `saveCurriculum(cur)`, `deleteCurriculum(id)`, `importCurriculum(raw)`, `exportCurriculum(id)`.
+The device-only password keeps children out. It does not encrypt anything.
 
-### 3. Accomplishment Record API (`school-record`, immutable proof ledger)
-When a skill node or personalized lesson is completed and marked **Mastered**, an immutable snapshot (exact curriculum node + any AI personalization + completion date + evidence) is appended to the learner's **Accomplishment Record** with a **SHA-256 hash chain** (`prevHash` → `hash`). Once sealed, completed lessons are locked in the UI and cannot be altered. Export and verify records anytime from **Settings → Accomplishment Record**.
+**Settings → Save backup** downloads children, curriculums and classrooms as one JSON file, and
+**Restore backup** adds it back.
 
-Built-in providers: `local-record` (`localStorage` + JSON export/import/verify) and `firebase-record` (Firestore `users/{uid}/records/{personId}`), extensible via `window.SchoolAPI.recordRegistry.register(provider)`.
+### Firebase setup
 
-### 4. AI / LLM Personalization Hookup (`public/ai/llm.js`)
-Configure **OpenAI / Compatible** (OpenAI, OpenRouter, Groq, Ollama, LM Studio), **Google Gemini**, **Anthropic Claude**, or register a custom agent on `window.SchoolAPI.llm.registry.register(provider)`. API keys stay strictly in local browser storage and are never included in exported files.
+The app shows these steps when you choose Firebase:
 
-## Lifelong Skill Tree Curriculum Format (`version: 3`)
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
+2. Turn on Email/Password sign-in under Authentication.
+3. Create a Firestore database and publish the rules in [`firestore.rules`](firestore.rules).
+4. Add a Web app and paste its config into Educate.
 
-Each subject defines a directed acyclic graph of skill nodes using `prerequisites` and optional `branch` tracks (e.g., Math branching from Algebra into Statistics, Linear Algebra, and Calculus). Older `version: 2` linear ladder files are automatically upgraded on import.
+A build can ship with a project already filled in by setting `VITE_FIREBASE_API_KEY` and
+`VITE_FIREBASE_PROJECT_ID`.
 
-```json
-{
-  "format": "school-curriculum",
-  "version": 3,
-  "id": "my-lifelong-path",
-  "name": "My Lifelong Path",
-  "subjects": [
-    {
-      "id": "math",
-      "name": "Mathematics",
-      "color": "#3a86c8",
-      "nodes": [
-        { "id": "math-algebra", "title": "Algebra & Functions", "prerequisites": [], "branch": "Core", "publicFloor": { "age": 14, "grade": "Grade 8-9" } },
-        { "id": "math-stats", "title": "Probability & Statistics", "prerequisites": ["math-algebra"], "branch": "Statistics Track" },
-        { "id": "math-linalg", "title": "Linear Algebra", "prerequisites": ["math-algebra"], "branch": "Linear Algebra Track" },
-        { "id": "math-calc", "title": "Calculus", "prerequisites": ["math-algebra"], "branch": "Calculus Track" }
-      ]
-    }
-  ],
-  "templates": [
-    { "id": "t1", "title": "Math practice", "subject": "math", "minutes": 20, "days": [1, 2, 3, 4, 5] }
-  ]
-}
-```
+### Other storage
+
+A storage plug-in is one file in `src/app/backends/`. See
+[Add your own storage](docs/08-storage-plugins.md), or choose **Add your own storage** in the app for a
+prompt to give a coding agent.
+
+## Curriculum files
+
+A curriculum is a JSON file with `"format": "educate/curriculum"`: **courses** (the areas) contain
+**chapters** (one per age level), which list **lessons**. Each lesson teaches a **skill**, and skills
+can require other skills. The types are in [`src/app/model.ts`](src/app/model.ts).
+
+To make one, export an existing curriculum from the Editor, change it and import it.
+
+## Project layout
+
+| Path | Holds |
+|---|---|
+| `src/app/` | The app: screens, data rules, sync and the built-in curriculum |
+| `src/app/backends/` | Storage plug-ins |
+| `src/ai/` | AI providers |
+| `src/ui/` | Shared DOM helpers and effects |
+| `src/docs/`, `docs/` | The `/docs/` page and the notes it shows |
+| `test/` | Tests |
 
 ## Design docs
 
-The design of the next version is in [`docs/`](docs/README.md), also served at `/docs/`.
+[`docs/`](docs/README.md), also served at `/docs/`, describes a proposed next version. Apart from
+storage plug-ins, the app does not follow it yet.
 
-## Develop / Test / Deploy
+## Develop, test and deploy
 
 ```bash
 npm install
-npm run dev        # Vite dev server with HMR at http://localhost:5183
-npm run typecheck  # tsc --noEmit (strict TypeScript)
-npm run build      # Typecheck + production bundle to ./dist
+npm run dev        # dev server at http://localhost:5183
+npm run typecheck  # tsc --noEmit
 npm test           # node --test "test/*.test.ts"
-npm run deploy     # Build + cf deploy ./dist
+npm run build      # typecheck and build to ./dist
+npm run deploy     # build, then cf deploy ./dist
 ```
 
-Bump `CACHE` in `public/sw.js` whenever any precached file changes.
+Bump `CACHE` in `public/sw.js` when a cached file changes.
+
+## License
+
+Code is [MIT](LICENSE). Curriculums are CC BY 4.0 by default, and each one may choose another.

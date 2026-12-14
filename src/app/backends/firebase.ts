@@ -2,8 +2,8 @@
 import { derive, randomHex } from "./crypto.ts";
 import type { Backend, BackendContext, RemoteDoc } from "./types.ts";
 
-const CONFIG = "school:t1:firebase:config";
-const SESSION = "school:t1:firebase:session";
+const CONFIG = "educate:t1:firebase:config";
+const SESSION = "educate:t1:firebase:session";
 
 interface Config { apiKey: string; projectId: string }
 interface Session {
@@ -98,7 +98,7 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
   async function firestore(path: string, init: RequestInit = {}): Promise<any> {
     const s = await token();
     return call(
-      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(config().projectId)}/databases/(default)/documents/users/${s.uid}/school${path}`,
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(config().projectId)}/databases/(default)/documents/users/${s.uid}/educate${path}`,
       { ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.idToken}` } });
   }
 
@@ -109,7 +109,7 @@ export function firebaseBackend({ storage, fetch }: BackendContext): Backend {
     summary: "A real login that works on every device, synced to a free Firebase project that you own.",
     setup: {
       isDone: () => !!(config().apiKey && config().projectId),
-      fields: [{ key: "apiKey", label: "Web API key", placeholder: "AIza…" }, { key: "projectId", label: "Project ID", placeholder: "my-family-school" }],
+      fields: [{ key: "apiKey", label: "Web API key", placeholder: "AIza…" }, { key: "projectId", label: "Project ID", placeholder: "my-family-educate" }],
       values: () => ({ ...config() }),
       save: (v) => storage.setItem(CONFIG, JSON.stringify({ apiKey: (v.apiKey ?? "").trim(), projectId: (v.projectId ?? "").trim() })),
       parse: parseFirebaseSnippet,

@@ -5,7 +5,7 @@ import type { Backend, BackendContext } from "./types.ts";
 
 export type { Account, Backend, Remote, RemoteDoc } from "./types.ts";
 
-const CHOICE = "school:t1:backend";
+const CHOICE = "educate:t1:backend";
 
 export function createBackends(ctx: BackendContext) {
   const list: Backend[] = [deviceBackend(ctx), firebaseBackend(ctx)];

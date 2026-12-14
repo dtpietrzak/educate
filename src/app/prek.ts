@@ -178,11 +178,11 @@ const STAGES: { stage: Stage; title: string }[] = [
   { stage: 5, title: "Ready for K" },
 ];
 
-export const PREK_ID = "school-prek";
+export const PREK_ID = "educate-prek";
 
 export function preK(): CurriculumDoc {
   const doc: CurriculumDoc = {
-    format: "school/curriculum",
+    format: "educate/curriculum",
     specVersion: 1,
     id: PREK_ID,
     title: "Pre-K (ages 3-5)",

@@ -2,7 +2,7 @@
 import { derive, randomHex } from "./crypto.ts";
 import type { Backend, BackendContext } from "./types.ts";
 
-const KEY = "school:t1:account";
+const KEY = "educate:t1:account";
 interface Stored { name: string; salt: string; hash: string; recovery: string; createdAt: string }
 
 const cleanCode = (c: string) => c.toLowerCase().replace(/[^0-9a-f]/g, "");

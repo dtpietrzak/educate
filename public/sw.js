@@ -1,6 +1,6 @@
 // Production service worker: network-first for HTML navigations so Vite hashed
 // module scripts always match the latest index.html; self-unregisters on localhost.
-const CACHE = "school-v10";
+const CACHE = "educate-v1";
 const IS_LOCAL = self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";
 
 self.addEventListener("install", (event) => {

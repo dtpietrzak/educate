@@ -3,7 +3,7 @@
 import contract from "./backends/types.ts?raw";
 
 export function agentPrompt(wanted: string): string {
-  return `Add a storage plug-in to School, an open-source homeschool app (TypeScript + Vite, no framework).
+  return `Add a storage plug-in to Educate, an open-source homeschool app (TypeScript + Vite, no framework).
 
 What I want to use: ${wanted.trim() || "(not decided yet: ask me what I already have, then suggest the simplest option)"}
 

@@ -24,7 +24,7 @@ export interface CourseDoc {
 }
 
 export interface CurriculumDoc {
-  format: "school/curriculum";
+  format: "educate/curriculum";
   specVersion: 1;
   id: string;
   title: string;
@@ -369,7 +369,7 @@ export function weekPlan(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Pla
 }
 
 export function emptyCurriculum(title: string): CurriculumDoc {
-  return { format: "school/curriculum", specVersion: 1, id: M.uid(), title, summary: "", license: "CC-BY-4.0", courses: [], chapters: [], lessons: [], skills: [] };
+  return { format: "educate/curriculum", specVersion: 1, id: M.uid(), title, summary: "", license: "CC-BY-4.0", courses: [], chapters: [], lessons: [], skills: [] };
 }
 
 export function addArea(doc: CurriculumDoc, title: string, icon: string, color: string): CourseDoc {
@@ -447,7 +447,7 @@ const isStrings = (x: unknown) => Array.isArray(x) && x.every((v) => typeof v ==
 /** Checks an untrusted document. Returns it unchanged, so unknown fields survive. */
 export function parseCurriculum(raw: unknown): CurriculumDoc {
   const bad = (why: string): never => { throw new Error("Not a usable curriculum file: " + why); };
-  if (!isObj(raw) || raw.format !== "school/curriculum") bad('expected "format": "school/curriculum"');
+  if (!isObj(raw) || raw.format !== "educate/curriculum") bad('expected "format": "educate/curriculum"');
   const d = raw as Record<string, any>;
   if (d.specVersion !== 1) bad("made by a different version");
   if (typeof d.id !== "string" || typeof d.title !== "string") bad("missing id or title");

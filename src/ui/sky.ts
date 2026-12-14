@@ -7,7 +7,7 @@ export type SkyPhase = "dawn" | "day" | "dusk" | "night";
 
 export interface EarnedStar { seed: string; color: string }
 
-const MODE_KEY = "school:v2:sky";
+const MODE_KEY = "educate:v2:sky";
 const TAU = Math.PI * 2;
 
 let canvas: HTMLCanvasElement;

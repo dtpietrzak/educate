@@ -145,7 +145,7 @@ function normTemplates(list: unknown): ActivityTemplate[] {
 export function createEmptyCurriculum({ id, name = "My Curriculum", description = "" }: { id?: string; name?: string; description?: string } = {}): Curriculum {
   const now = new Date().toISOString();
   return {
-    format: "school-curriculum",
+    format: "educate-curriculum",
     version: CURRICULUM_VERSION,
     id: id || "cur-" + uid(),
     name,
@@ -158,8 +158,8 @@ export function createEmptyCurriculum({ id, name = "My Curriculum", description 
 
 export function validateCurriculum(raw: unknown): true {
   const p = obj(raw);
-  if (p.format !== "school-curriculum") {
-    throw new Error('Not a curriculum file (expected "format": "school-curriculum").');
+  if (p.format !== "educate-curriculum") {
+    throw new Error('Not a curriculum file (expected "format": "educate-curriculum").');
   }
   if (p.version !== 2 && p.version !== 3) {
     throw new Error("Unsupported curriculum version (expected 2 or 3).");
@@ -250,7 +250,7 @@ export function normalizeCurriculum(raw: unknown): Curriculum {
   });
 
   return {
-    format: "school-curriculum",
+    format: "educate-curriculum",
     version: CURRICULUM_VERSION,
     id: str(p.id) || "cur-" + slugify(p.name || "curriculum"),
     name: str(p.name, "Curriculum"),
@@ -264,7 +264,7 @@ export function normalizeCurriculum(raw: unknown): Curriculum {
 export function exportCurriculumFile(curriculum: Curriculum): Record<string, unknown> {
   const c = normalizeCurriculum(curriculum);
   return {
-    format: "school-curriculum",
+    format: "educate-curriculum",
     version: CURRICULUM_VERSION,
     id: c.id,
     name: c.name,
@@ -438,7 +438,7 @@ export function createPerson({
 } = {}): PersonRecord {
   const now = new Date().toISOString();
   return {
-    format: "school-person",
+    format: "educate-person",
     schemaVersion: PERSON_SCHEMA,
     profile: {
       id: id || "person-" + uid(),
@@ -497,8 +497,8 @@ export function normalizePersonalization(raw: unknown): PersonalizationDraft | n
 
 export function normalizePerson(raw: unknown): PersonRecord {
   const r = obj(raw);
-  if (r.format !== "school-person" || !r.profile || typeof r.profile !== "object") {
-    throw new Error('This file is not a School person profile (expected "format": "school-person").');
+  if (r.format !== "educate-person" || !r.profile || typeof r.profile !== "object") {
+    throw new Error('This file is not an Educate person profile (expected "format": "educate-person").');
   }
   if (typeof r.schemaVersion === "number" && r.schemaVersion > PERSON_SCHEMA) {
     throw new Error("This person file is from a newer version of the app.");
@@ -561,7 +561,7 @@ export function normalizePerson(raw: unknown): PersonRecord {
 
   const cr = obj(r.curriculumRef);
   return {
-    format: "school-person",
+    format: "educate-person",
     schemaVersion: PERSON_SCHEMA,
     profile,
     activities,
@@ -581,14 +581,14 @@ export function normalizePerson(raw: unknown): PersonRecord {
 
 export function migrateLegacyBackup(raw: unknown): { people: PersonRecord[]; curriculum: Curriculum | null } {
   const r = obj(raw);
-  if (r.format !== "school-backup" || !Array.isArray(r.kids)) {
-    throw new Error("Not a legacy school-backup file.");
+  if (r.format !== "educate-backup" || !Array.isArray(r.kids)) {
+    throw new Error("Not a legacy educate-backup file.");
   }
   let curriculum: Curriculum | null = null;
   if (r.curriculum && Array.isArray(r.curriculum.subjects)) {
     const skills = arr(r.curriculum.skills);
     const v2Like = {
-      format: "school-curriculum",
+      format: "educate-curriculum",
       version: 2,
       id: "cur-" + slugify(r.curriculum.name || "imported"),
       name: str(r.curriculum.name, "Imported Curriculum"),
@@ -614,7 +614,7 @@ export function migrateLegacyBackup(raw: unknown): { people: PersonRecord[]; cur
     const notes = arr(r.notes).filter((n) => n && n.kidId === k.id);
     const skillProgress = obj(obj(r.skillProgress)[k.id]);
     return normalizePerson({
-      format: "school-person",
+      format: "educate-person",
       schemaVersion: PERSON_SCHEMA,
       profile: {
         id: k.id,
@@ -835,7 +835,7 @@ function entryPayloadForHash(entry: RecordEntry) {
 export function createEmptyRecord({ personId, personName = "Learner" }: { personId: string; personName?: string }): AccomplishmentRecord {
   const now = new Date().toISOString();
   return {
-    format: "school-record",
+    format: "educate-record",
     version: RECORD_VERSION,
     personId: str(personId),
     personName: str(personName, "Learner"),
@@ -847,8 +847,8 @@ export function createEmptyRecord({ personId, personName = "Learner" }: { person
 
 export function normalizeRecord(raw: unknown): AccomplishmentRecord {
   const r = obj(raw);
-  if (r.format !== "school-record") {
-    throw new Error('Not an Accomplishment Record file (expected "format": "school-record").');
+  if (r.format !== "educate-record") {
+    throw new Error('Not an Accomplishment Record file (expected "format": "educate-record").');
   }
   if (typeof r.version === "number" && r.version > RECORD_VERSION) {
     throw new Error("This Accomplishment Record is from a newer version of the app.");
@@ -882,7 +882,7 @@ export function normalizeRecord(raw: unknown): AccomplishmentRecord {
   }));
 
   return {
-    format: "school-record",
+    format: "educate-record",
     version: RECORD_VERSION,
     personId: str(r.personId),
     personName: str(r.personName, "Learner"),

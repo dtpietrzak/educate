@@ -2,7 +2,7 @@
 
 ## Why
 
-School is a free, open-source project offered to the world, not a business. The aim is to give
+Educate is a free, open-source project offered to the world, not a business. The aim is to give
 children and families more freedom over their own education, at a time when LLMs and agents are
 likely to change how people learn. These notes are one attempt to think that through.
 

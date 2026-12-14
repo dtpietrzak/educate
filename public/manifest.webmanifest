@@ -1,8 +1,8 @@
 {
   "id": "/",
   "lang": "en",
-  "name": "School",
-  "short_name": "School",
+  "name": "Educate",
+  "short_name": "Educate",
   "description": "Homeschool planner: daily activities, skills, journal and progress for each kid.",
   "start_url": "./",
   "scope": "./",

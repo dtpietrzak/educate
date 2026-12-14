@@ -1,6 +1,6 @@
 # Add your own storage
 
-School doesn't care where your data lives. Two options are built in, **This device only** and
+Educate doesn't care where your data lives. Two options are built in, **This device only** and
 **Your Firebase**, and you can add others: Supabase, PocketBase, your own server, a home NAS.
 
 Unlike most of these notes, this page describes something that is built.

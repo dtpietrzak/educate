@@ -7,7 +7,7 @@ import { actions, backends, enter, fail, field, modal, setUnlocked, state, store
 const SWAP = "You can switch at any time in Settings. Your children and curriculums come with you.";
 
 function welcome(sub: string): Child {
-  return h("header", { class: "masthead" }, h("h1", { class: "wordmark" }, "School"), h("p", { class: "tagline" }, sub));
+  return h("header", { class: "masthead" }, h("h1", { class: "wordmark" }, "Educate"), h("p", { class: "tagline" }, sub));
 }
 
 function choose(backend: Backend): void {
@@ -28,7 +28,7 @@ function buildView(): Child[] {
   return [
     welcome("🔌 Add your own storage"),
     h("section", { class: "card" }, h("div", { class: "stack" },
-      h("p", null, "School can save to anything that can sign you in and keep a few documents. A storage plug-in is one small file that teaches it how."),
+      h("p", null, "Educate can save to anything that can sign you in and keep a few documents. A storage plug-in is one small file that teaches it how."),
       h("p", { class: "muted" }, "You need a copy of the app's code and somewhere to host your version. A coding agent can do most of the work."),
       actions(h("a", { class: "btn ghost", href: "/docs/#08-storage-plugins.md", target: "_blank", rel: "noopener" }, "Read how it works ↗")),
     )),
@@ -87,7 +87,7 @@ function deviceCard(backend: Backend): Child {
     h("label", { class: "f" }, "Link", box),
     actions(h("button", { class: "btn", onclick: () => {
       const manual = () => { box.select(); toast("Select all and copy the link"); };
-      if (navigator.share) navigator.share({ title: "School", url: link }).catch(() => {});
+      if (navigator.share) navigator.share({ title: "Educate", url: link }).catch(() => {});
       else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast("Link copied"), manual);
       else manual();
     } }, "Share link")),
@@ -98,7 +98,7 @@ function deviceCard(backend: Backend): Child {
 export function chooseView(): Child[] {
   if (building) return buildView();
   return [
-    welcome("First, where should your school be saved?"),
+    welcome("First, where should your family's learning be saved?"),
     h("section", { class: "card" },
       h("div", { class: "provider-grid" }, backends.list.map((b) => h("button", { class: "provider-opt" + (b === backends.active() ? " on" : ""), onclick: () => choose(b) },
         h("span", { class: "choice-icon" }, b.icon),
@@ -255,7 +255,7 @@ export function accountCards(backend: Backend): Child[] {
   const newPw = h("input", { type: "password", autocomplete: "new-password" });
   return [
     h("section", { class: "card" }, h("div", { class: "stack" },
-      h("h2", null, "Where your school is saved"),
+      h("h2", null, "Where your data is saved"),
       h("p", { class: "muted" }, `${backend.icon} ${backend.name} · ${backend.account()?.label ?? ""}`),
       syncState.error ? h("div", { class: "banner warnbox" }, syncState.error) : null,
       actions(h("button", { class: "btn ghost", onclick: () => { state.choosing = true; state.render(); } }, "Switch storage")),

@@ -59,7 +59,7 @@ export interface ActivityTemplate {
 }
 
 export interface Curriculum {
-  format: "school-curriculum";
+  format: "educate-curriculum";
   version: 3;
   id: string;
   name: string;
@@ -165,7 +165,7 @@ export interface CurriculumRef {
 }
 
 export interface PersonRecord {
-  format: "school-person";
+  format: "educate-person";
   schemaVersion: 2;
   profile: PersonProfile;
   activities: Activity[];
@@ -216,7 +216,7 @@ export interface RecordEntry {
 }
 
 export interface AccomplishmentRecord {
-  format: "school-record";
+  format: "educate-record";
   version: 1;
   personId: string;
   personName: string;

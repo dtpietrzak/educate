@@ -20,7 +20,7 @@ export interface Ref {
 // ---- Definitions (immutable once published, safe to share) ----
 
 export interface DocHeader<F extends string> {
-  format: `school/${F}`;
+  format: `educate/${F}`;
   specVersion: 1;
   /** Stable across versions. The hash identifies the version. */
   id: Id;

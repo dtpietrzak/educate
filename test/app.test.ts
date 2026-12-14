@@ -8,7 +8,7 @@ import { createBackends } from "../src/app/backends/index.ts";
 import { parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
 import { sync } from "../src/app/sync.ts";
 
-const kid = (): Kid => ({ id: "k", name: "Test", birthdate: "2023-06-01", avatar: "", color: "#000000", curriculumId: "school-prek", progress: {}, log: [] });
+const kid = (): Kid => ({ id: "k", name: "Test", birthdate: "2023-06-01", avatar: "", color: "#000000", curriculumId: "educate-prek", progress: {}, log: [] });
 
 function memory() {
   const m = new Map<string, string>();
@@ -336,7 +336,7 @@ test("classrooms are kept, synced, backed up and deleted", async () => {
   const a = device(), b = device();
   await a.backend.register("t@example.test", "secret-1");
   a.store.saveKid({ ...kid(), done: [] });
-  a.store.saveClassroom({ id: "r", name: "Morning", kidIds: ["k"], curriculumId: "school-prek" });
+  a.store.saveClassroom({ id: "r", name: "Morning", kidIds: ["k"], curriculumId: "educate-prek" });
   await a.sync();
   await b.backend.signIn!("t@example.test", "secret-1");
   await b.sync();
@@ -393,7 +393,7 @@ test("sync recovers from a damaged remote document instead of crashing", async (
   await sync(store, backend.remote!);
   const repaired = JSON.parse((cloud.docs.get("kid-k") as any).json.stringValue);
   assert.equal(repaired.id, "k");
-  assert.ok(cloud.docs.has("cur-school-prek"), "continues uploading remaining docs");
+  assert.ok(cloud.docs.has("cur-educate-prek"), "continues uploading remaining docs");
 });
 
 test("forecast ignores empty areas when allocating weekly slots", () => {

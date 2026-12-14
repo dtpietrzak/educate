@@ -3,9 +3,9 @@ import * as M from "../models.ts";
 import type { StorageLike } from "../types.ts";
 import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
 
-const DATA = "school:t1:data";
-const KID = "school:t1:kid";
-const AWAY = "school:t1:away";
+const DATA = "educate:t1:data";
+const KID = "educate:t1:kid";
+const AWAY = "educate:t1:away";
 
 export interface Data {
   /** Account this copy belongs to. */
@@ -105,13 +105,13 @@ export function createStore(storage: StorageLike) {
 
     backup() {
       const { kids, curriculums, classrooms } = data();
-      return { format: "school/backup", specVersion: 1, savedAt: now(), kids, curriculums, classrooms };
+      return { format: "educate/backup", specVersion: 1, savedAt: now(), kids, curriculums, classrooms };
     },
 
     /** Adds or replaces by id; nothing already here is removed. */
     restore(raw: any): { kids: number; curriculums: number } {
-      if (raw?.format !== "school/backup" || !Array.isArray(raw.kids) || !Array.isArray(raw.curriculums)) {
-        throw new Error("Not a school backup file.");
+      if (raw?.format !== "educate/backup" || !Array.isArray(raw.kids) || !Array.isArray(raw.curriculums)) {
+        throw new Error("Not an Educate backup file.");
       }
       const curriculums = raw.curriculums.map(parseCurriculum);
       const kids: Kid[] = raw.kids.filter((k: any) => k && typeof k.id === "string" && typeof k.name === "string")

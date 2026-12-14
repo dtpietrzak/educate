@@ -53,7 +53,7 @@ function show(): void {
   // On narrow screens the nav is one scrolling row; keep the current page in it visible.
   const current = nav.querySelector<HTMLAnchorElement>("a[aria-current]");
   if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
-  document.title = label(name) + " · School docs";
+  document.title = label(name) + " · Educate docs";
   window.scrollTo(0, 0);
 }
 

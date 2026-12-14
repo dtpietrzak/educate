@@ -14,7 +14,7 @@ import type {
 } from "../types.ts";
 import { ProviderRegistry, defaultStorage } from "../storage/registry.ts";
 
-const LLM_CONFIG_KEY = "school:v2:llm:config";
+const LLM_CONFIG_KEY = "educate:v2:llm:config";
 
 export function readLlmConfig(storage: StorageLike = defaultStorage()): LlmStoredConfig {
   try {
