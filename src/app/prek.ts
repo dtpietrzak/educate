@@ -5,7 +5,7 @@ import type { CurriculumDoc, Stage } from "./model.ts";
 /** key, stage, icon, title, what to do, what to gather, got it when, needs (keys). */
 type Row = [string, Stage, string, string, string, string, string, string?];
 
-interface Area { key: string; icon: string; color: string; title: string; summary: string; rows: Row[] }
+interface Area { key: string; icon: string; color: string; title: string; summary: string; rows: Row[]; ongoing?: boolean }
 
 const AREAS: Area[] = [
   {
@@ -143,7 +143,7 @@ const AREAS: Area[] = [
     ],
   },
   {
-    key: "move", icon: "🤸", color: "#e8a317", title: "Moving my body",
+    key: "move", icon: "🤸", color: "#e8a317", title: "Moving my body", ongoing: true,
     summary: "Balance, strength and coordination. Play outside daily.",
     rows: [
       ["run", 3, "🏃", "Runs and stops", "Play red light, green light.", "Open space", "Runs without falling often; Stops on the signal"],
@@ -196,7 +196,7 @@ export function preK(): CurriculumDoc {
     const chapters = STAGES.map(({ stage, title }) => ({
       id: `prek-${a.key}-ch${stage}`, title, stage, lessons: [] as string[],
     }));
-    doc.courses.push({ id: `prek-${a.key}`, title: a.title, summary: a.summary, icon: a.icon, color: a.color, chapters: chapters.map((c) => c.id) });
+    doc.courses.push({ id: `prek-${a.key}`, title: a.title, summary: a.summary, icon: a.icon, color: a.color, chapters: chapters.map((c) => c.id), ...(a.ongoing ? { ongoing: true } : {}) });
     doc.chapters.push(...chapters);
     for (const [key, stage, icon, title, how, gather, gotIt, needs] of a.rows) {
       const id = sid(a.key, key);

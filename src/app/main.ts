@@ -7,11 +7,15 @@ import { h, type Child } from "../ui/dom.ts";
 import { initSky } from "../ui/sky.ts";
 import { initSquish } from "../ui/fx.ts";
 import * as M from "../models.ts";
-import { nextUp, places, type Kid } from "./model.ts";
+import { DEFAULT_GOAL, doneOn, membersOf, places, progressToGoal, weekPlan, type Classroom, type Kid } from "./model.ts";
 import { PREK_ID } from "./prek.ts";
-import { actions, avatar, backends, closeModal, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
+import { actions, avatar, backends, closeModal, currentKid, download, fail, field, modal, pickJson, setUnlocked, state, store, syncNow, toast, unlocked, type TeacherView } from "./ui.ts";
 import { curriculumView, llm, openSkill } from "./curriculum.ts";
+import { treesView } from "./trees.ts";
+import { dayLessons, weekView } from "./week.ts";
+import { forecastView } from "./forecast-view.ts";
 import { kidView } from "./kid.ts";
+import { classroomView } from "./classroom.ts";
 import { accountCards, authView, chooseView, openConnectLink, syncBadge } from "./auth.ts";
 
 const app = document.getElementById("app")!;
@@ -27,6 +31,11 @@ function kidModal(kid: Kid | null): void {
     const birth = h("input", { type: "date", value: kid?.birthdate ?? "", max: M.dateStr() });
     const cur = h("select", { value: kid?.curriculumId ?? (curriculums.some((c) => c.id === PREK_ID) ? PREK_ID : curriculums[0]?.id ?? "") },
       curriculums.map((c) => h("option", { value: c.id }, c.title)));
+    const goal = kid?.goal ?? DEFAULT_GOAL;
+    const count = (value: number, max: number) => h("select", { value: String(value) },
+      Array.from({ length: max }, (_, i) => h("option", { value: String(i + 1) }, String(i + 1))));
+    const perDay = count(goal.perDay, 6);
+    const daysPerWeek = count(goal.daysPerWeek, 7);
     const avatars = h("div", { class: "swatches" });
     const colors = h("div", { class: "swatches" });
     const draw = () => {
@@ -36,13 +45,15 @@ function kidModal(kid: Kid | null): void {
     draw();
     body.append(
       field("Name", name), field("Birthday (picks what comes first)", birth), field("Curriculum", cur),
+      field("Activities in a day", perDay), field("Days in a week", daysPerWeek),
       h("div", { class: "muted" }, "Picture"), avatars, h("div", { class: "muted" }, "Colour"), colors,
       actions(
         h("button", { class: "btn", onclick: () => {
           if (!name.value.trim()) return toast("Name is required");
           try {
             store.saveKid({
-              id: kid?.id ?? M.uid(), progress: kid?.progress ?? {}, log: kid?.log ?? [],
+              id: kid?.id ?? M.uid(), progress: kid?.progress ?? {}, log: kid?.log ?? [], done: kid?.done ?? [],
+              goal: { perDay: Number(perDay.value), daysPerWeek: Number(daysPerWeek.value) },
               name: name.value.trim(), birthdate: birth.value, avatar: avatarPick, color, curriculumId: cur.value,
             });
           } catch (e) { return fail(e); }
@@ -73,10 +84,78 @@ function ageText(kid: Kid): string {
   return a == null ? "Age not set" : `${a} year${a === 1 ? "" : "s"} old`;
 }
 
+// ---- Classrooms ----
+
+function roomModal(room: Classroom | null): void {
+  const { curriculums, kids } = store.data();
+  modal(room ? `Edit ${room.name}` : "Add a classroom", (body, close) => {
+    const picked = new Set(room?.kidIds);
+    const name = h("input", { value: room?.name ?? "", maxlength: 48, placeholder: "e.g. Morning group" });
+    const cur = h("select", { value: room?.curriculumId ?? (curriculums.some((c) => c.id === PREK_ID) ? PREK_ID : curriculums[0]?.id ?? "") },
+      curriculums.map((c) => h("option", { value: c.id }, c.title)));
+    const members = h("div", { class: "check-list" }, kids.map((k) => {
+      const box = h("input", { type: "checkbox", checked: picked.has(k.id), onchange: () => { box.checked ? picked.add(k.id) : picked.delete(k.id); } });
+      return h("label", null, box, `${k.avatar} ${k.name}`);
+    }));
+    body.append(
+      field("Name", name), field("Curriculum for doing together", cur),
+      h("div", { class: "muted" }, "Who is in it"),
+      kids.length ? members : h("div", { class: "muted" }, "No children yet. Add them, then come back."),
+      actions(
+        h("button", { class: "btn", onclick: () => {
+          if (!name.value.trim()) return toast("Name is required");
+          try {
+            store.saveClassroom({ id: room?.id ?? M.uid(), name: name.value.trim(), curriculumId: cur.value, kidIds: [...picked] });
+          } catch (e) { return fail(e); }
+          close();
+          state.render();
+        } }, "Save"),
+        h("button", { class: "btn ghost", onclick: close }, "Cancel"),
+        room ? h("button", { class: "btn danger", onclick: () => {
+          if (!confirm(`Delete the classroom ${room.name}? The children and their progress are kept.`)) return;
+          store.deleteClassroom(room.id);
+          close();
+          state.render();
+        } }, "Delete") : null,
+      ),
+    );
+  });
+}
+
+function startRoom(room: Classroom): void {
+  state.roomId = room.id;
+  state.view = "classroom";
+  state.render();
+  window.scrollTo(0, 0);
+}
+
+function roomCards(): Child[] {
+  const { classrooms, kids, curriculums } = store.data();
+  return classrooms.map((room) => {
+    const members = membersOf(room, kids);
+    const doc = curriculums.find((c) => c.id === room.curriculumId);
+    return h("section", { class: "card" },
+      h("div", { class: "card-h" },
+        h("div", { class: "grow" },
+          h("h2", null, room.name),
+          h("div", { class: "muted" }, `Classroom · ${doc ? doc.title : "no curriculum"}`)),
+        h("button", { class: "mini", "aria-label": "Edit " + room.name, onclick: () => roomModal(room) }, "✎"),
+      ),
+      h("div", { class: "used-by" }, members.length
+        ? members.map((k) => h("span", { class: "chip" }, avatar(k), k.name))
+        : h("span", { class: "muted" }, "Nobody in it yet. Press ✎ to add children.")),
+      actions(h("button", { class: "btn", disabled: !members.length || !doc, onclick: () => startRoom(room) }, "▶ Open classroom screen")),
+    );
+  });
+}
+
 function kidsView(): Child[] {
   const { kids, curriculums } = store.data();
   return [
+    ...roomCards(),
     ...kids.map((kid) => {
+      const goal = progressToGoal(kid);
+      const today = new Set(doneOn(kid).map((d) => d.skillId));
       const doc = curriculums.find((c) => c.id === kid.curriculumId);
       const all = doc ? places(doc) : [];
       const got = all.filter((p) => kid.progress[p.skill.id]?.status === "mastered").length;
@@ -91,16 +170,18 @@ function kidsView(): Child[] {
           h("button", { class: "mini", "aria-label": "Edit " + kid.name, onclick: () => kidModal(kid) }, "✎"),
         ),
         h("div", { class: "bar" }, h("i", { style: `width:${all.length ? (got / all.length) * 100 : 0}%` })),
-        doc ? h("h3", { class: "today-h" }, "To do together today") : null,
-        doc ? nextUp(doc, kid).map((p) => h("button", { class: "today-row", onclick: () => openSkill(doc.id, p.skill.id, kid.id) },
-          h("span", { class: "skill-icon" }, p.skill.icon),
-          h("span", { class: "grow" }, h("b", null, p.skill.title), h("span", { class: "muted" }, p.course.title)),
-          h("span", { "aria-hidden": "true" }, "›"))) : null,
+        h("div", null, h("b", null, `Today ${goal.today} of ${goal.perDay}`), goal.today >= goal.perDay ? " 🎉 done" : "",
+          ` · This week ${goal.days} of ${goal.daysPerWeek} days`),
+        today.size ? h("div", { class: "muted" }, "Did today: " + all.filter((p) => today.has(p.skill.id)).map((p) => p.skill.title).join(" · ")) : null,
+        doc ? dayLessons(doc.id, kid, weekPlan(doc, kid).find((d) => d.date === M.dateStr())!) : null,
         actions(h("button", { class: "btn", onclick: () => startKid(kid) }, `▶ Open ${kid.name}'s screen`)),
       );
     }),
     kids.length ? null : h("section", { class: "card" }, h("div", { class: "empty" }, "Add your first child to get started.")),
-    actions(h("button", { class: kids.length ? "btn ghost" : "btn", onclick: () => kidModal(null) }, "+ Add a child")),
+    actions(
+      h("button", { class: kids.length ? "btn ghost" : "btn", onclick: () => kidModal(null) }, "+ Add a child"),
+      kids.length ? h("button", { class: "btn ghost", onclick: () => roomModal(null) }, "+ Add a classroom") : null,
+    ),
   ];
 }
 
@@ -156,17 +237,48 @@ function settingsView(): Child[] {
 
 // ---- Shell ----
 
+/** The pages that show one child at a time. */
+const PER_CHILD: TeacherView[] = ["week", "trees", "forecast", "editor"];
+
+/** Shows the child in view. With more than one, it opens a list of the others. */
+function childPicker(): HTMLElement {
+  const current = currentKid();
+  const others = store.data().kids.filter((k) => k.id !== current?.id);
+  const pick = (k: Kid) => {
+    state.trackKidId = k.id;
+    // The editor follows to the curriculum this child uses.
+    state.curriculumId = k.curriculumId;
+    state.areaId = "";
+    state.render();
+  };
+  return h("div", { class: "child-picker" },
+    !current || !PER_CHILD.includes(state.view) ? null
+      : !others.length ? h("span", { class: "chip" }, avatar(current), current.name)
+      : [
+          h("button", { class: "chip", "aria-label": `Child: ${current.name}. Change child`, popovertarget: "kids" }, avatar(current), current.name, h("span", { "aria-hidden": "true" }, "▾")),
+          h("div", { class: "kid-menu", id: "kids", popover: "auto" },
+            others.map((k) => h("button", { class: "chip", onclick: () => pick(k) }, avatar(k), k.name))),
+        ]);
+}
+
 function teacherView(): Child[] {
-  const tabs: [TeacherView, string][] = [["kids", "Children"], ["curriculum", "Curriculum"], ["settings", "Settings"]];
-  const views = { kids: kidsView, curriculum: curriculumView, settings: settingsView };
+  const tabs: [TeacherView, string][] = [["kids", "Children"], ["week", "Week"], ["trees", "Trees"], ["forecast", "Forecast"], ["editor", "Editor"], ["settings", "Settings"]];
+  const views = { kids: kidsView, week: weekView, trees: treesView, forecast: forecastView, editor: curriculumView, settings: settingsView, classroom: classroomView };
+  const links = () => tabs.map(([v, label]) => h("button", {
+    class: state.view === v ? "on" : "", "aria-current": state.view === v ? "page" : null,
+    onclick: () => { state.view = v; state.render(); window.scrollTo(0, 0); },
+  }, label));
   return [
     h("div", { class: "topbar" },
-      h("nav", { class: "teacher-tabs" }, tabs.map(([v, label]) => h("button", {
-        class: state.view === v ? "on" : "", "aria-current": state.view === v ? "page" : null,
-        onclick: () => { state.view = v; state.render(); window.scrollTo(0, 0); },
-      }, label))),
-      syncBadge(),
-      h("button", { class: "btn ghost sm", onclick: () => { setUnlocked(false); state.render(); } }, "Lock"),
+      h("div", null,
+        h("nav", { class: "teacher-tabs" }, links()),
+        // Small screens get the same pages behind a menu button.
+        h("button", { class: "btn ghost sm menu-button", "aria-label": "Menu", popovertarget: "menu" }, "☰"),
+        h("nav", { class: "menu", id: "menu", popover: "auto" }, links())),
+      childPicker(),
+      h("div", { class: "top-right" },
+        syncBadge(),
+        h("button", { class: "btn ghost sm", onclick: () => { setUnlocked(false); state.render(); } }, "Lock")),
     ),
     ...views[state.view](),
   ];
@@ -202,7 +314,8 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 // Another tab locked or unlocked.
 window.addEventListener("storage", (e) => { if (e.key === "school:t1:kid" || e.key === "school:t1:backend") { closeModal(); render(); } });
 window.addEventListener("online", () => void syncNow());
-document.addEventListener("visibilitychange", () => { if (!document.hidden) void syncNow(); });
+// Redraw on return, so yesterday's stars don't linger.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { state.refresh(); void syncNow(); } });
 window.addEventListener("hashchange", openConnectLink);
 render();
 openConnectLink();

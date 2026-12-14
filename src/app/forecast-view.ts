@@ -1,0 +1,74 @@
+// Forecast: when the child in view is likely to finish each grade, and the short form for the editor.
+import { h, type Child } from "../ui/dom.ts";
+import * as M from "../models.ts";
+import { forecast, LESSONS_PER_SKILL, type GradeForecast } from "./forecast.ts";
+import { goalOf, safeColor, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
+import { currentKid, store } from "./ui.ts";
+
+function dateIn(weeks: number): Date {
+  const d = M.parseDate(M.dateStr());
+  d.setDate(d.getDate() + Math.round(weeks * 7));
+  return d;
+}
+
+function when(g: GradeForecast): string {
+  if (g.weeks === 0) return "Done ✓";
+  if (g.weeks === null) return "No room in the week";
+  if (g.weeks > 52 * 10) return "Over 10 years";
+  return dateIn(g.weeks).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+}
+
+const aWeek = (n: number) => (n > 0 && n < 0.95 ? "under 1" : String(Math.round(n * 2) / 2)) + " a week";
+
+/** A few lines under an area in the editor, so a change of days shows its effect at once. */
+export function areaForecast(doc: CurriculumDoc, course: CourseDoc): Child {
+  const kid = currentKid();
+  const who: Kid = kid ?? { id: "", name: "", birthdate: "", avatar: "", color: "", curriculumId: doc.id, progress: {}, log: [] };
+  const f = forecast(doc, who);
+  const area = f.areas.find((a) => a.course.id === course.id)!;
+  const line = (list: GradeForecast[]) => list.map((g) => `${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ");
+  return h("div", { class: "forecast-short" },
+    h("p", null, h("b", null, `Forecast ${kid ? "for " + kid.name : "for a child starting today"}`), ` · about ${aWeek(area.perWeek)} here`),
+    h("p", null, course.ongoing ? "This area keeps going, so it has no finish date." : area.grades.length ? line(area.grades) : "Add a skill with an activity to see a date."),
+    f.grades.length ? h("p", { class: "muted" }, "All areas together: " + line(f.grades)) : null,
+  );
+}
+
+export function forecastView(): Child[] {
+  const kid = currentKid();
+  if (!kid) return [h("div", { class: "empty" }, "Add a child under Children to see a forecast.")];
+  const doc = store.data().curriculums.find((c) => c.id === kid.curriculumId);
+  if (!doc) return [h("div", { class: "empty" }, `${kid.name} has no curriculum. Pick one under Children.`)];
+
+  const f = forecast(doc, kid);
+  const { perDay, daysPerWeek } = goalOf(kid);
+  const { lessons, learned, weeks, perSkill, pace } = f.basis;
+  const early = weeks < 4 || learned < 5;
+  const age = (g: GradeForecast) => {
+    const years = kid.birthdate && g.weeks ? M.ageDecimal({ birthdate: kid.birthdate }, M.dateStr(dateIn(g.weeks))) : null;
+    return years == null ? "" : ` · at age ${Math.floor(years * 2) / 2}`;
+  };
+  const bar = (g: GradeForecast) => h("div", { class: "bar", role: "img", "aria-label": `${g.done} of ${g.total} skills` }, h("i", { style: `width:${(g.done / g.total) * 100}%` }));
+
+  return [
+    h("section", { class: "card" },
+      h("h2", null, `${kid.name}'s forecast`),
+      f.grades.length ? f.grades.map((g) => h("div", { class: "grade" },
+        h("div", { class: "grade-h" }, h("b", null, STAGE_TITLE[g.stage]), h("b", null, when(g))),
+        bar(g),
+        h("div", { class: "muted" }, `${g.done} of ${g.total} skills${age(g)}`, g.slowest ? ` · last to finish: ${g.slowest.title}` : ""),
+      )) : h("p", { class: "muted" }, "No areas here work toward a grade."),
+    ),
+    h("section", { class: "card" },
+      h("h2", null, "By area"),
+      f.areas.map((a) => h("div", { class: "area-row", style: "--area:" + safeColor(a.course.color) },
+        h("div", { class: "grade-h" }, h("b", null, `${a.course.icon} ${a.course.title}`), h("span", { class: "muted" }, aWeek(a.perWeek))),
+        h("div", { class: "muted" }, a.course.ongoing ? "Keeps going: no finish date" : a.grades.map((g) => `${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ") || "No skills with an activity yet"),
+      )),
+    ),
+    h("p", { class: "muted" }, lessons || weeks
+      ? `${early ? "Early estimate" : "Estimate"} from ${lessons} recorded ${lessons === 1 ? "lesson" : "lessons"} and ${learned} ${learned === 1 ? "skill" : "skills"} learned with them: about ${Math.round(perSkill * 10) / 10} lessons a skill, at ${Math.round(pace * 100)}% of the goal.`
+      : `Starting estimate: ${LESSONS_PER_SKILL} lessons to learn a skill, and every planned lesson happening.`),
+    h("p", { class: "muted" }, `The goal is ${perDay} a day, ${daysPerWeek} days a week (change it under Children). It gets closer to ${kid.name}'s real pace as you record lessons and mark skills "They've got it".`),
+  ];
+}

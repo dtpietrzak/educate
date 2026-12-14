@@ -1,21 +1,23 @@
 // The local copy of children and curriculums. Storage plug-ins sync it; screens read only this.
 import * as M from "../models.ts";
 import type { StorageLike } from "../types.ts";
-import { parseCurriculum, type CurriculumDoc, type Kid } from "./model.ts";
+import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
 
 const DATA = "school:t1:data";
 const KID = "school:t1:kid";
+const AWAY = "school:t1:away";
 
 export interface Data {
   /** Account this copy belongs to. */
   owner: string;
   curriculums: CurriculumDoc[];
   kids: Kid[];
+  classrooms: Classroom[];
   /** Deleted ids and when, so a deletion reaches other devices. */
   deleted: Record<string, string>;
 }
 
-export const emptyData = (owner = ""): Data => ({ owner, curriculums: [], kids: [], deleted: {} });
+export const emptyData = (owner = ""): Data => ({ owner, curriculums: [], kids: [], classrooms: [], deleted: {} });
 
 /** Both sides' marks are kept; for each skill the latest one wins. */
 export function mergeKid(a: Kid, b: Kid): Kid {
@@ -27,7 +29,9 @@ export function mergeKid(a: Kid, b: Kid): Kid {
     if (e.status === "cleared") delete progress[e.skillId];
     else progress[e.skillId] = { status: e.status, date: M.dateStr(new Date(e.at)) };
   }
-  return { ...newer, log, progress };
+  const done = [...new Map([...(a.done ?? []), ...(b.done ?? [])].map((e) => [`${e.at}|${e.skillId}`, e])).values()]
+    .sort((x, y) => x.at.localeCompare(y.at));
+  return { ...newer, log, progress, done };
 }
 
 export function createStore(storage: StorageLike) {
@@ -66,7 +70,18 @@ export function createStore(storage: StorageLike) {
       api.changed();
     },
 
+    saveClassroom(room: Classroom): void {
+      const d = data();
+      const stamped = { ...room, updatedAt: now() };
+      const i = d.classrooms.findIndex((r) => r.id === room.id);
+      if (i < 0) d.classrooms.push(stamped); else d.classrooms[i] = stamped;
+      delete d.deleted[room.id];
+      write(d);
+      api.changed();
+    },
+
     deleteKid(id: string): void { remove(id); },
+    deleteClassroom(id: string): void { remove(id); },
     deleteCurriculum(id: string): void { remove(id); },
 
     /** The child whose screen is locked on, if any. Survives reloads. */
@@ -75,9 +90,17 @@ export function createStore(storage: StorageLike) {
       if (id) storage.setItem(KID, id); else storage.removeItem(KID);
     },
 
+    /** Children not here on a day, for classroom screens. Kept on this device only. */
+    away(date: string): string[] {
+      const raw = storage.getItem(AWAY);
+      const saved = raw ? JSON.parse(raw) : null;
+      return saved?.date === date ? saved.ids : [];
+    },
+    setAway(date: string, ids: string[]): void { storage.setItem(AWAY, JSON.stringify({ date, ids })); },
+
     backup() {
-      const { kids, curriculums } = data();
-      return { format: "school/backup", specVersion: 1, savedAt: now(), kids, curriculums };
+      const { kids, curriculums, classrooms } = data();
+      return { format: "school/backup", specVersion: 1, savedAt: now(), kids, curriculums, classrooms };
     },
 
     /** Adds or replaces by id; nothing already here is removed. */
@@ -90,6 +113,12 @@ export function createStore(storage: StorageLike) {
         .map((k: any) => ({ birthdate: "", avatar: "", color: M.COLORS[4], curriculumId: "", ...k, progress: k.progress ?? {}, log: k.log ?? [] }));
       for (const c of curriculums) api.saveCurriculum(c);
       for (const k of kids) api.saveKid(k);
+      // Older backups have no classrooms.
+      for (const r of raw.classrooms ?? []) {
+        if (r && typeof r.id === "string" && typeof r.name === "string" && Array.isArray(r.kidIds)) {
+          api.saveClassroom({ curriculumId: "", ...r });
+        }
+      }
       return { kids: kids.length, curriculums: curriculums.length };
     },
   };
@@ -98,6 +127,7 @@ export function createStore(storage: StorageLike) {
     const d = data();
     d.kids = d.kids.filter((k) => k.id !== id);
     d.curriculums = d.curriculums.filter((c) => c.id !== id);
+    d.classrooms = d.classrooms.filter((r) => r.id !== id);
     d.deleted[id] = now();
     write(d);
     api.changed();

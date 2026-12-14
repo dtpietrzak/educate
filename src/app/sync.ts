@@ -1,6 +1,6 @@
-// Two-way merge between the local copy and a plug-in's database, one document per child or curriculum.
+// Two-way merge between the local copy and a plug-in's database, one document per child, curriculum or classroom.
 import { canonicalJson } from "../models.ts";
-import { parseCurriculum, type CurriculumDoc, type Kid } from "./model.ts";
+import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
 import { mergeKid, type Data, type Store } from "./store.ts";
 import type { Remote } from "./backends/types.ts";
 
@@ -11,6 +11,7 @@ function toDocs(d: Data): Map<string, unknown> {
   return new Map<string, unknown>([
     ...d.kids.map((k) => ["kid-" + safe(k.id), k] as const),
     ...d.curriculums.map((c) => ["cur-" + safe(c.id), c] as const),
+    ...d.classrooms.map((r) => ["room-" + safe(r.id), r] as const),
     ...Object.entries(d.deleted).map(([id, at]) => ["gone-" + safe(id), { id, at }] as const),
   ]);
 }
@@ -18,6 +19,7 @@ function toDocs(d: Data): Map<string, unknown> {
 export function merge(local: Data, remote: { key: string; json: string }[]): Data {
   const kids = new Map(local.kids.map((k) => [k.id, k]));
   const curriculums = new Map<string, Stamped>(local.curriculums.map((c) => [c.id, c]));
+  const classrooms = new Map(local.classrooms.map((r) => [r.id, r]));
   const deleted = { ...local.deleted };
 
   for (const { key, json } of remote) {
@@ -30,6 +32,9 @@ export function merge(local: Data, remote: { key: string; json: string }[]): Dat
         const theirs = parseCurriculum(value) as Stamped;
         const mine = curriculums.get(theirs.id);
         if (!mine || (theirs.updatedAt ?? "") > (mine.updatedAt ?? "")) curriculums.set(theirs.id, theirs);
+      } else if (key.startsWith("room-") && typeof value.id === "string" && Array.isArray(value.kidIds)) {
+        const mine = classrooms.get(value.id);
+        if (!mine || (value.updatedAt ?? "") > (mine.updatedAt ?? "")) classrooms.set(value.id, value as Classroom);
       } else if (key.startsWith("gone-") && typeof value.id === "string" && typeof value.at === "string") {
         if (!deleted[value.id] || value.at > deleted[value.id]) deleted[value.id] = value.at;
       }
@@ -38,7 +43,7 @@ export function merge(local: Data, remote: { key: string; json: string }[]): Dat
 
   // Whichever happened last, the edit or the deletion, wins.
   const alive = (item: { id: string; updatedAt?: string }) => !deleted[item.id] || (item.updatedAt ?? "") > deleted[item.id];
-  return { owner: local.owner, kids: [...kids.values()].filter(alive), curriculums: [...curriculums.values()].filter(alive), deleted };
+  return { owner: local.owner, kids: [...kids.values()].filter(alive), curriculums: [...curriculums.values()].filter(alive), classrooms: [...classrooms.values()].filter(alive), deleted };
 }
 
 /** Returns whether the local copy changed. */

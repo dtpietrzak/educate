@@ -45,6 +45,10 @@ export interface Skill extends Published<"skill"> {
 export interface Course extends Published<"course"> {
   subject: string;
   chapters: Ref[];
+  /** Weekdays it has a lesson, Sunday is 0. Without any, it takes turns with the other courses. */
+  days?: number[];
+  /** Nothing to finish, such as keeping active: no forecast, and its skills come round again. */
+  ongoing?: boolean;
   completion: CompletionRule;
 }
 

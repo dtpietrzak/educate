@@ -13,7 +13,13 @@ export interface ActivityData { instructions: string; materials: string; checkli
 export interface BlockDoc { id: string; type: string; typeVersion: number; required: boolean; points: number; data: any }
 export interface LessonDoc { id: string; title: string; teaches: string[]; blocks: BlockDoc[] }
 export interface ChapterDoc { id: string; title: string; stage: Stage; lessons: string[] }
-export interface CourseDoc { id: string; title: string; summary: string; icon: string; color: string; chapters: string[] }
+export interface CourseDoc {
+  id: string; title: string; summary: string; icon: string; color: string; chapters: string[];
+  /** Weekdays it has a lesson, Sunday is 0. Without any, it takes turns with the other areas. */
+  days?: number[];
+  /** Nothing to finish, such as keeping active: no forecast, and its skills come round again. */
+  ongoing?: boolean;
+}
 
 export interface CurriculumDoc {
   format: "school/curriculum";
@@ -42,7 +48,26 @@ export interface Kid {
   progress: Record<string, { status: Status; date: string }>;
   /** Append only: what was marked and when. */
   log: { skillId: string; status: Status | "cleared"; at: string }[];
+  goal?: Goal;
+  /** Append only: activities done, with the local day they were done on. */
+  done?: { skillId: string; areaId: string; date: string; at: string }[];
 }
+
+/** Activities in a day, and days in a week (from Sunday) that reach it. */
+export interface Goal { perDay: number; daysPerWeek: number }
+export const DEFAULT_GOAL: Goal = { perDay: 3, daysPerWeek: 5 };
+
+/** Children who do their activities together. A child can be in several, or none. */
+export interface Classroom {
+  id: string;
+  name: string;
+  kidIds: string[];
+  curriculumId: string;
+  updatedAt?: string;
+}
+
+/** A classroom's children, leaving out any since deleted. */
+export const membersOf = (room: Classroom, kids: Kid[]): Kid[] => kids.filter((k) => room.kidIds.includes(k.id));
 
 export const safeColor = (c: unknown): string => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : "#5c6b73");
 
@@ -81,39 +106,264 @@ export function mark(kid: Kid, skillId: string, status: Status | null, now = new
   kid.log.push({ skillId, status: status ?? "cleared", at: now.toISOString() });
 }
 
+export const goalOf = (kid: Kid): Goal => kid.goal ?? DEFAULT_GOAL;
+/** The weekdays a goal is spread over, from Monday. Sunday is 0. */
+export const schoolDays = (daysPerWeek: number): number[] => [1, 2, 3, 4, 5, 6, 0].slice(0, daysPerWeek);
+
+/** The activities done on a day. The same one twice counts once. */
+export function doneOn(kid: Kid, date = M.dateStr()) {
+  return [...new Map((kid.done ?? []).filter((d) => d.date === date).map((d) => [d.skillId, d])).values()];
+}
+
+/** Records that an activity was done. */
+export function finish(kid: Kid, p: SkillPlace, now = new Date()): void {
+  (kid.done ??= []).push({ skillId: p.skill.id, areaId: p.course.id, date: M.dateStr(now), at: now.toISOString() });
+}
+
+function weekStart(date: string): Date {
+  const d = M.parseDate(date);
+  d.setDate(d.getDate() - d.getDay());
+  return d;
+}
+
+export function progressToGoal(kid: Kid, today = M.dateStr()) {
+  const { perDay, daysPerWeek } = goalOf(kid);
+  const from = M.dateStr(weekStart(today));
+  const dates = new Set((kid.done ?? []).map((d) => d.date).filter((d) => d >= from && d <= today));
+  return {
+    perDay, daysPerWeek,
+    today: doneOn(kid, today).length,
+    days: [...dates].filter((d) => doneOn(kid, d).length >= perDay).length,
+  };
+}
+
+export interface Choice extends SkillPlace {
+  /** This area has to wait: it has had its turn, or today's lessons need the room. */
+  locked: boolean;
+  /** Set for today and not done yet. */
+  due: boolean;
+}
+
+/** Has an activity to run. Skills without one show as coming soon. */
+export const hasActivity = (p: SkillPlace): boolean =>
+  p.lesson.blocks.some((b) => b.type === "offlineTask" && !!b.data.instructions.trim());
+
+/** The level usual for a child's age. */
+export function stageFor(kid: Kid | null | undefined, today = M.dateStr()): Stage {
+  const age = kid ? M.ageDecimal({ birthdate: kid.birthdate }, today) : null;
+  return age == null || age < 4 ? 3 : age < 5 ? 4 : 5;
+}
+
+export interface TreeNode extends SkillPlace { col: number; row: number }
+
 /**
- * A few skills to work on: not yet learned, prerequisites met, younger stages first,
- * spread across areas and rotated by day so it doesn't feel the same every morning.
+ * Places one area's skills on a grid: `col` is how far along the path (younger first, and after
+ * what a skill builds on) and `row` is the place beside others. Each band is one age's run of cols.
  */
-export function nextUp(doc: CurriculumDoc, kid: Kid, count = 3, today = M.dateStr()): SkillPlace[] {
+export function layoutTree(doc: CurriculumDoc, courseId: string) {
+  const mine = places(doc).filter((p) => p.course.id === courseId);
+  const byId = new Map(mine.map((p) => [p.skill.id, p]));
+  const depths = new Map<string, number>();
+  const depth = (p: SkillPlace): number => {
+    let d = depths.get(p.skill.id);
+    if (d != null) return d;
+    depths.set(p.skill.id, 0); // stops an imported loop from recursing for ever
+    d = 0;
+    for (const id of p.skill.requires) {
+      const q = byId.get(id);
+      if (q && q.stage === p.stage) d = Math.max(d, depth(q) + 1);
+    }
+    depths.set(p.skill.id, d);
+    return d;
+  };
+
+  const nodes: TreeNode[] = [];
+  const rows = new Map<string, number>();
+  const bands: { stage: Stage; start: number; span: number }[] = [];
+  let col = 0;
+  for (const stage of STAGE_LIST) {
+    const here = mine.filter((p) => p.stage === stage);
+    const span = Math.max(1, ...here.map((p) => depth(p) + 1));
+    bands.push({ stage, start: col, span });
+    for (let d = 0; d < span; d++, col++) {
+      // Each skill aims level with what it builds on, then moves down until there is room.
+      const column = here.filter((p) => depth(p) === d).map((p, i) => {
+        const parents = p.skill.requires.map((id) => rows.get(id)).filter((r) => r != null);
+        return { p, want: parents.length ? parents.reduce((a, b) => a + b, 0) / parents.length : i };
+      }).sort((a, b) => a.want - b.want);
+      let next = 0;
+      for (const { p, want } of column) {
+        const row = Math.max(next, Math.round(want));
+        next = row + 1;
+        rows.set(p.skill.id, row);
+        nodes.push({ ...p, col, row });
+      }
+    }
+  }
+  return { nodes, bands };
+}
+
+/**
+ * What there is to pick from: one activity for each area. It is one not yet learned with its
+ * prerequisites met, preferring younger stages and whatever was done longest ago.
+ * An area with set days is only there on those days. One with set days, or that keeps going, is
+ * never used up: once all is learned it goes round again. Until the day's goal is reached, each activity has to come from a
+ * different area, and the last places are kept for the areas set for today.
+ */
+export function choices(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Choice[] {
   const all = places(doc);
   const known = new Set(all.map((p) => p.skill.id));
-  const age = M.ageDecimal({ birthdate: kid.birthdate }, today);
-  const top: Stage = age == null || age < 4 ? 3 : age < 5 ? 4 : 5;
-  const ready = all.filter((p) =>
-    statusOf(kid, p.skill.id) !== "mastered" &&
+  const top = stageFor(kid, today);
+  const weekday = M.parseDate(today).getDay();
+  const open = all.filter((p) =>
+    hasActivity(p) &&
     p.skill.requires.every((r) => !known.has(r) || statusOf(kid, r) === "mastered"));
-  const day = Math.floor(M.parseDate(today).getTime() / 86400000);
-  const rank = (p: SkillPlace) => {
-    const area = doc.courses.indexOf(p.course);
-    return (p.stage > top ? 1000 : 0) +
-      (statusOf(kid, p.skill.id) === "practicing" ? 0 : p.stage * 100) +
-      ((area + day) % doc.courses.length);
+  const last = new Map<string, string>();
+  for (const d of kid.done ?? []) if (d.date > (last.get(d.skillId) ?? "")) last.set(d.skillId, d.date);
+  const order = (a: SkillPlace, b: SkillPlace) =>
+    Number(a.stage > top) - Number(b.stage > top) ||
+    (last.get(a.skill.id) ?? "").localeCompare(last.get(b.skill.id) ?? "") ||
+    a.stage - b.stage ||
+    Number(statusOf(kid, b.skill.id) === "practicing") - Number(statusOf(kid, a.skill.id) === "practicing");
+
+  const pick = (course: CourseDoc) => {
+    const mine = open.filter((p) => p.course === course);
+    const fresh = mine.filter((p) => statusOf(kid, p.skill.id) !== "mastered");
+    return (fresh.length || !(course.days?.length || course.ongoing) ? fresh : mine).sort(order).slice(0, 1);
   };
-  const sorted = [...ready].sort((a, b) => rank(a) - rank(b));
-  const picked: SkillPlace[] = [];
-  const areas = new Set<string>();
-  for (const p of sorted) {
-    if (picked.length >= count) break;
-    if (areas.has(p.course.id)) continue;
-    areas.add(p.course.id);
-    picked.push(p);
-  }
-  for (const p of sorted) {
-    if (picked.length >= count) break;
-    if (!picked.includes(p)) picked.push(p);
-  }
-  return picked;
+  const picks = doc.courses.filter((c) => !c.days?.length || c.days.includes(weekday)).flatMap(pick);
+  const used = new Set(doneOn(kid, today).map((d) => d.areaId));
+  const due = (p: SkillPlace) => !!p.course.days?.includes(weekday) && !used.has(p.course.id);
+  const left = goalOf(kid).perDay - doneOn(kid, today).length;
+  const onlyDue = left > 0 && picks.filter(due).length >= left;
+  // Never a dead end: with no unused area left, everything opens.
+  const limit = left > 0 && picks.some((p) => !used.has(p.course.id));
+  return picks.map((p) => ({ ...p, due: due(p), locked: onlyDue ? !due(p) : limit && used.has(p.course.id) }));
+}
+
+export interface RoomKid { kid: Kid; place: SkillPlace; done: boolean; status: Status | null }
+export interface RoomLesson {
+  course: CourseDoc;
+  /** Set for today. */
+  must: boolean;
+  /** Each child's task. A child with nothing left in the area is not listed. */
+  kids: RoomKid[];
+  /** The children are not all on the same task. */
+  split: boolean;
+}
+
+/**
+ * A classroom's day. Children work through each area in curriculum order, so they stay together
+ * until one needs more practice than another. A child's task is the one they did today, or else
+ * one marked as practising, or else the first not yet learned.
+ * The subjects are those set for today, filled up to the daily goal with the ones left alone
+ * longest, then any added or already done today. `more` is what else could be added.
+ */
+export function classroomDay(doc: CurriculumDoc, kids: Kid[], today = M.dateStr(), extra: string[] = []) {
+  const all = places(doc).filter(hasActivity).sort((a, b) => a.stage - b.stage);
+  const known = new Set(doc.skills.map((s) => s.id));
+  const weekday = M.parseDate(today).getDay();
+
+  const task = (kid: Kid, course: CourseDoc): RoomKid | null => {
+    const mine = all.filter((p) => p.course === course);
+    const did = (kid.done ?? []).filter((d) => d.date === today && d.areaId === course.id).at(-1);
+    let place = mine.find((p) => p.skill.id === did?.skillId);
+    const done = !!place;
+    if (!place) {
+      const open = mine.filter((p) => p.skill.requires.every((r) => !known.has(r) || statusOf(kid, r) === "mastered"));
+      place = open.find((p) => statusOf(kid, p.skill.id) === "practicing") ?? open.find((p) => !statusOf(kid, p.skill.id));
+      // An area with set days, or that keeps going, goes round again.
+      if (!place && (course.days?.length || course.ongoing)) {
+        const last = (p: SkillPlace) => (kid.done ?? []).filter((d) => d.skillId === p.skill.id).at(-1)?.date ?? "";
+        place = [...open].sort((a, b) => last(a).localeCompare(last(b)))[0];
+      }
+    }
+    return place ? { kid, place, done, status: statusOf(kid, place.skill.id) } : null;
+  };
+
+  const lessons: RoomLesson[] = doc.courses.map((course) => {
+    const tasks = kids.map((kid) => task(kid, course)).filter((t) => !!t);
+    return { course, must: !!course.days?.includes(weekday), kids: tasks, split: new Set(tasks.map((t) => t.place.skill.id)).size > 1 };
+  }).filter((l) => l.kids.length);
+
+  // Only earlier days decide the subjects, so marking one doesn't reshuffle them.
+  const last = (l: RoomLesson) => kids.flatMap((k) => k.done ?? [])
+    .reduce((max, d) => (d.areaId === l.course.id && d.date < today && d.date > max ? d.date : max), "");
+  const must = lessons.filter((l) => l.must);
+  const room = Math.max(0, Math.max(0, ...kids.map((k) => goalOf(k).perDay)) - must.length);
+  const planned = [...must, ...lessons.filter((l) => !l.course.days?.length).sort((a, b) => last(a).localeCompare(last(b))).slice(0, room)];
+  const added = lessons.filter((l) => !planned.includes(l) && (extra.includes(l.course.id) || l.kids.some((t) => t.done)));
+  const shown = [...planned, ...added];
+  return { lessons: shown, more: lessons.filter((l) => !shown.includes(l)).map((l) => l.course) };
+}
+
+/** Records how a child got on with a task, counting it for the day. */
+export function assess(kid: Kid, p: SkillPlace, status: Status, now = new Date()): void {
+  if (!doneOn(kid, M.dateStr(now)).some((d) => d.skillId === p.skill.id)) finish(kid, p, now);
+  if (statusOf(kid, p.skill.id) !== status) mark(kid, p.skill.id, status, now);
+}
+
+export interface PlanDay {
+  date: string;
+  /** Recorded as done. A skill since removed from the curriculum has no place. */
+  done: (SkillPlace | null)[];
+  /** Expected, not yet done: a guess at the child's picks, used to look further ahead. */
+  planned: SkillPlace[];
+  /** From areas set for this day. */
+  must: SkillPlace[];
+  /** What the child can choose between, and how many of them the goal still needs. */
+  options: SkillPlace[];
+  pick: number;
+}
+
+/**
+ * This week, Sunday to Saturday. Lessons are planned from today on by playing the choosing rules
+ * forward; so this is an estimate, as the child picks and progress changes what comes next.
+ * Areas with set days are planned on those days. The rest of the goal is filled on weekdays: a
+ * goal of fewer or more than five days stops early or runs into the weekend.
+ */
+export function weekPlan(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): PlanDay[] {
+  const { perDay, daysPerWeek } = goalOf(kid);
+  const byId = new Map(places(doc).map((p) => [p.skill.id, p]));
+  const sim: Kid = { ...kid, done: [...(kid.done ?? [])] };
+  const school = schoolDays(daysPerWeek);
+  const day = weekStart(today);
+
+  return Array.from({ length: 7 }, () => {
+    const date = M.dateStr(day);
+    const weekday = day.getDay();
+    const noon = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12);
+    day.setDate(day.getDate() + 1);
+    const done = doneOn(kid, date);
+    const planned: SkillPlace[] = [];
+    let must: SkillPlace[] = [], options: SkillPlace[] = [], pick = 0;
+    if (date >= today) {
+      const open = choices(doc, sim, date);
+      must = open.filter((c) => c.due);
+      if (school.includes(weekday)) pick = Math.max(0, perDay - done.length - must.length);
+      if (pick) {
+        const used = new Set(done.map((d) => d.areaId));
+        const rest = open.filter((c) => !c.due);
+        const fresh = rest.filter((c) => !used.has(c.course.id));
+        options = fresh.length ? fresh : rest;
+        pick = Math.min(pick, options.length);
+      }
+      for (;;) {
+        const had = new Set(doneOn(sim, date).map((d) => d.skillId));
+        const lastArea = new Map<string, string>();
+        for (const d of sim.done!) if (d.date > (lastArea.get(d.areaId) ?? "")) lastArea.set(d.areaId, d.date);
+        // Of the areas open to choose, the one left alone longest.
+        const next = choices(doc, sim, date)
+          .filter((c) => !c.locked && !had.has(c.skill.id))
+          .sort((a, b) => Number(b.due) - Number(a.due) || (lastArea.get(a.course.id) ?? "").localeCompare(lastArea.get(b.course.id) ?? ""))[0];
+        const room = school.includes(weekday) && done.length + planned.length < perDay;
+        if (!next || (!next.due && !room)) break;
+        planned.push(next);
+        finish(sim, next, noon);
+      }
+    }
+    return { date, done: done.map((d) => byId.get(d.skillId) ?? null), planned, must, options, pick };
+  });
 }
 
 export function emptyCurriculum(title: string): CurriculumDoc {
@@ -209,6 +459,7 @@ export function parseCurriculum(raw: unknown): CurriculumDoc {
     }
   }
   if (!d.courses.every((c: any) => isStrings(c.chapters))) bad("an area has no chapter list");
+  if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6)))) bad("an area has unreadable lesson days");
   if (!d.chapters.every((c: any) => isStrings(c.lessons) && STAGE_LIST.includes(c.stage))) bad("a chapter is incomplete");
   if (!d.skills.every((s: any) => isStrings(s.requires))) bad("a skill has no prerequisite list");
   const activityOk = (b: any) => isObj(b) && typeof b.id === "string" && typeof b.type === "string" &&

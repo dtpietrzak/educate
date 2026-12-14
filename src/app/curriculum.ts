@@ -4,12 +4,13 @@ import { burst } from "../ui/fx.ts";
 import * as M from "../models.ts";
 import { createLlmRegistry } from "../ai/llm.ts";
 import { preK } from "./prek.ts";
+import { areaForecast } from "./forecast-view.ts";
 import {
-  addArea, emptyCurriculum, makesLoop, mark, newActivity, parseCurriculum, places, removeSkill,
+  addArea, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
   safeColor, saveSkill, statusOf, STAGE_LIST, STAGE_TITLE,
-  type BlockDoc, type CurriculumDoc, type Kid, type SkillPlace, type Stage, type Status,
+  type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type SkillPlace, type Stage, type Status,
 } from "./model.ts";
-import { actions, avatar, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
+import { actions, currentKid, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
 
 export const llm = createLlmRegistry({ storage: localStorage });
 
@@ -41,7 +42,7 @@ export function openSkill(docId: string, skillId: string, kidId: string): void {
       body.append(h("div", { class: "muted" }, "Builds on: " + needs.map((s) => (kid && statusOf(kid, s.id) === "mastered" ? "✓ " : "") + s.title).join(" · ")));
     }
     for (const block of lesson.blocks) body.append(activityCard(block));
-    if (!lesson.blocks.length) body.append(h("div", { class: "empty" }, "No activity yet. Add one with Edit."));
+    if (!lesson.blocks.length) body.append(h("div", { class: "empty" }, "🚧 Coming soon. Add your own activity with Edit."));
 
     if (kid) {
       const current = statusOf(kid, skill.id);
@@ -58,6 +59,13 @@ export function openSkill(docId: string, skillId: string, kidId: string): void {
         h("span", { class: "muted" }, `For ${kid.name}:`),
         h("button", { class: "btn ghost" + (current === "practicing" ? " picked" : ""), onclick: (e: Event) => set("practicing", e) }, "◐ Practising"),
         h("button", { class: "btn" + (current === "mastered" ? " picked" : ""), onclick: (e: Event) => set("mastered", e) }, "⭐ They've got it"),
+        h("button", { class: "btn ghost", onclick: () => {
+          finish(kid, place);
+          try { store.saveKid(kid); } catch (err) { return fail(err); }
+          close();
+          state.render();
+          toast("Counted for today");
+        } }, "✓ Did it today"),
         current ? h("button", { class: "btn ghost sm", onclick: (e: Event) => set(null, e) }, "Clear") : null,
       ));
     }
@@ -69,7 +77,7 @@ export function openSkill(docId: string, skillId: string, kidId: string): void {
 }
 
 function activityCard(block: BlockDoc) {
-  if (block.type !== "offlineTask") return h("div", { class: "activity muted" }, `This "${block.type}" part isn't supported yet. It is kept as it is.`);
+  if (block.type !== "offlineTask") return h("div", { class: "activity muted" }, `This "${block.type}" part is coming soon. It is kept as it is.`);
   const d = block.data;
   return h("div", { class: "activity" },
     h("p", { class: "how" }, d.instructions),
@@ -201,10 +209,62 @@ function areaModal(doc: CurriculumDoc): void {
   });
 }
 
+/** Which weekdays an area has a lesson, whether it has an end, and what that means for the dates. */
+function lessonDays(doc: CurriculumDoc, course: CourseDoc): Child {
+  const days = course.days ?? [];
+  const set = (next: number[]) => {
+    if (next.length) course.days = next.sort();
+    else delete course.days;
+    save(doc);
+  };
+  const chip = (label: string, name: string, on: boolean, next: number[]) =>
+    h("button", { class: "chip" + (on ? " on" : ""), "aria-label": name, "aria-pressed": String(on), onclick: () => set(next) }, label);
+  const keeps = h("input", { type: "checkbox", checked: !!course.ongoing, onchange: () => {
+    if (keeps.checked) course.ongoing = true;
+    else delete course.ongoing;
+    save(doc);
+  } });
+  // 2026-01-04 was a Sunday.
+  const dayName = (n: number, weekday: "short" | "long") => new Date(2026, 0, 4 + n).toLocaleDateString(undefined, { weekday });
+  return h("section", { class: "lesson-days" },
+    h("h3", null, "Lesson days"),
+    h("div", { class: "chips" },
+      [0, 1, 2, 3, 4, 5, 6].map((n) => {
+        // How many areas already have a lesson that day, this one included.
+        const count = doc.courses.filter((c) => c.days?.includes(n)).length;
+        return chip(`${dayName(n, "short")} (${count})`, `${dayName(n, "long")}, ${count} set`, days.includes(n), days.includes(n) ? days.filter((d) => d !== n) : [...days, n]);
+      }),
+      chip("Every day", "Every day", days.length === 7, days.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6])),
+    h("p", { class: "muted" }, days.length
+      ? `A ${course.title} lesson on each day picked.`
+      : "No days picked: this area takes turns with the others."),
+    h("label", { class: "ongoing" }, keeps, "Just keeps going, like staying active. No finish date."),
+    areaForecast(doc, course),
+  );
+}
+
 function add(doc: CurriculumDoc): void {
   show(doc);
   save(doc);
   toast(`Added "${doc.title}"`);
+}
+
+/** Which children are on this curriculum. They share it, so an edit reaches all of them. */
+function usedBy(doc: CurriculumDoc, kids: Kid[]): Child {
+  if (!kids.length) return null;
+  const move = (kid: Kid) => {
+    if (!confirm(`Put ${kid.name} on "${doc.title}"? What they have learned is kept.`)) return;
+    try { store.saveKid({ ...kid, curriculumId: doc.id }); } catch (e) { return fail(e); }
+    state.render();
+  };
+  return h("div", { class: "used-by" },
+    h("span", { class: "muted" }, "Used by"),
+    kids.map((kid) => {
+      const on = kid.curriculumId === doc.id;
+      return h("button", { class: "chip" + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => (on ? toast("To move them off, tap their name on the curriculum they should use") : move(kid)) },
+        (on ? "✓ " : "+ ") + kid.name);
+    }),
+  );
 }
 
 function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[]): Child {
@@ -233,6 +293,7 @@ function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[])
         state.render();
       } }, "Delete") : null,
     ),
+    doc ? usedBy(doc, kids) : null,
     doc?.generated && !doc.generated.reviewedByHuman
       ? h("div", { class: "banner" },
           "Written by AI and not yet reviewed by a person. Read an activity before you run it, and change anything that doesn't suit your child. ",
@@ -247,7 +308,7 @@ export function curriculumView(): Child[] {
   const { curriculums, kids } = store.data();
   const doc = curriculums.find((c) => c.id === state.curriculumId) ?? curriculums[0] ?? null;
   if (doc) state.curriculumId = doc.id;
-  const kid = kids.find((k) => k.id === state.trackKidId) ?? kids.find((k) => k.curriculumId === doc?.id) ?? kids[0] ?? null;
+  const kid = currentKid();
   const out: Child[] = [manageBar(doc, curriculums, kids)];
   if (!doc) return out;
 
@@ -255,13 +316,7 @@ export function curriculumView(): Child[] {
   const course = doc.courses.find((c) => c.id === state.areaId) ?? doc.courses[0] ?? null;
   const got = (list: SkillPlace[]) => list.filter((p) => statusOf(kid, p.skill.id) === "mastered").length;
 
-  if (kids.length) {
-    out.push(h("div", { class: "tracking" },
-      h("span", { class: "muted" }, "Showing progress for"),
-      kids.map((k) => h("button", { class: "chip" + (k.id === kid?.id ? " on" : ""), onclick: () => { state.trackKidId = k.id; state.render(); } }, avatar(k), k.name)),
-      kid ? h("span", { class: "muted" }, `⭐ ${got(all)} of ${all.length}`) : null,
-    ));
-  }
+  if (kid) out.push(h("p", { class: "muted" }, `⭐ ${kid.name} has ${got(all)} of ${all.length}`));
 
   const results = h("div", { class: "results" });
   const columns = h("div", { class: "stages" });
@@ -269,7 +324,7 @@ export function curriculumView(): Child[] {
     const st = statusOf(kid, p.skill.id);
     return h("button", { class: "skill " + (st ?? ""), style: "--area:" + safeColor(p.course.color), onclick: () => openSkill(doc.id, p.skill.id, kid?.id ?? "") },
       h("span", { class: "skill-icon" }, p.skill.icon),
-      h("span", { class: "skill-title" }, p.skill.title),
+      h("span", { class: "skill-title" }, p.skill.title, hasActivity(p) ? null : h("small", { class: "muted" }, " · Coming soon")),
       h("span", { class: "skill-state", "aria-label": st === "mastered" ? "Got it" : st ? "Practising" : "Not started" }, st === "mastered" ? "⭐" : st ? "◐" : ""),
     );
   };
@@ -288,6 +343,7 @@ export function curriculumView(): Child[] {
       return h("button", { class: "area" + (c.id === course?.id ? " on" : ""), style: "--area:" + safeColor(c.color), onclick: () => { state.areaId = c.id; state.render(); } },
         h("span", { class: "area-icon" }, c.icon),
         h("span", null, c.title),
+        h("span", { class: "per-week", title: "Scheduled lessons a week", "aria-label": `${c.days?.length ?? 0} scheduled a week` }, `(${c.days?.length ?? 0})`),
         h("span", { class: "muted" }, kid ? `${got(mine)}/${mine.length}` : String(mine.length)),
         kid && mine.length ? h("i", { style: `width:${(got(mine) / mine.length) * 100}%` }) : null,
       );
@@ -301,7 +357,7 @@ export function curriculumView(): Child[] {
       all.filter((p) => p.course.id === course.id && p.stage === stage).map(tile),
       h("button", { class: "skill add", onclick: () => editSkill(doc, null, course.id, stage) }, "+ Skill"),
     )));
-    out.push(course.summary ? h("p", { class: "muted area-summary" }, course.summary) : null, columns, results);
+    out.push(course.summary ? h("p", { class: "muted area-summary" }, course.summary) : null, lessonDays(doc, course), columns, results);
   } else {
     out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area to begin."));
   }

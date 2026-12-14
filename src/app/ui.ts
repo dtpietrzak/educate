@@ -63,13 +63,14 @@ export async function enter(backend: Backend): Promise<boolean> {
   return true;
 }
 
-export type TeacherView = "curriculum" | "kids" | "settings";
+export type TeacherView = "kids" | "week" | "trees" | "forecast" | "editor" | "settings" | "classroom";
 
 export const state = {
-  view: "curriculum" as TeacherView,
+  view: "editor" as TeacherView,
   curriculumId: "",
   areaId: "",
   trackKidId: "",
+  roomId: "",
   render: () => {},
   /** Redraw after data arrived from elsewhere. */
   refresh: () => {},
@@ -78,6 +79,12 @@ export const state = {
   /** On the storage chooser even though one is already picked. */
   choosing: false,
 };
+
+/** The child picked in the top bar. */
+export function currentKid(): Kid | null {
+  const { kids } = store.data();
+  return kids.find((k) => k.id === state.trackKidId) ?? kids[0] ?? null;
+}
 
 const SESSION = "school:t1:unlocked";
 export const unlocked = () => sessionStorage.getItem(SESSION) === "1";

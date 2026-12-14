@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { preK } from "../src/app/prek.ts";
-import { makesLoop, mark, nextUp, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
+import { forecast } from "../src/app/forecast.ts";
+import { makesLoop, mark, choices, classroomDay, assess, finish, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
 import { parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
@@ -31,14 +32,134 @@ test("built-in pre-K is complete and consistent", () => {
   for (const c of doc.courses) for (const s of [3, 4, 5]) assert.ok(all.some((p) => p.course.id === c.id && p.stage === s), `${c.title} ${s}`);
 });
 
-test("next up starts young, spreads areas and follows progress", () => {
+test("a day splits into what must be done and what can be chosen", () => {
   const doc = preK(), k = kid();
-  const first = nextUp(doc, k, 3, "2026-12-13");
-  assert.equal(new Set(first.map((p) => p.course.id)).size, 3);
-  assert.ok(first.every((p) => p.stage === 3 && !p.skill.requires.length));
-  mark(k, first[0].skill.id, "mastered");
-  assert.ok(!nextUp(doc, k, 3, "2026-12-13").some((p) => p.skill.id === first[0].skill.id));
-  assert.equal(k.log.length, 1);
+  k.goal = { perDay: 3, daysPerWeek: 5 };
+  const move = doc.courses.find((c) => c.id === "prek-move")!;
+  move.days = [0, 1];
+  const [sunday, monday, tuesday] = weekPlan(doc, k, "2026-12-13");
+  assert.deepEqual([sunday.must.map((p) => p.course), sunday.pick, sunday.options.length], [[move], 0, 0]);
+  assert.deepEqual([monday.must.map((p) => p.course), monday.pick, monday.options.length], [[move], 2, doc.courses.length - 1]);
+  assert.deepEqual([tuesday.must.length, tuesday.pick], [0, 3]);
+
+  finish(k, monday.options[0], new Date(2026, 11, 14, 10));
+  const after = weekPlan(doc, k, "2026-12-14")[1];
+  assert.equal(after.pick, 1);
+  assert.ok(!after.options.some((p) => p.course === monday.options[0].course));
+});
+
+test("a day's goal takes different areas, then anything goes", () => {
+  const doc = preK(), k = kid();
+  k.goal = { perDay: 2, daysPerWeek: 2 };
+  const day = (d: number) => new Date(2026, 11, d, 10); // 2026-12-13 is a Sunday
+  const today = "2026-12-09";
+
+  const first = choices(doc, k, today)[0];
+  finish(k, first, day(9));
+  finish(k, first, day(9));
+  assert.equal(progressToGoal(k, today).today, 1, "the same activity counts once");
+  const after = choices(doc, k, today);
+  assert.deepEqual(after.filter((c) => c.locked).map((c) => c.course.id), [first.course.id]);
+  assert.notEqual(after[0].skill.id, first.skill.id, "offers something new in that area");
+
+  finish(k, after[1], day(9));
+  assert.ok(choices(doc, k, today).every((c) => !c.locked));
+  assert.equal(progressToGoal(k, today).days, 1);
+
+  assert.ok(choices(doc, k, "2026-12-10").every((c) => !c.locked));
+  assert.equal(progressToGoal(k, "2026-12-10").today, 0);
+  assert.equal(progressToGoal(k, "2026-12-12").days, 1);
+  assert.equal(progressToGoal(k, "2026-12-13").days, 0, "a new week starts on Sunday");
+});
+
+test("a skill with no activity is never offered to a child", () => {
+  const doc = preK(), k = kid();
+  const first = choices(doc, k)[0];
+  first.lesson.blocks = [];
+  assert.ok(!choices(doc, k).some((c) => c.skill.id === first.skill.id));
+});
+
+test("the week runs Sunday to Saturday with lessons on weekdays", () => {
+  const doc = preK(), k = kid();
+  k.goal = { perDay: 3, daysPerWeek: 5 };
+  const sunday = weekPlan(doc, k, "2026-12-13");
+  assert.deepEqual([sunday[0].date, sunday[6].date], ["2026-12-13", "2026-12-19"]);
+  assert.deepEqual(sunday.map((d) => d.planned.length), [0, 3, 3, 3, 3, 3, 0]);
+  for (const d of sunday.slice(1, 6)) assert.equal(new Set(d.planned.map((p) => p.course.id)).size, 3);
+  assert.equal(new Set(sunday.slice(1, 3).flatMap((d) => d.planned.map((p) => p.course.id))).size, 6, "areas rotate");
+  assert.equal(k.done, undefined, "planning records nothing");
+
+  finish(k, sunday[1].planned[0], new Date(2026, 11, 15, 10));
+  const tuesday = weekPlan(doc, k, "2026-12-15");
+  assert.deepEqual(tuesday.map((d) => d.done.length), [0, 0, 1, 0, 0, 0, 0]);
+  assert.deepEqual(tuesday.map((d) => d.planned.length), [0, 0, 2, 3, 3, 3, 0]);
+});
+
+test("an area with set days has a lesson on each of them", () => {
+  const doc = preK(), k = kid();
+  k.goal = { perDay: 3, daysPerWeek: 5 };
+  const move = doc.courses.find((c) => c.id === "prek-move")!;
+  move.days = [0, 1, 2, 3, 4, 5, 6];
+  const week = weekPlan(doc, k, "2026-12-13");
+  for (const d of week) assert.equal(d.planned.filter((p) => p.course === move).length, 1, d.date);
+  assert.deepEqual(week.map((d) => d.planned.length), [1, 3, 3, 3, 3, 3, 1]);
+
+  // The last place of the day is kept for it.
+  const others = choices(doc, k, "2026-12-14").filter((c) => !c.due);
+  finish(k, others[0], new Date(2026, 11, 14, 10));
+  finish(k, others[1], new Date(2026, 11, 14, 10));
+  assert.deepEqual(choices(doc, k, "2026-12-14").filter((c) => !c.locked).map((c) => c.course.id), [move.id]);
+
+  // Learning everything doesn't end it.
+  for (const p of places(doc)) if (p.course === move) mark(k, p.skill.id, "mastered");
+  assert.ok(choices(doc, k, "2026-12-15").some((c) => c.course === move && c.due));
+
+  move.days = [2];
+  assert.ok(!choices(doc, k, "2026-12-14").some((c) => c.course === move), "not offered on other days");
+  assert.throws(() => parseCurriculum({ ...doc, courses: [{ ...move, days: ["Mon"] }] }), /lesson days/);
+});
+
+test("a forecast starts from assumptions and follows the record", () => {
+  const doc = preK(), k = kid();
+  k.goal = { perDay: 3, daysPerWeek: 5 };
+  const today = "2026-12-14";
+  const start = forecast(doc, k, today);
+  assert.deepEqual(start.grades.map((g) => g.stage), [3, 4, 5]);
+  assert.ok(start.grades[0].weeks! > 0 && start.grades[0].weeks! < start.grades[1].weeks! && start.grades[1].weeks! < start.grades[2].weeks!);
+  const move = start.areas.find((a) => a.course.id === "prek-move")!;
+  assert.deepEqual([move.grades.length, move.perWeek > 0], [0, true], "keeping active has no finish date");
+
+  // More days for an area brings its own date closer and pushes the rest back.
+  const math = doc.courses.find((c) => c.id === "prek-math")!;
+  const mathAt = (f: typeof start) => f.areas.find((a) => a.course.id === math.id)!.grades[2].weeks!;
+  math.days = [0, 1, 2, 3, 4, 5, 6];
+  const daily = forecast(doc, k, today);
+  assert.ok(mathAt(daily) < mathAt(start));
+  delete math.days;
+
+  // A fortnight of learning a skill in one lesson, on the goal every school day.
+  const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.stage === 3);
+  let i = 0;
+  for (const date of [30, 31, 32, 33, 34, 37, 38, 39, 40, 41]) {
+    for (let n = 0; n < 3; n++, i++) {
+      const when = new Date(2026, 10, date, 10); // 30 November on
+      finish(k, skills[i], when);
+      mark(k, skills[i].skill.id, "mastered", when);
+    }
+  }
+  const quick = forecast(doc, k, today);
+  assert.equal(quick.basis.learned, 30);
+  assert.ok(quick.basis.perSkill < 2);
+  assert.ok(Math.abs(quick.basis.pace - 1) < 0.01);
+  assert.ok(quick.grades[2].weeks! < start.grades[2].weeks! / 2);
+
+  // Then nothing for a month: the pace drops, so it all moves out.
+  const slow = forecast(doc, k, "2027-01-11");
+  assert.ok(slow.basis.pace < 0.6 && slow.grades[2].weeks! > quick.grades[2].weeks!);
+
+  k.goal = { perDay: 1, daysPerWeek: 1 };
+  for (const c of doc.courses) if (c.id !== math.id) c.days = [1];
+  assert.equal(forecast(doc, k, today).areas.find((a) => a.course.id === math.id)!.grades.at(-1)!.weeks, null, "no room");
 });
 
 test("skills can be added, moved and removed", () => {
@@ -50,6 +171,21 @@ test("skills can be added, moved and removed", () => {
   assert.deepEqual([hits.length, hits[0].course.id, hits[0].stage], [1, b, 5]);
   removeSkill(doc, id);
   assert.ok(!places(doc).some((p) => p.skill.id === id));
+});
+
+test("a tree runs from young to old, left to right, without overlaps", () => {
+  const doc = preK();
+  for (const course of doc.courses) {
+    const { nodes, bands } = layoutTree(doc, course.id);
+    assert.equal(nodes.length, places(doc).filter((p) => p.course.id === course.id).length);
+    assert.equal(new Set(nodes.map((n) => `${n.col},${n.row}`)).size, nodes.length);
+    const at = new Map(nodes.map((n) => [n.skill.id, n]));
+    for (const n of nodes) {
+      const band = bands.find((b) => b.stage === n.stage)!;
+      assert.ok(n.col >= band.start && n.col < band.start + band.span);
+      for (const r of n.skill.requires) if (at.has(r)) assert.ok(at.get(r)!.col < n.col, `${r} before ${n.skill.id}`);
+    }
+  }
 });
 
 test("bad curriculum files are refused", () => {
@@ -122,9 +258,12 @@ test("firebase: two devices share an account, merge progress and pass on deletio
   const ka = a.store.data().kids[0], kb = b.store.data().kids[0];
   mark(ka, "one", "mastered", new Date("2026-01-01T10:00:00Z"));
   mark(kb, "two", "practicing", new Date("2026-01-01T11:00:00Z"));
+  finish(ka, places(preK())[0], new Date(2026, 0, 1, 10));
+  finish(kb, places(preK())[1], new Date(2026, 0, 1, 11));
   a.store.saveKid(ka); b.store.saveKid(kb);
   await a.sync(); await b.sync(); await a.sync();
   assert.deepEqual(Object.keys(a.store.data().kids[0].progress).sort(), ["one", "two"]);
+  assert.equal(a.store.data().kids[0].done!.length, 2);
   assert.equal(await a.sync(), false, "settles");
 
   await new Promise((r) => setTimeout(r, 5));
@@ -140,4 +279,73 @@ test("firebase: two devices share an account, merge progress and pass on deletio
 
 test("firebase config can be pasted", () => {
   assert.deepEqual(parseFirebaseSnippet('const firebaseConfig = { apiKey: "abc", authDomain: "x", projectId: "p1" };'), { apiKey: "abc", projectId: "p1" });
+});
+
+test("a classroom stays together until a child needs more practice", () => {
+  const doc = preK();
+  const a = { ...kid(), id: "a" }, b = { ...kid(), id: "b", birthdate: "2021-01-01" };
+  const today = "2026-12-09", now = new Date(2026, 11, 9, 10);
+  const day = () => classroomDay(doc, [a, b], today);
+
+  const before = day();
+  assert.equal(before.lessons.length, 3, "the daily goal");
+  assert.ok(before.lessons.every((l) => !l.split && l.kids.length === 2));
+  assert.equal(before.lessons.length + before.more.length, doc.courses.length);
+  assert.deepEqual(classroomDay(doc, [], today).lessons, []);
+
+  // Marking keeps today's subjects and tasks in place.
+  const task = before.lessons[0].kids[0].place;
+  assess(a, task, "mastered", now);
+  assess(b, task, "practicing", now);
+  assess(b, task, "practicing", now);
+  assert.deepEqual([b.done!.length, b.log.length], [1, 1], "tapping twice records once");
+  const after = day();
+  assert.deepEqual(after.lessons.map((l) => l.course.id), before.lessons.map((l) => l.course.id));
+  assert.deepEqual(after.lessons[0].kids.map((t) => [t.status, t.done]), [["mastered", true], ["practicing", true]]);
+  assert.ok(!after.lessons[0].split);
+
+  // Next time the subject comes up, one has moved on and the other hasn't.
+  const later = classroomDay(doc, [a, b], "2026-12-10", [task.course.id]).lessons.find((l) => l.course === task.course)!;
+  assert.ok(later.split);
+  assert.equal(later.kids[1].place.skill.id, task.skill.id);
+  assert.notEqual(later.kids[0].place.skill.id, task.skill.id);
+
+  // A subject set for today is a must, and one added by hand is included.
+  doc.courses.at(-1)!.days = [3];
+  assert.equal(day().lessons.filter((l) => l.must).length, 1);
+  const extra = day().more[0];
+  assert.ok(classroomDay(doc, [a, b], today, [extra.id]).lessons.some((l) => l.course === extra));
+});
+
+test("classrooms are kept, synced, backed up and deleted", async () => {
+  const cloud = fakeFirebase();
+  const device = () => {
+    const storage = memory();
+    const backend = createBackends({ storage, fetch: cloud.fetch }).list[1];
+    backend.setup!.save({ apiKey: "k", projectId: "p" });
+    const store = createStore(storage);
+    return { backend, store, sync: () => sync(store, backend.remote!) };
+  };
+  const a = device(), b = device();
+  await a.backend.register("t@example.test", "secret-1");
+  a.store.saveKid({ ...kid(), done: [] });
+  a.store.saveClassroom({ id: "r", name: "Morning", kidIds: ["k"], curriculumId: "school-prek" });
+  await a.sync();
+  await b.backend.signIn!("t@example.test", "secret-1");
+  await b.sync();
+  assert.deepEqual(b.store.data().classrooms.map((r) => r.name), ["Morning"]);
+  assert.equal(await b.sync(), false, "settles");
+
+  const other = createStore(memory());
+  other.restore(JSON.parse(JSON.stringify(b.store.backup())));
+  assert.deepEqual(other.data().classrooms[0].kidIds, ["k"]);
+
+  await new Promise((r) => setTimeout(r, 5));
+  b.store.deleteClassroom("r");
+  await b.sync(); await a.sync();
+  assert.equal(a.store.data().classrooms.length, 0);
+  assert.equal(a.store.data().kids.length, 1, "children stay");
+
+  a.store.setAway("2026-12-09", ["k"]);
+  assert.deepEqual([a.store.away("2026-12-09"), a.store.away("2026-12-10")], [["k"], []]);
 });

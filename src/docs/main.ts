@@ -2,7 +2,11 @@
 import { marked } from "marked";
 import schema from "../../docs/schema.ts?raw";
 import storageTypes from "../app/backends/types.ts?raw";
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "../styles.css";
 import "./docs.css";
+import { initSky } from "../ui/sky.ts";
 
 const files = import.meta.glob<string>("../../docs/*.md", { query: "?raw", import: "default", eager: true });
 
@@ -28,6 +32,7 @@ for (const name of pages.keys()) {
 }
 const back = document.createElement("a");
 back.href = "/";
+back.className = "back";
 back.textContent = "← Open the app";
 nav.append(back);
 
@@ -43,9 +48,13 @@ function show(): void {
   for (const a of nav.querySelectorAll("a")) {
     a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + name);
   }
+  // On narrow screens the nav is one scrolling row; keep the current page in it visible.
+  const current = nav.querySelector<HTMLAnchorElement>("a[aria-current]");
+  if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
   document.title = label(name) + " · School docs";
   window.scrollTo(0, 0);
 }
 
+initSky();
 window.addEventListener("hashchange", show);
 show();
