@@ -6,6 +6,7 @@ import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from ".
 const DATA = "educate:t1:data";
 const KID = "educate:t1:kid";
 const AWAY = "educate:t1:away";
+const PREFS = "educate:t1:prefs";
 
 export interface Data {
   /** Account this copy belongs to. */
@@ -16,6 +17,13 @@ export interface Data {
   /** Deleted ids and when, so a deletion reaches other devices. */
   deleted: Record<string, string>;
 }
+
+export interface Prefs {
+  /** Ask for the teacher password when leaving a child's locked screen. */
+  requirePasswordToLeaveKid: boolean;
+}
+
+export const DEFAULT_PREFS: Prefs = { requirePasswordToLeaveKid: true };
 
 export const emptyData = (owner = ""): Data => ({ owner, curriculums: [], kids: [], classrooms: [], deleted: {} });
 
@@ -91,6 +99,17 @@ export function createStore(storage: StorageLike) {
     kidMode: () => storage.getItem(KID),
     setKidMode(id: string | null): void {
       if (id) storage.setItem(KID, id); else storage.removeItem(KID);
+    },
+
+    /** Teacher preferences for this device only. Missing means the default. */
+    prefs(): Prefs {
+      try {
+        const saved = JSON.parse(storage.getItem(PREFS) ?? "null");
+        return { ...DEFAULT_PREFS, ...(saved && typeof saved === "object" ? saved : {}) };
+      } catch { return { ...DEFAULT_PREFS }; }
+    },
+    setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
+      storage.setItem(PREFS, JSON.stringify({ ...api.prefs(), [key]: value }));
     },
 
     /** Children not here on a day, for classroom screens. Kept on this device only. */

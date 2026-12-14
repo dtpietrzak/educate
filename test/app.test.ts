@@ -457,3 +457,18 @@ test("joining a shared space keeps theirs and adds what is only yours", async ()
 test("the rules shown in the app match firestore.rules", () => {
   assert.equal(FIRESTORE_RULES, readFileSync(new URL("../firestore.rules", import.meta.url), "utf8").trimEnd());
 });
+
+test("leaving a child's account asks for the password unless the device setting turns it off", () => {
+  const storage = memory();
+  const store = createStore(storage);
+  assert.equal(store.prefs().requirePasswordToLeaveKid, true, "on by default");
+  store.setPref("requirePasswordToLeaveKid", false);
+  assert.equal(store.prefs().requirePasswordToLeaveKid, false);
+  assert.equal(createStore(storage).prefs().requirePasswordToLeaveKid, false, "kept across reloads");
+  store.setKidMode("k");
+  store.setPref("requirePasswordToLeaveKid", true);
+  assert.equal(store.prefs().requirePasswordToLeaveKid, true);
+  assert.equal(store.kidMode(), "k", "changing the setting doesn't leave the child's screen");
+  storage.setItem("educate:t1:prefs", "{broken");
+  assert.equal(store.prefs().requirePasswordToLeaveKid, true, "damaged setting falls back to asking");
+});

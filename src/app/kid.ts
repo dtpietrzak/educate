@@ -14,25 +14,60 @@ function say(text: string): void {
   speechSynthesis.speak(u);
 }
 
-function unlockModal(): void {
+/** Leaves the child's locked screen and returns to the teacher view. */
+function leaveKidMode(): void {
+  store.setKidMode(null);
+  open = null;
+  setUnlocked(true);
+  state.view = "kids";
+  state.render();
+}
+
+const firstName = (kid: Kid) => kid.name.trim().split(/\s+/)[0] || kid.name;
+
+/** Password off: a plain confirmation, so a grown-up's stray tap still doesn't leave. */
+function confirmLeaveModal(kid: Kid): void {
+  modal(`Leave ${firstName(kid)}'s account?`, (body, close) => {
+    body.append(
+      h("p", { class: "muted" }, "You'll go back to the teacher view."),
+      actions(
+        h("button", { class: "btn", type: "button", onclick: () => { close(); leaveKidMode(); } }, "Leave"),
+        h("button", { class: "btn ghost", type: "button", onclick: close }, "Cancel"),
+      ),
+    );
+  });
+}
+
+function unlockModal(kid: Kid): void {
+  if (!store.prefs().requirePasswordToLeaveKid) return confirmLeaveModal(kid);
   modal("Grown-ups only", (body, close) => {
-    const pw = h("input", { type: "password", autocomplete: "current-password" });
+    // Password managers (iOS Keychain especially) pair a saved password with the username
+    // in the same form. Without a username field they treat a lone password box as a new
+    // password and offer to generate one. So the form carries the teacher's account name,
+    // readonly and shown, with the same autocomplete hints as the sign-in form.
+    const backend = backends.active()!;
+    const account = backend.account();
+    const user = h("input", {
+      type: backend.identity.type === "email" ? "email" : "text",
+      name: "username", id: "kid-exit-username", autocomplete: "username",
+      value: account?.label ?? "", readonly: true, autocapitalize: "none", spellcheck: "false",
+    });
+    const pw = h("input", {
+      type: "password", name: "password", id: "kid-exit-password", autocomplete: "current-password",
+    });
     const submit = h("button", { class: "btn", type: "submit" }, "Unlock");
     const go = async (e: Event) => {
       e.preventDefault();
       if (submit.disabled) return;
       submit.disabled = true;
       try {
-        if (!(await backends.active()!.verify(pw.value))) { pw.value = ""; submit.disabled = false; return toast("That's not the password"); }
+        if (!(await backend.verify(pw.value))) { pw.value = ""; submit.disabled = false; return toast("That's not the password"); }
       } catch (err) { submit.disabled = false; return fail(err); }
-      store.setKidMode(null);
-      open = null;
-      setUnlocked(true);
       close();
-      state.view = "kids";
-      state.render();
+      leaveKidMode();
     };
-    body.append(h("form", { onsubmit: go },
+    body.append(h("form", { method: "post", onsubmit: go },
+      account ? field(backend.identity.label === "Email" ? "Teacher email" : "Teacher", user) : null,
       field("Teacher password", pw),
       actions(
         submit,
@@ -58,7 +93,7 @@ function show(next: typeof open): void {
   window.scrollTo(0, 0);
 }
 
-const lockButton = () => h("button", { class: "lock", "aria-label": "Grown-ups", title: "Grown-ups", onclick: unlockModal }, "🔒");
+const lockButton = (kid: Kid) => h("button", { class: "lock", "aria-label": "Grown-ups", title: "Grown-ups", onclick: () => unlockModal(kid) }, "🔒");
 
 /** A button that has to be held, so a child's stray tap doesn't count. */
 function holdButton(cls: string, label: string, run: () => void) {
@@ -98,7 +133,7 @@ function lessonView(kid: Kid, p: SkillPlace): Child[] {
   return [
     h("header", { class: "kid-head" },
       h("button", { class: "kid-back", "aria-label": "Back", onclick: () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); show(null); } }, "⬅️"),
-      lockButton(),
+      lockButton(kid),
     ),
     h("section", { class: "kid-lesson", style: "--area:" + safeColor(p.course.color) },
       h("button", { class: "kid-hero", "aria-label": "Hear it again", onclick: () => say(invite(p)) },
@@ -137,7 +172,7 @@ export function kidView(kid: Kid): Child[] {
     h("header", { class: "kid-head" },
       h("button", { class: "kid-me", "aria-label": "Say hello", onclick: () => say(`Hi ${first}! You have ${stars} stars.`) },
         avatar(kid, true), h("h1", null, `Hi, ${first}!`)),
-      lockButton(),
+      lockButton(kid),
     ),
     h("div", { class: "kid-goal", role: "img", "aria-label": `${goal.today} of ${goal.perDay} done today` },
       Array.from({ length: goal.perDay }, (_, i) => h("span", { class: i < goal.today ? "on" : "" }, i < goal.today ? "⭐" : "")),

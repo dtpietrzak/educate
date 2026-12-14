@@ -188,6 +188,20 @@ function kidsView(): Child[] {
 
 // ---- Settings ----
 
+/** Whether leaving a child's locked screen asks for the teacher password. Kept on this device. */
+function childLockCard(): HTMLElement {
+  const box = h("input", { type: "checkbox", checked: store.prefs().requirePasswordToLeaveKid, onchange: (e: Event) => {
+    const next = (e.currentTarget as HTMLInputElement).checked;
+    store.setPref("requirePasswordToLeaveKid", next);
+    toast(next ? "Leaving a child's account will ask for your password" : "Leaving a child's account will only ask you to confirm");
+  } });
+  return h("section", { class: "card" }, h("div", { class: "stack" },
+    h("h2", null, "Child accounts"),
+    h("label", { class: "check" }, box, h("span", null, "Require password to leave a child's account")),
+    h("p", { class: "muted" }, "When this is off, leaving a child's account asks you to confirm instead of asking for your password. This setting stays on this device."),
+  ));
+}
+
 function settingsView(): Child[] {
   const cfg = llm.getConfig();
   const provider = h("select", { value: cfg.providerId }, llm.registry.list().map((p) => h("option", { value: p.id }, p.name)));
@@ -207,6 +221,7 @@ function settingsView(): Child[] {
   const backend = backends.active()!;
   return [
     ...accountCards(backend),
+    childLockCard(),
     h("section", { class: "card" }, h("div", { class: "stack" },
       h("h2", null, "Backup"),
       h("p", { class: "muted" }, backend.remote

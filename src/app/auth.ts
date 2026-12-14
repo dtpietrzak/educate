@@ -237,8 +237,14 @@ export function authView(backend: Backend): Child[] {
   // Unlock: the device already knows who you are.
   const unlocking = !!account;
   const creating = !unlocking && !(wantsSignIn && backend.signIn);
-  const who = h("input", { type: backend.identity.type, autocomplete: backend.identity.type === "email" ? "username" : "name", maxlength: 120 });
-  const pw = h("input", { type: "password", autocomplete: creating ? "new-password" : "current-password" });
+  const who = h("input", { type: backend.identity.type, name: "username", autocomplete: "username", maxlength: 120 });
+  const pw = h("input", { type: "password", name: "password", autocomplete: creating ? "new-password" : "current-password" });
+  // Unlocking: the account is already known, but password managers still look for the
+  // username next to the password, so it travels along out of sight (not display:none).
+  const savedUser = h("input", {
+    type: backend.identity.type === "email" ? "email" : "text", name: "username", autocomplete: "username",
+    value: account?.label ?? "", readonly: true, tabindex: "-1", "aria-hidden": "true", class: "autofill-user",
+  });
   const pw2 = h("input", { type: "password", autocomplete: "new-password" });
   const go = h("button", { class: "btn", type: "submit" }, unlocking ? "Sign in" : creating ? "Create account" : "Sign in");
 
@@ -279,7 +285,7 @@ export function authView(backend: Backend): Child[] {
       pendingInvite(backend) ? h("div", { class: "banner" },
         h("p", null, unlocking ? "Sign in to accept the invite." : "You've been invited to teach together. Use your own email and a password of your own."),
         h("button", { class: "btn ghost sm", type: "button", onclick: () => { dropInvite(); state.render(); } }, "Ignore the invite")) : null,
-      unlocking ? h("p", { class: "muted" }, account.label) : field(backend.identity.label, who),
+      unlocking ? [savedUser, h("p", { class: "muted" }, account.label)] : field(backend.identity.label, who),
       field("Password", pw),
       creating ? field("Password again", pw2) : null,
       go,
