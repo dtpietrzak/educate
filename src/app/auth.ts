@@ -1,6 +1,6 @@
 // Choosing where data lives, then signing in. Screens are built from what each plug-in declares.
 import { h, type Child } from "../ui/dom.ts";
-import { qrSvg } from "../ui/qr.ts";
+import { qrCanvas } from "../ui/qr.ts";
 import type { Backend } from "./backends/index.ts";
 import { agentPrompt } from "./agent-prompt.ts";
 import { makeConnectLink, parseConnectInput } from "./connect.ts";
@@ -58,7 +58,7 @@ function connectLink(backend: Backend, extra: { invite?: Record<string, string>;
 
 function qrBlock(link: string, label: string): Child {
   try {
-    return h("div", { class: "qr-wrap" }, qrSvg(link, label));
+    return h("div", { class: "qr-wrap" }, qrCanvas(link, label));
   } catch {
     return null;
   }

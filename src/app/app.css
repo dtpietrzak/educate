@@ -183,8 +183,8 @@ div.tree-node.soon { justify-content: center; border-color: var(--line); }
 .provider-opt .muted { display: block; }
 .snippet { overflow-x: auto; font-size: .75rem; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
 .qr-slot { display: flex; justify-content: center; }
-.qr-wrap { display: inline-flex; justify-content: center; padding: 12px; border-radius: 18px; background: #ffffff; color-scheme: light; border: 1px solid var(--line); align-self: center; }
-.qr { display: block; width: min(240px, 100%); height: auto; aspect-ratio: 1; background: #ffffff; color-scheme: light; }
+.qr-wrap { display: inline-flex; justify-content: center; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); align-self: center; filter: none !important; }
+.qr { display: block; width: min(240px, 100%); height: auto; aspect-ratio: 1; border-radius: 17px; image-rendering: pixelated; filter: none !important; opacity: 1 !important; }
 .provider-opt.build { border-style: dashed; }
 .prompt { width: 100%; resize: vertical; font: .8rem/1.5 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--solid); }
 a.btn { text-decoration: none; }

@@ -1,6 +1,6 @@
 // Minimal ISO/IEC 18004 QR Code Model 2 encoder (Byte mode, ECC Level L, versions 1-14).
-// Zero dependencies; renders a crisp SVG for scanning with any phone camera.
-import { s } from "./dom.ts";
+// Zero dependencies; renders to a crisp canvas so dark-mode extensions can't invert its colors.
+import { h } from "./dom.ts";
 
 // [ecPerBlock, group1Blocks, group1DataCW, group2Blocks, group2DataCW] for ECC Level L, versions 1..14.
 const SPEC: readonly [number, number, number, number, number][] = [
@@ -336,28 +336,30 @@ export function encodeQr(text: string): QrMatrix {
   return { version, size: n, modules: best! };
 }
 
-/** Renders a QR Code SVG element with a 4-module quiet zone. */
-export function qrSvg(text: string, label = "QR code"): SVGSVGElement {
+/** Renders a QR Code canvas with a baked-in white quiet zone (immune to CSS/Dark Reader inversion). */
+export function qrCanvas(text: string, label = "QR code"): HTMLCanvasElement {
   const { size, modules } = encodeQr(text);
   const quiet = 4;
   const full = size + quiet * 2;
-  const parts: string[] = [];
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (modules[r * size + c]) parts.push(`M${c + quiet},${r + quiet}h1v1h-1z`);
-    }
-  }
-  return s("svg", {
+  const scale = Math.max(4, Math.ceil(320 / full));
+  const px = full * scale;
+  const canvas = h("canvas", {
     class: "qr",
-    width: 240,
-    height: 240,
-    viewBox: `0 0 ${full} ${full}`,
+    width: px,
+    height: px,
     role: "img",
     "aria-label": label,
-    "shape-rendering": "crispEdges",
-    style: "background:#ffffff;color-scheme:light",
-  },
-    s("rect", { x: 0, y: 0, width: full, height: full, fill: "#ffffff", style: "fill:#ffffff" }),
-    s("path", { d: parts.join(""), fill: "#000000", style: "fill:#000000" }),
-  );
+  });
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (modules[r * size + c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+      }
+    }
+  }
+  return canvas;
 }
