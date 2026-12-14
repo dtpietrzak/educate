@@ -249,7 +249,8 @@ export function encodeQr(text: string): QrMatrix {
   const centers = ALIGN[version - 1];
   for (const cr of centers) {
     for (const cc of centers) {
-      if (fixed[cr * n + cc]) continue;
+      // Skip only the three corners occupied by finder patterns (intermediate centers sit on timing patterns).
+      if ((cr === 6 && cc === 6) || (cr === 6 && cc === n - 7) || (cr === n - 7 && cc === 6)) continue;
       for (let r = -2; r <= 2; r++) {
         for (let c = -2; c <= 2; c++) {
           const dark = Math.max(Math.abs(r), Math.abs(c)) !== 1;

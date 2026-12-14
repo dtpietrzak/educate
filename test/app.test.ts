@@ -563,6 +563,16 @@ test("QR encoder produces valid matrices across versions and realistic connect l
     const c = qr.size - 11 + (i % 3);
     assert.equal(at(r, c), at(c, r), `version bit ${i}`);
   }
+  // Alignment patterns on timing row/column (v >= 7) must not be skipped.
+  const mid = 6 + Math.round((qr.size - 13) / 2);
+  for (const [cr, cc] of [[6, mid], [mid, 6], [mid, mid]]) {
+    for (let dr = -2; dr <= 2; dr++) {
+      for (let dc = -2; dc <= 2; dc++) {
+        const expected = Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0;
+        assert.equal(at(cr + dr, cc + dc), expected, `alignment (${cr + dr},${cc + dc})`);
+      }
+    }
+  }
 
   assert.throws(() => encodeQr("x".repeat(500)), /too long/);
 });
