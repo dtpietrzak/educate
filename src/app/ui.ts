@@ -44,7 +44,7 @@ store.changed = () => {
 };
 
 /**
- * After signing in or creating an account: claim the local copy, sync, and add Pre-K if empty.
+ * After signing in or creating an account: claim the local copy, sync, and add the built-in curriculum if empty.
  * Device data moves into a new account; another account's copy is never mixed in.
  */
 export async function enter(backend: Backend): Promise<boolean> {

@@ -30,9 +30,8 @@
   "chapters": [
     {
       "id": "prek-art-ch3",
-      "title": "Around 3",
-      "level": "prek",
-      "step": 3,
+      "title": "Up to 3",
+      "level": "age3",
       "lessons": [
         "prek-create-paint-l",
         "prek-create-pretend-l"
@@ -41,8 +40,7 @@
     {
       "id": "prek-art-ch4",
       "title": "Around 4",
-      "level": "prek",
-      "step": 4,
+      "level": "age4",
       "lessons": [
         "prek-create-build-l",
         "prek-create-role-l"
@@ -50,9 +48,8 @@
     },
     {
       "id": "prek-art-ch5",
-      "title": "Ready for K",
-      "level": "prek",
-      "step": 5,
+      "title": "Around 5",
+      "level": "age5",
       "lessons": [
         "prek-create-create-l"
       ]

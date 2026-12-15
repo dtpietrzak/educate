@@ -16,6 +16,8 @@ import { treesView } from "./trees.ts";
 import { todayLessons, weekView } from "./week.ts";
 import { forecastView } from "./forecast-view.ts";
 import { kidView } from "./kid.ts";
+import { openPlacement, placementSummary } from "./placement-view.ts";
+import { setUpPlacement } from "./placement.ts";
 import { classroomView } from "./classroom.ts";
 import { accountCards, authView, chooseView, openConnectLink, syncBadge } from "./auth.ts";
 import { currentRoute, href, initRouter, linkClick, navigate, routeTitle, type Route } from "./router.ts";
@@ -52,15 +54,19 @@ function kidModal(kid: Kid | null): void {
       actions(
         h("button", { class: "btn", onclick: () => {
           if (!name.value.trim()) return toast("Name is required");
-          try {
-            store.saveKid({
-              id: kid?.id ?? M.uid(), progress: kid?.progress ?? {}, log: kid?.log ?? [], done: kid?.done ?? [],
-              goal: { perDay: Number(perDay.value), daysPerWeek: Number(daysPerWeek.value) },
-              name: name.value.trim(), birthdate: birth.value, avatar: avatarPick, color, curriculumId: cur.value,
-            });
-          } catch (e) { return fail(e); }
+          const saved: Kid = {
+            ...(kid ?? {}),
+            id: kid?.id ?? M.uid(), progress: kid?.progress ?? {}, log: kid?.log ?? [], done: kid?.done ?? [],
+            goal: { perDay: Number(perDay.value), daysPerWeek: Number(daysPerWeek.value) },
+            name: name.value.trim(), birthdate: birth.value, avatar: avatarPick, color, curriculumId: cur.value,
+          };
+          // A new child starts each subject at the level for their age, with 3 placement questions for day one.
+          const doc = !kid ? curriculums.find((c) => c.id === cur.value) : undefined;
+          const placed = doc ? setUpPlacement(doc, saved).length > 0 : false;
+          try { store.saveKid(saved); } catch (e) { return fail(e); }
           close();
           state.render();
+          if (placed) openPlacement(saved.id);
         } }, "Save"),
         h("button", { class: "btn ghost", onclick: close }, "Cancel"),
         kid ? h("button", { class: "btn danger", onclick: () => {
@@ -169,8 +175,10 @@ function kidsView(): Child[] {
         h("div", { class: "bar" }, h("i", { style: `width:${all.length ? (got / all.length) * 100 : 0}%` })),
         h("div", null, h("b", null, `Today ${goal.today} of ${goal.perDay}`), goal.today >= goal.perDay ? " 🎉 done" : "",
           ` · This week ${goal.days} of ${goal.daysPerWeek} days`),
+        doc ? placementSummary(doc, kid) : null,
         doc ? todayLessons(doc, kid) : null,
-        actions(h("button", { class: "btn", onclick: () => startKid(kid) }, `▶ Open ${kid.name}'s screen`)),
+        actions(h("button", { class: "btn", onclick: () => startKid(kid) }, `▶ Open ${kid.name}'s screen`),
+          doc ? h("button", { class: "btn ghost", onclick: () => openPlacement(kid.id) }, "🧭 Placement") : null),
       );
     }),
     kids.length ? null : h("section", { class: "card" }, h("div", { class: "empty" }, "Add your first child to get started.")),

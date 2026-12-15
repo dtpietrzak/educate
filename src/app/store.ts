@@ -49,7 +49,7 @@ export function createStore(storage: StorageLike) {
       const parsed = raw ? JSON.parse(raw) : null;
       if (!parsed || typeof parsed !== "object") return emptyData();
       const out = { ...emptyData(), ...parsed };
-      // Copies saved before the level ladder name chapters by age; read them as Pre-K.
+      // Copies saved by older versions name levels by stage (3, 4, 5) or as "prek"; read them as the age levels.
       if (Array.isArray(out.curriculums)) out.curriculums = out.curriculums.map(migrateStages);
       return out;
     } catch { return emptyData(); }

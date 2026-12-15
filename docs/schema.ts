@@ -57,13 +57,14 @@ export interface Course extends Published<"course"> {
  * order. They never lock a skill: a student can work at any level once its prerequisites are met.
  */
 export type Level =
-  | "prek" | "k"
+  | "age3" | "age4" | "age5" // before school, named by age: Up to 3, Around 4, Around 5
+  | "k"
   | "g1" | "g2" | "g3" | "g4" | "g5" | "g6" | "g7" | "g8" | "g9" | "g10" | "g11" | "g12"
   | "undergrad" | "grad" | "phd";
 
 export interface Chapter extends Published<"chapter"> {
   level: Level;
-  /** Orders chapters inside one level. Pre-K uses 3, 4 and 5, the ages it was first written for. */
+  /** Optionally orders chapters inside one level. */
   step?: number;
   lessons: Ref[];
   completion: CompletionRule;

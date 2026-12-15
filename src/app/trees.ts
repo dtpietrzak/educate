@@ -1,7 +1,7 @@
 // The teacher's trees: pick a subject, then an age level, then see the whole path with that level lit.
 import { h, s, type Child } from "../ui/dom.ts";
 import { bandOrder } from "./levels.ts";
-import { bandTitle, gradeLevelFor, hasActivity, layoutTree, LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, levelsOf, places, safeColor, statusOf, type CourseDoc, type CurriculumDoc, type Kid, type Level } from "./model.ts";
+import { bandTitle, gradeLevelFor, hasActivity, layoutTree, LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, levelsOf, places, safeColor, statusOf, subjectKey, type CourseDoc, type CurriculumDoc, type Kid, type Level } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
 import { href, linkClick, navigate } from "./router.ts";
@@ -178,7 +178,8 @@ export function treesView(): Child[] {
     // Only the levels with skills in this area; the others are not listed.
     const have = levelsOf(mine);
     // A child's marker sits on their level, or on the latest one before it that has skills.
-    const usual = kid ? bandOrder({ level: gradeLevelFor(kid), step: 0 }) : -1;
+    // Each subject has its own starting level (from placement, or else their age).
+    const usual = kid ? bandOrder({ level: gradeLevelFor(kid, undefined, subjectKey(course)), step: 0 }) : -1;
     const hereLevel = kid ? [...have].reverse().find((l) => bandOrder({ level: l, step: 0 }) <= usual) ?? have[0] : undefined;
     out.push(h("div", { class: "deep", style: "--area:" + safeColor(course.color) },
       h("div", { class: "levels" + (have.length > 6 ? " many" : "") },
@@ -192,7 +193,7 @@ export function treesView(): Child[] {
             here ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
             h("b", null, `${LEVEL_ICON[lv]} ${LEVEL_TITLE[lv]}`),
             h("div", { class: "muted" }, (level.some(hasActivity) ? count(level) + (kid ? " learned" : " skills") : "Coming soon") +
-              (here ? ` · ${kid!.name}'s usual level` : "")),
+              (here ? ` · ${kid!.name}'s starting level` : "")),
             kid && level.length ? h("div", { class: "lane", "aria-hidden": "true" }, h("i", { style: `width:${percent(level)}%` })) : null,
             h("div", { class: "level-icons", "aria-hidden": "true" },
               level.map((p) => h("span", { class: statusOf(kid, p.skill.id) === "mastered" ? "on" : "" }, p.skill.icon))));

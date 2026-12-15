@@ -30,15 +30,24 @@ curriculum and tags each course with its subject. The format, levels, ids and ho
 
 ## Levels
 
-Every chapter sits on a **level** of one ladder: Pre-K, K, 1st to 12th grade, Undergrad, Grad, PhD
-(`prek`, `k`, `g1` … `g12`, `undergrad`, `grad`, `phd`). A chapter may also have a `step`, a number that orders
-chapters inside a level; Pre-K uses 3, 4 and 5.
+Every chapter sits on a **level** of one ladder: Up to 3, Around 4, Around 5, K, 1st to 12th grade,
+Undergrad, Grad, PhD (`age3`, `age4`, `age5`, `k`, `g1` … `g12`, `undergrad`, `grad`, `phd`). The levels
+before K are named by age, because the school calendar only matters from K. A chapter may also have a
+`step`, a number that orders chapters inside a level.
 
 Levels only put a path in order, for the Trees screen, the forecast and what is offered first. They are
 **not gates and not age limits**. A student can work on any skill, at any level, once its
 prerequisites are mastered. Levels with no skills in a subject are simply not shown.
 
-Older files that name a chapter's `stage` as 3, 4 or 5 still load: they become Pre-K with that number as the step.
+Older files still load: a chapter's `stage` 3, 4 or 5, or a `"prek"` level with step 3, 4 or 5, becomes
+Up to 3, Around 4 or Around 5.
+
+Where a student starts is set **per subject**. Their real age gives a first guess, and placement checks
+(three questions picked from the curriculum, keystone skills first) suggest moving each subject up or
+down. Separately, a public-school floor tracks each subject against the date a public-school student of
+the same birthday would finish their grade (August 15 cutoff, school year ending June 1), so no subject
+falls below public school. Both are described in
+[curriculum/README.md](https://github.com/dtpietrzak/educate/blob/master/curriculum/README.md).
 
 ## Blocks
 

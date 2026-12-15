@@ -299,3 +299,27 @@ label.f .pw-wrap input.pw-input { width: 100%; padding-right: 46px; }
 .levels.many .level + .level { margin-top: 20px; }
 .levels.many .level + .level::before { height: 20px; }
 .levels.many .level-icons { display: none; }
+
+/* Placement */
+.placement-subject { border-left: 4px solid var(--accent); padding: 2px 0 2px 12px; margin: 16px 0; }
+.placement-subject p { margin: 4px 0; }
+.placement-subject select { max-width: 55%; }
+.probe-list { margin: 6px 0; padding-left: 4px; list-style: none; }
+.probe-list li { padding: 2px 0; }
+.probe-list li.wrong { opacity: .7; }
+.suggest { background: var(--accent-soft); border-radius: 16px; padding: 10px 12px; margin-top: 8px; }
+.suggest p { margin: 0 0 8px; }
+.q-prompt { font-size: 1.12rem; font-weight: 600; white-space: pre-line; }
+.q-options { display: flex; flex-direction: column; gap: 9px; }
+.q-options .btn { justify-content: flex-start; text-align: left; white-space: normal; padding: 8px 18px; }
+.q-result .right { font-weight: 700; color: #2f9e6f; }
+.q-result .wrong { font-weight: 700; color: var(--warn); }
+.placement-box { margin-top: 12px; }
+.placement-box p { margin: 4px 0; }
+.dlg .small, .floor .small { font-size: .86rem; }
+.note { font-style: italic; }
+/* Public-school floor */
+.floor-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; }
+.floor-row > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.floor-mark { width: 1.6em; text-align: center; flex: none; }
+.floor-warn { color: var(--warn); font-weight: 600; }

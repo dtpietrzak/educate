@@ -19,7 +19,7 @@ export function setBuiltinSubjects(raw: unknown[]): void {
   for (const problem of checkSubjects(files)) console.warn("Curriculum files:", problem);
   joined = composeSubjects(files, {
     id: PREK_ID,
-    title: "Pre-K (ages 3-5)",
+    title: "Educate (ages 3 to 5 so far)",
     summary: "From the first days of preschool to ready for kindergarten. Every activity is done together with an adult.",
     license: files[0]?.license ?? "CC-BY-4.0",
   });

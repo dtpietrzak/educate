@@ -5,6 +5,8 @@ import { trajectoryChart, weeksChart } from "./charts.ts";
 import { forecast, lessonsByWeek, LESSONS_PER_SKILL, trajectory, type GradeForecast } from "./forecast.ts";
 import { bandTitle, goalOf, LEVEL_ICON, safeColor, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
 import { currentKid, store } from "./ui.ts";
+import { floorLine, floorReport, type FloorState } from "./floor.ts";
+import { LEVEL_TITLE, SCHOOL_CUTOFF, SCHOOL_YEAR_END } from "./levels.ts";
 
 function dateIn(weeks: number): Date {
   const d = M.parseDate(M.dateStr());
@@ -80,6 +82,7 @@ export function forecastView(): Child[] {
   );
 
   return [
+    floorCard(doc, kid),
     h("section", { class: "card space" },
       h("h2", null, `🚀 ${kid.name}'s flight plan`),
       next
@@ -121,4 +124,32 @@ export function forecastView(): Child[] {
       : `Starting estimate: ${LESSONS_PER_SKILL} lessons to learn a skill, and every planned lesson happening.`),
     h("p", { class: "muted" }, `The goal is ${perDay} a day, ${daysPerWeek} days a week (change it under Children). It gets closer to ${kid.name}'s real pace as you record lessons and mark skills "They've got it".`),
   ];
+}
+
+const FLOOR_MARK: Record<FloorState, string> = { none: "–", done: "✅", ahead: "🚀", "on-track": "🟢", behind: "⚠️" };
+const monthDay = (md: { month: number; day: number }) => new Date(2000, md.month - 1, md.day).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+
+/**
+ * The public-school floor: for each subject, whether the child is on pace to know at least what public
+ * school expects by the end of the grade a public-school child with their birthday is in. Separate
+ * from placement, which follows what the child actually knows.
+ */
+function floorCard(doc: CurriculumDoc, kid: Kid): HTMLElement {
+  const r = floorReport(doc, kid);
+  if (!r) return h("section", { class: "card" }, h("h2", null, "🏫 Public-school floor"), h("p", { class: "muted" }, `Add ${kid.name}'s birthday under Children to see the public-school floor.`));
+  const deadline = M.parseDate(r.deadline).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const tracked = r.subjects.filter((s) => s.state !== "none");
+  const behind = tracked.filter((s) => s.state === "behind").length;
+  return h("section", { class: "card floor" },
+    h("h2", null, "🏫 Public-school floor"),
+    h("p", null, r.passed
+      ? `Public school would have finished 12th grade by ${deadline}.`
+      : `By ${deadline}, a public-school child with ${kid.name}'s birthday finishes ${LEVEL_TITLE[r.level]}. The floor is everything through ${LEVEL_TITLE[r.level]}.`),
+    tracked.length ? h("p", { class: behind ? "floor-warn" : "muted" }, behind ? `${behind} of ${tracked.length} subjects need a faster pace.` : "Every tracked subject is on pace.")
+      : h("p", { class: "muted" }, "No subject has school-level skills (K and up) yet, so there is nothing to track. Rows appear as K and later skills are added."),
+    tracked.map((s) => h("div", { class: "floor-row" + (s.state === "behind" ? " behind" : "") },
+      h("span", { class: "floor-mark", "aria-hidden": "true" }, FLOOR_MARK[s.state]),
+      h("span", null, h("b", null, s.title), h("span", { class: "muted" }, floorLine(r, s))))),
+    h("p", { class: "muted small" }, `Dates use the ${monthDay(SCHOOL_CUTOFF)} kindergarten cutoff (Tennessee's, the stricter of Indiana's and Tennessee's) and a school year ending ${monthDay(SCHOOL_YEAR_END)}. Until the curriculum marks state standards, every skill on a grade's level counts toward that grade's floor. Levels before K aren't part of it. Pace is measured against moving evenly through each school year.`),
+  );
 }

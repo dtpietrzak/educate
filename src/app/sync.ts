@@ -69,7 +69,7 @@ export async function sync(store: Store, remote: Remote): Promise<boolean> {
 
 /**
  * After joining a shared space: take what is there, add what only this device has, and sync.
- * Where both have the same thing, such as an edited Pre-K, the shared one is kept.
+ * Where both have the same thing, such as an edited built-in curriculum, the shared one is kept.
  */
 export async function adopt(store: Store, remote: Remote, owner: string): Promise<void> {
   const shared = merge(emptyData(owner), await remote.list());

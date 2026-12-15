@@ -12,15 +12,22 @@ devices through storage you own.
 ## What it does
 
 - **Children.** Add each child with a birthday, a curriculum and a goal (activities a day, days a week).
+- **Placement.** A new child (of any age, 3 or 12) starts each subject at the level for their real age,
+  and day one is 3 placement questions per subject next to the normal work. The questions come from the
+  curriculum itself. All wrong suggests moving that subject down a level, all right offers an optional
+  check a level up, and you decide. Placement is per subject.
+- **Public-school floor.** On the Forecast, each subject shows whether the child is on track, ahead or
+  behind on what public school expects by the end of the grade a public-school child with the same
+  birthday would be in (the stricter of Indiana's and Tennessee's cutoffs).
 - **Child screen.** A locked screen with picture cards and voice, so the child needs no reading. The
   grown-up sees the steps, and the teacher password is needed to get back.
 - **Classrooms.** Do activities with several children together, and record each one separately.
 - **Week, Trees and Forecast.** See what is planned, how skills build on each other, and about when
-  each level (Pre-K, K, 1st to 12th grade, undergrad, grad, PhD) is likely to be finished. Levels order a
+  each level (Up to 3, Around 4, Around 5, K, 1st to 12th grade, undergrad, grad, PhD) is likely to be finished. Levels order a
   path; they never lock it.
 - **Editor.** Change any area, skill or activity. Create, duplicate, import and export curriculums, and
   give an area set lesson days.
-- **Built-in Pre-K curriculum.** 102 skills across seven subjects (math, reading & writing, science, social
+- **Built-in curriculum (ages 3 to 5 so far).** 102 skills across seven subjects (math, reading & writing, science, social
   studies, art, music and PE), one file per subject in [`curriculum/`](curriculum/README.md). It was
   drafted by AI and has **not been reviewed by an early-childhood educator**.
 - **AI suggestions (optional).** "Suggest an activity" uses an OpenAI-compatible service, Google Gemini
@@ -75,7 +82,7 @@ prompt to give a coding agent.
 ## Curriculum files
 
 A curriculum is a JSON file with `"format": "educate/curriculum"`: **courses** (the areas) contain
-**chapters** (one per level, from Pre-K up to PhD), which list **lessons**. Each lesson teaches a **skill**, and skills
+**chapters** (one per level, from Up to 3 up to PhD), which list **lessons**. Each lesson teaches a **skill**, and skills
 can require other skills. The types are in [`src/app/model.ts`](src/app/model.ts).
 
 To make one, export an existing curriculum from the Editor, change it and import it.

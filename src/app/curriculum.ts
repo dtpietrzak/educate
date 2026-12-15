@@ -8,10 +8,10 @@ import { areaForecast } from "./forecast-view.ts";
 import { extractSubject, replaceSubject, subjectsIn, subjectStart } from "./subjects.ts";
 import {
   addArea, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
-  bandKey, bandOf, bandsOf, bandTitle, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, PREK_STEPS, safeColor, saveSkill, statusOf,
+  bandKey, bandOf, bandsOf, bandTitle, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, safeColor, saveSkill, statusOf,
   type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type Level, type SkillPlace, type Status,
 } from "./model.ts";
-import { approxAge, PREK_STEP_TITLE, type Band } from "./levels.ts";
+import { approxAge, EARLY_LEVELS, SCHOOL_LEVELS, type Band } from "./levels.ts";
 import { actions, currentKid, currentModalKey, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
 import { href, linkClick, navigate, withSkill } from "./router.ts";
 
@@ -119,13 +119,13 @@ function activityCard(block: BlockDoc) {
 function levelOptions(): HTMLElement[] {
   const group = (label: string, ids: Level[]) => h("optgroup", { label }, ids.map((id) => h("option", { value: id }, LEVEL_TITLE[id])));
   return [
-    group("Before school", ["prek"]),
-    group("School", LEVEL_LIST.filter((l) => l === "k" || /^g\d+$/.test(l))),
+    group("Before school (by age)", EARLY_LEVELS),
+    group("School", SCHOOL_LEVELS),
     group("After school", ["undergrad", "grad", "phd"]),
   ];
 }
 
-function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, band: Band = { level: "prek", step: 3 }, onClose?: () => void): void {
+function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, band: Band = { level: "age3", step: 0 }, onClose?: () => void): void {
   if (!doc.courses.length) return toast("Add an area first");
   const skill = place?.skill;
   const blocks: BlockDoc[] = structuredClone(place?.lesson.blocks ?? [newActivity()]);
@@ -136,14 +136,8 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
     const icon = h("input", { value: skill?.icon ?? "⭐", maxlength: 8, class: "icon-input" });
     const area = h("select", { value: place?.course.id ?? courseId ?? doc.courses[0].id }, doc.courses.map((c) => h("option", { value: c.id }, c.title)));
     const level = h("select", { value: place?.level ?? band.level }, levelOptions());
-    // Pre-K keeps its three steps; other levels have none until a file gives them.
-    const step = h("select", { value: String(place?.level === "prek" ? place.step || 3 : band.level === "prek" ? band.step || 3 : 3) },
-      PREK_STEPS.map((s) => h("option", { value: String(s) }, PREK_STEP_TITLE[s])));
-    const stepField = field("Step in Pre-K", step);
-    const syncStep = () => { stepField.hidden = level.value !== "prek"; };
-    level.addEventListener("change", syncStep);
-    syncStep();
-    const chosen = (): Band => ({ level: level.value as Level, step: level.value === "prek" ? Number(step.value) : level.value === place?.level ? place.step : 0 });
+    // A step only comes from a file that uses them; it is kept while the skill stays on its level.
+    const chosen = (): Band => ({ level: level.value as Level, step: level.value === place?.level ? place.step : level.value === band.level ? band.step : 0 });
 
     const list = h("div", { class: "editor-blocks" });
     const draw = () => list.replaceChildren(...blocks.map((b, i) => {
@@ -198,7 +192,7 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
       field("Title", title),
       field("Picture (emoji)", icon),
       field("Area", area),
-      h("div", { class: "pair" }, field("Level", level), stepField),
+      field("Level", level),
       list,
       actions(h("button", { class: "btn ghost", onclick: () => { blocks.push(newActivity()); draw(); } }, "+ Activity"), ask),
       h("details", null, h("summary", null, "Builds on other skills"), needs),
@@ -362,7 +356,7 @@ function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[])
         if (all.some((c) => c.id === incoming.id)) Object.assign(incoming, { id: M.uid(), title: incoming.title + " (imported)" });
         add(incoming);
       }) }, "Import"),
-      h("button", { class: "btn sm ghost", onclick: () => add(all.some((c) => c.id === preK().id) ? { ...preK(), id: M.uid(), title: preK().title + " (fresh copy)" } : preK()) }, "Built-in Pre-K"),
+      h("button", { class: "btn sm ghost", onclick: () => add(all.some((c) => c.id === preK().id) ? { ...preK(), id: M.uid(), title: preK().title + " (fresh copy)" } : preK()) }, "Built-in curriculum"),
       doc ? h("button", { class: "btn sm ghost", onclick: () => nameModal("Duplicate", "Name of the copy", doc.title + " copy", (name) => add({ ...structuredClone(doc), id: M.uid(), title: name })) }, "Duplicate") : null,
       doc ? h("button", { class: "btn sm ghost", onclick: () => nameModal("Rename", "Name", doc.title, (name) => { doc.title = name; save(doc); }) }, "Rename") : null,
       doc ? h("button", { class: "btn sm ghost", onclick: () => subjectsModal(doc) }, "Subjects") : null,
@@ -465,7 +459,7 @@ export function curriculumView(): Child[] {
       chips.append(...levels.map((l) => h("button", { class: "chip", onclick: () => sections.get(bandKey(bands.find((b) => b.level === l)!))?.scrollIntoView({ behavior: "smooth", block: "start" }) }, LEVEL_SHORT[l])));
     }
     out.push(summary, days, levels.length > 2 ? chips : null, columns,
-      h("button", { class: "btn ghost sm add-level", onclick: () => editSkill(doc, null, course.id, bands.at(-1) ?? { level: "prek", step: 3 }) }, "+ Skill at another level"));
+      h("button", { class: "btn ghost sm add-level", onclick: () => editSkill(doc, null, course.id, bands.at(-1) ?? { level: "age3", step: 0 }) }, "+ Skill at another level"));
   } else {
     out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area to begin."));
   }

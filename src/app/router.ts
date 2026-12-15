@@ -24,9 +24,13 @@ function decode(segment: string): string {
   try { return decodeURIComponent(segment); } catch { return segment; }
 }
 
-/** A level id such as "prek" or "g3". Links made when levels were ages (3, 4 or 5) open Pre-K. */
+/**
+ * A level id such as "age4" or "g3". Older links still open: the first named levels by age (3, 4 or 5),
+ * which are now Up to 3, Around 4 and Around 5, and the next had one "prek" level, now Up to 3.
+ */
 function parseLevel(raw: string | undefined): Level | undefined {
-  if (raw === "3" || raw === "4" || raw === "5") return "prek";
+  if (raw === "3" || raw === "4" || raw === "5") return ("age" + raw) as Level;
+  if (raw === "prek") return "age3";
   return isLevel(raw) ? raw : undefined;
 }
 

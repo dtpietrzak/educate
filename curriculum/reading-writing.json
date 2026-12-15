@@ -54,9 +54,8 @@
   "chapters": [
     {
       "id": "prek-talk-ch3",
-      "title": "Around 3",
-      "level": "prek",
-      "step": 3,
+      "title": "Up to 3",
+      "level": "age3",
       "lessons": [
         "prek-talk-name-l",
         "prek-talk-step1-l",
@@ -67,8 +66,7 @@
     {
       "id": "prek-talk-ch4",
       "title": "Around 4",
-      "level": "prek",
-      "step": 4,
+      "level": "age4",
       "lessons": [
         "prek-talk-questions-l",
         "prek-talk-step2-l",
@@ -77,9 +75,8 @@
     },
     {
       "id": "prek-talk-ch5",
-      "title": "Ready for K",
-      "level": "prek",
-      "step": 5,
+      "title": "Around 5",
+      "level": "age5",
       "lessons": [
         "prek-talk-story-l",
         "prek-talk-step3-l",
@@ -88,9 +85,8 @@
     },
     {
       "id": "prek-read-ch3",
-      "title": "Around 3",
-      "level": "prek",
-      "step": 3,
+      "title": "Up to 3",
+      "level": "age3",
       "lessons": [
         "prek-read-books-l",
         "prek-read-handle-l",
@@ -100,8 +96,7 @@
     {
       "id": "prek-read-ch4",
       "title": "Around 4",
-      "level": "prek",
-      "step": 4,
+      "level": "age4",
       "lessons": [
         "prek-read-myname-l",
         "prek-read-print-l",
@@ -112,9 +107,8 @@
     },
     {
       "id": "prek-read-ch5",
-      "title": "Ready for K",
-      "level": "prek",
-      "step": 5,
+      "title": "Around 5",
+      "level": "age5",
       "lessons": [
         "prek-read-sounds1-l",
         "prek-read-letters-l",
@@ -124,9 +118,8 @@
     },
     {
       "id": "prek-hands-ch3",
-      "title": "Around 3",
-      "level": "prek",
-      "step": 3,
+      "title": "Up to 3",
+      "level": "age3",
       "lessons": [
         "prek-hands-scribble-l",
         "prek-hands-squeeze-l",
@@ -137,8 +130,7 @@
     {
       "id": "prek-hands-ch4",
       "title": "Around 4",
-      "level": "prek",
-      "step": 4,
+      "level": "age4",
       "lessons": [
         "prek-hands-grip-l",
         "prek-hands-snip-l",
@@ -148,9 +140,8 @@
     },
     {
       "id": "prek-hands-ch5",
-      "title": "Ready for K",
-      "level": "prek",
-      "step": 5,
+      "title": "Around 5",
+      "level": "age5",
       "lessons": [
         "prek-hands-cutline-l",
         "prek-hands-writename-l"

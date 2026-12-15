@@ -34,7 +34,7 @@ test("built-in pre-K is complete and consistent", () => {
       assert.ok(!makesLoop(doc, p.skill.id, r), `loop at ${p.skill.id}`);
     }
   }
-  for (const c of doc.courses) for (const s of [3, 4, 5]) assert.ok(all.some((p) => p.course.id === c.id && p.level === "prek" && p.step === s), `${c.title} ${s}`);
+  for (const c of doc.courses) for (const l of ["age3", "age4", "age5"]) assert.ok(all.some((p) => p.course.id === c.id && p.level === l && p.step === 0), `${c.title} ${l}`);
 });
 
 test("a day splits into what must be done and what can be chosen", () => {
@@ -129,7 +129,7 @@ test("a forecast starts from assumptions and follows the record", () => {
   k.goal = { perDay: 3, daysPerWeek: 5 };
   const today = "2026-12-14";
   const start = forecast(doc, k, today);
-  assert.deepEqual(start.grades.map((g) => g.band), [{ level: "prek", step: 3 }, { level: "prek", step: 4 }, { level: "prek", step: 5 }]);
+  assert.deepEqual(start.grades.map((g) => g.band), [{ level: "age3", step: 0 }, { level: "age4", step: 0 }, { level: "age5", step: 0 }]);
   assert.ok(start.grades[0].weeks! > 0 && start.grades[0].weeks! < start.grades[1].weeks! && start.grades[1].weeks! < start.grades[2].weeks!);
   const move = start.areas.find((a) => a.course.id === "prek-move")!;
   assert.deepEqual([move.grades.length, move.perWeek > 0], [0, true], "keeping active has no finish date");
@@ -143,7 +143,7 @@ test("a forecast starts from assumptions and follows the record", () => {
   delete math.days;
 
   // Two weeks of learning a skill in one lesson, on the goal every school day.
-  const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.step === 3);
+  const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.level === "age3");
   let i = 0;
   for (const date of [30, 31, 32, 33, 34, 37, 38, 39, 40, 41]) {
     for (let n = 0; n < 3; n++, i++) {
@@ -169,11 +169,11 @@ test("a forecast starts from assumptions and follows the record", () => {
 
 test("skills can be added, moved and removed", () => {
   const doc = preK(), a = doc.courses[0].id, b = doc.courses[1].id;
-  const edit = { title: "New", icon: "x", requires: [], courseId: a, level: "prek" as const, step: 3, blocks: [newActivity({ instructions: "do" })] };
+  const edit = { title: "New", icon: "x", requires: [], courseId: a, level: "age3" as const, blocks: [newActivity({ instructions: "do" })] };
   const id = saveSkill(doc, null, edit);
-  saveSkill(doc, id, { ...edit, courseId: b, level: "prek", step: 5 });
+  saveSkill(doc, id, { ...edit, courseId: b, level: "age5", step: 2 });
   const hits = places(doc).filter((p) => p.skill.id === id);
-  assert.deepEqual([hits.length, hits[0].course.id, hits[0].step], [1, b, 5]);
+  assert.deepEqual([hits.length, hits[0].course.id, hits[0].level, hits[0].step], [1, b, "age5", 2]);
   removeSkill(doc, id);
   assert.ok(!places(doc).some((p) => p.skill.id === id));
 });
@@ -423,7 +423,7 @@ test("sync recovers from a damaged remote document instead of crashing", async (
 test("forecast ignores empty areas when allocating weekly slots", () => {
   const doc = emptyCurriculum("Test");
   const real = addArea(doc, "Real", "📘", "#2563eb");
-  saveSkill(doc, null, { title: "Skill 1", icon: "1️⃣", requires: [], courseId: real.id, level: "prek", step: 3, blocks: [newActivity({ instructions: "Do it" })] });
+  saveSkill(doc, null, { title: "Skill 1", icon: "1️⃣", requires: [], courseId: real.id, level: "age3", blocks: [newActivity({ instructions: "Do it" })] });
   const emptySet = addArea(doc, "Empty Set", "⏳", "#999999");
   emptySet.days = [1, 2, 3, 4, 5];
   const emptyOngoing = addArea(doc, "Empty Ongoing", "🎵", "#999999");

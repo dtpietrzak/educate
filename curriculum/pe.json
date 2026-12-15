@@ -31,9 +31,8 @@
   "chapters": [
     {
       "id": "prek-move-ch3",
-      "title": "Around 3",
-      "level": "prek",
-      "step": 3,
+      "title": "Up to 3",
+      "level": "age3",
       "lessons": [
         "prek-move-run-l",
         "prek-move-jump-l",
@@ -43,8 +42,7 @@
     {
       "id": "prek-move-ch4",
       "title": "Around 4",
-      "level": "prek",
-      "step": 4,
+      "level": "age4",
       "lessons": [
         "prek-move-stairs-l",
         "prek-move-balance-l",
@@ -53,9 +51,8 @@
     },
     {
       "id": "prek-move-ch5",
-      "title": "Ready for K",
-      "level": "prek",
-      "step": 5,
+      "title": "Around 5",
+      "level": "age5",
       "lessons": [
         "prek-move-hop-l",
         "prek-move-skills-l"

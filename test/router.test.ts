@@ -11,7 +11,7 @@ test("parseRoute and formatRoute round-trip all screens and sub-views", () => {
     [{ screen: "week", kidId: "k1", day: "2026-12-14", skillId: "s2", docId: "d1" }, "/week?kid=k1&day=2026-12-14&skill=s2&doc=d1"],
     [{ screen: "trees" }, "/trees"],
     [{ screen: "trees", kidId: "k1", areaId: "prek-math" }, "/trees/prek-math?kid=k1"],
-    [{ screen: "trees", kidId: "k1", areaId: "prek-math", level: "prek" }, "/trees/prek-math/prek?kid=k1"],
+    [{ screen: "trees", kidId: "k1", areaId: "prek-math", level: "age4" }, "/trees/prek-math/age4?kid=k1"],
     [{ screen: "trees", areaId: "prek-math", level: "g3", skillId: "count-5" }, "/trees/prek-math/g3?skill=count-5"],
     [{ screen: "forecast" }, "/forecast"],
     [{ screen: "forecast", kidId: "k2" }, "/forecast?kid=k2"],
@@ -45,7 +45,9 @@ test("parseRoute handles root, trailing slashes, unknown paths, and invalid para
   assert.deepEqual(parseRoute("/kid"), { screen: "kids" });
   assert.deepEqual(parseRoute("/trees/prek-math/99"), { screen: "trees", areaId: "prek-math" });
   // Links made when levels were ages still open: 3, 4 and 5 are Pre-K.
-  assert.deepEqual(parseRoute("/trees/prek-math/4"), { screen: "trees", areaId: "prek-math", level: "prek" });
+  assert.deepEqual(parseRoute("/trees/prek-math/4"), { screen: "trees", areaId: "prek-math", level: "age4" });
+  assert.deepEqual(parseRoute("/trees/prek-math/3"), { screen: "trees", areaId: "prek-math", level: "age3" });
+  assert.deepEqual(parseRoute("/trees/prek-math/prek"), { screen: "trees", areaId: "prek-math", level: "age3" }, "links from the one-Pre-K-level days");
   assert.deepEqual(parseRoute("/trees/prek-math/g12"), { screen: "trees", areaId: "prek-math", level: "g12" });
   assert.deepEqual(parseRoute("/trees/prek-math/g13"), { screen: "trees", areaId: "prek-math" });
   assert.deepEqual(parseRoute("/week", "?day=not-a-date"), { screen: "week" });
