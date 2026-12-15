@@ -304,6 +304,13 @@ label.f .pw-wrap input.pw-input { width: 100%; padding-right: 46px; }
 .placement-subject { border-left: 4px solid var(--accent); padding: 2px 0 2px 12px; margin: 16px 0; }
 .placement-subject p { margin: 4px 0; }
 .placement-subject select { max-width: 55%; }
+.pick-rows { margin: 6px 0; }
+.pick-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; font-weight: 600; }
+.pick-row select { max-width: 62%; font-weight: 400; }
+.area-group { grid-column: 1 / -1; margin: 4px 2px 0; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.area.alt { opacity: .55; }
+.curricula { margin: 4px 0 10px 12px; display: grid; gap: 6px; }
+.curricula .pick-row { margin: 0; }
 .probe-list { margin: 6px 0; padding-left: 4px; list-style: none; }
 .probe-list li { padding: 2px 0; }
 .probe-list li.wrong { opacity: .7; }

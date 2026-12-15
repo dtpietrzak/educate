@@ -27,9 +27,11 @@ devices through storage you own.
   path; they never lock it.
 - **Editor.** Change any area, skill or activity. Create, duplicate, import and export curriculums, and
   give an area set lesson days.
-- **Built-in curriculum (ages 3 to 5 so far).** 102 skills across seven subjects (math, reading & writing, science, social
-  studies, art, music and PE), one file per subject in [`curriculum/`](curriculum/README.md). It was
-  drafted by AI and has **not been reviewed by an early-childhood educator**.
+- **Built-in curriculum (activities for ages 3 to 5 so far).** 102 skills with activities across seven subjects (math, reading & writing, science, social
+  studies, art, music and PE), one folder per subject in [`curriculum/`](curriculum/README.md). Math also maps
+  all 341 skills from kindergarten to 12th grade (activities to come), from Indiana's and Tennessee's
+  standards, as two curricula: **Math (traditional)** and **Math (integrated)**. Each child follows one per
+  subject. It was drafted by AI and has **not been reviewed by an educator**.
 - **AI suggestions (optional).** "Suggest an activity" uses an OpenAI-compatible service, Google Gemini
   or Anthropic Claude with your own key. It sends the skill and an approximate age, never a child's
   name. The key stays in the browser.
@@ -87,8 +89,8 @@ can require other skills. The types are in [`src/app/model.ts`](src/app/model.ts
 
 To make one, export an existing curriculum from the Editor, change it and import it.
 
-The built-in curriculum is one such file per subject in [`curriculum/`](curriculum/README.md): swap, edit
-or add a single subject without touching the others. That README covers the format, levels, how
+The built-in curriculum is a small library in [`curriculum/`](curriculum/README.md): a folder per subject,
+with one or more curricula in each. Swap, edit or add a single subject without touching the others. That README covers the format, levels, how
 prerequisites work across subjects, and how to contribute.
 
 ## Project layout
@@ -96,7 +98,8 @@ prerequisites work across subjects, and how to contribute.
 | Path | Holds |
 |---|---|
 | `src/app/` | The app: screens, data rules and sync |
-| `curriculum/` | The built-in curriculum, one JSON file per subject |
+| `curriculum/` | The built-in curriculum: a folder per subject, one JSON file per curriculum (plus shared parts) |
+| `scripts/math-tree.py` | Writes the K to 12 math tree in `curriculum/math/` from one table |
 | `src/app/backends/` | Storage plug-ins |
 | `src/ai/` | AI providers |
 | `src/ui/` | Shared DOM helpers and effects |

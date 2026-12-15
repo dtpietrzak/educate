@@ -1,7 +1,8 @@
 // Subjects: the built-in curriculum is one file per subject (see curriculum/README.md). These are
 // the pure rules for joining the files, taking one back out, and swapping one for another.
 // No DOM, storage or network.
-import { parseCurriculum, places, type CurriculumDoc, type SubjectInfo } from "./model.ts";
+import { parseCurriculum, places, type CourseDoc, type CurriculumDoc, type SubjectInfo } from "./model.ts";
+import { levelRank, type Level } from "./levels.ts";
 
 /** The usual subjects, in the order they are shown. Any other subject file comes after them, by slug. */
 export const SUBJECT_ORDER = ["math", "reading-writing", "science", "social-studies", "art", "music", "pe"] as const;
@@ -18,6 +19,56 @@ export const bySubject = (a: SubjectInfo, b: SubjectInfo): number => subjectRank
 export function subjectTitle(doc: CurriculumDoc, slug: string): string {
   return doc.subjects?.find((s) => s.slug === slug)?.title
     ?? slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
+/**
+ * Joins each subject's files into one subject file. A subject can have several curricula, such as
+ * Math (traditional) and Math (integrated): each is a file with "variant", and "shared" files hold
+ * the parts they all have (for math, ages 3 to 8th grade and the 4th-year courses), written once.
+ * Each curriculum's own areas are tagged with its id in "curricula"; shared areas belong to all.
+ * The subject lists its curricula, the default one first if none says "default". A subject with a
+ * single plain file is that file as it is. Throws if two files of a subject use the same id.
+ */
+export function bundleSubjects(files: CurriculumDoc[]): CurriculumDoc[] {
+  const bySlug = new Map<string, CurriculumDoc[]>();
+  for (const f of files) if (f.subject) bySlug.set(f.subject.slug, [...(bySlug.get(f.subject.slug) ?? []), f]);
+  return [...bySlug.values()].map((group) => {
+    const shared = group.filter((f) => f.shared);
+    // The default curriculum first, then the rest in the order given.
+    const variants = group.filter((f) => !f.shared).sort((a, b) => Number(!!b.default) - Number(!!a.default));
+    if (group.length === 1 && !shared.length) return group[0];
+    if (!variants.length) throw new Error('The "' + group[0].subject!.slug + '" subject has shared parts but no curriculum to use them');
+    const main = variants.find((v) => v.default) ?? variants[0];
+    const many = variants.length > 1;
+    const earliest = (c: CourseDoc, f: CurriculumDoc) =>
+      Math.min(...c.chapters.map((id) => f.chapters.find((ch) => ch.id === id)?.level).filter((l): l is Level => !!l).map(levelRank));
+    // Shared areas that only start after every curriculum's own areas have started (the 4th-year
+    // courses) come after them; the rest come first.
+    const own = Math.max(...variants.flatMap((f) => f.courses.map((c) => earliest(c, f))));
+    const before = shared.flatMap((f) => f.courses.filter((c) => !(earliest(c, f) > own)));
+    const after = shared.flatMap((f) => f.courses.filter((c) => earliest(c, f) > own));
+    const doc: CurriculumDoc = {
+      format: "educate/curriculum", specVersion: 1, id: "educate-" + main.subject!.slug, title: main.subject!.title,
+      summary: variants.map((v) => v.title + ": " + v.summary).join(" "), license: main.license,
+      subject: { ...main.subject!, curricula: variants.map((v) => ({ id: v.id, title: v.title, summary: v.summary, ...(v === main ? { default: true } : {}) })) },
+      ...(main.generated ? { generated: { ...main.generated, reviewedByHuman: group.every((f) => f.generated?.reviewedByHuman) } } : {}),
+      courses: [...before, ...variants.flatMap((f) => f.courses.map((c) => (many ? { ...c, curricula: [f.id] } : c))), ...after],
+      chapters: [], lessons: [], skills: [],
+    };
+    const seen = new Set<string>();
+    for (const f of [...shared, ...variants]) for (const kind of kinds) for (const item of f[kind]) {
+      if (kind === "courses") continue;
+      if (seen.has(kind + ":" + item.id)) throw new Error("Two " + doc.title + " files use the " + kind.slice(0, -1) + ' id "' + item.id + '"');
+      seen.add(kind + ":" + item.id);
+      (doc[kind] as { id: string }[]).push(item);
+    }
+    const courseIds = new Set<string>();
+    for (const c of doc.courses) {
+      if (courseIds.has(c.id)) throw new Error("Two " + doc.title + ' files use the area id "' + c.id + '"');
+      courseIds.add(c.id);
+    }
+    return doc;
+  });
 }
 
 /** Subjects in a curriculum with how many areas and skills each has, in the order they appear. Areas with no subject are left out. */
@@ -107,9 +158,10 @@ export function extractSubject(doc: CurriculumDoc, slug: string): CurriculumDoc 
   const lessons = doc.lessons.filter((l) => lessonIds.has(l.id));
   const skillIds = new Set(lessons.flatMap((l) => l.teaches));
   const title = subjectTitle(doc, slug);
+  const curricula = doc.subjects?.find((s) => s.slug === slug)?.curricula;
   return structuredClone({
     format: doc.format, specVersion: doc.specVersion, id: "educate-" + slug, title, summary: "",
-    license: doc.license, subject: { slug, title },
+    license: doc.license, subject: { slug, title, ...(curricula ? { curricula } : {}) },
     ...(doc.generated ? { generated: doc.generated } : {}),
     courses: courses.map(({ subject: _, ...c }) => c), chapters, lessons, skills: doc.skills.filter((s) => skillIds.has(s.id)),
   });
@@ -157,7 +209,7 @@ export function replaceSubject(doc: CurriculumDoc, incoming: CurriculumDoc): voi
   doc.chapters = [...keep.chapters, ...structuredClone(incoming.chapters)];
   doc.lessons = [...keep.lessons, ...structuredClone(incoming.lessons)];
   doc.skills = [...keep.skills, ...structuredClone(incoming.skills)];
-  doc.subjects = [...(doc.subjects ?? []).filter((s) => s.slug !== slug), { slug, title: subject.title }].sort(bySubject);
+  doc.subjects = [...(doc.subjects ?? []).filter((s) => s.slug !== slug), { slug, title: subject.title, ...(subject.curricula ? { curricula: structuredClone(subject.curricula) } : {}) }].sort(bySubject);
   // Anything not reviewed by a person keeps the banner.
   if (incoming.generated && !incoming.generated.reviewedByHuman) doc.generated = { model: doc.generated?.model ?? incoming.generated.model, reviewedByHuman: false };
 }

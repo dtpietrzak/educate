@@ -21,9 +21,13 @@ skill package. Mapping between separate skill sets can be added later as its own
 
 ## Subjects in the app today
 
-The built-in curriculum is split into one file per subject, in [`curriculum/`](https://github.com/dtpietrzak/educate/tree/master/curriculum).
+The built-in curriculum is split into one folder per subject, in [`curriculum/`](https://github.com/dtpietrzak/educate/tree/master/curriculum).
 A subject file is a normal curriculum document with a `subject` (`slug` and `title`), so it can be
-uploaded, edited, replaced or shared by itself. Prerequisites may name a skill in another subject by its
+uploaded, edited, replaced or shared by itself. A subject can offer **several curricula**: math has
+Math (traditional) and Math (integrated), which share everything up to 8th grade (written once, in a
+shared file) and differ in high school. Each student follows one curriculum per subject, and smaller
+splits inside one (the 4th-year course) are alternative courses (`choice`). School skills can name the
+state standards they come from (`standards`). Prerequisites may name a skill in another subject by its
 skill id; a file on its own ignores a prerequisite it can't find. The app joins the files into one
 curriculum and tags each course with its subject. The format, levels, ids and how to contribute are in
 [curriculum/README.md](https://github.com/dtpietrzak/educate/blob/master/curriculum/README.md).

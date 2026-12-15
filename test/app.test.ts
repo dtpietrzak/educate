@@ -5,7 +5,7 @@ import "./setup.ts";
 import { preK } from "../src/app/builtin.ts";
 import { forecast, trajectory, lessonsByWeek } from "../src/app/forecast.ts";
 import { bandOrder } from "../src/app/levels.ts";
-import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
+import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type CurriculumDoc, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
 import { FIRESTORE_RULES, parseFirebaseSnippet } from "../src/app/backends/firebase.ts";
@@ -21,20 +21,25 @@ function memory() {
     setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), clear: () => m.clear() };
 }
 
+/** Areas with something to do in them yet. */
+const withActivities = (doc: CurriculumDoc) => doc.courses.filter((c) => places(doc).some((p) => p.course.id === c.id && hasActivity(p))).length;
+
 test("built-in pre-K is complete and consistent", () => {
   const doc = parseCurriculum(JSON.parse(JSON.stringify(preK())));
   const all = places(doc);
   assert.equal(all.length, doc.skills.length, "every skill is placed");
   const stage = new Map(all.map((p) => [p.skill.id, bandOrder(p)]));
   for (const p of all) {
-    assert.ok(p.lesson.blocks[0].data.instructions && p.lesson.blocks[0].data.checklist.length, p.skill.id);
+    // Ages 3 to 5 have activities; K and up is the skill map so far, with none yet (coming soon).
+    if (p.level.startsWith("age")) assert.ok(p.lesson.blocks[0].data.instructions && p.lesson.blocks[0].data.checklist.length, p.skill.id);
+    else assert.ok(!hasActivity(p), p.skill.id + " has no activity yet");
     for (const r of p.skill.requires) {
       assert.ok(stage.has(r), `${p.skill.id} needs missing ${r}`);
       assert.ok(stage.get(r)! <= bandOrder(p), `${p.skill.id} needs a later skill ${r}`);
       assert.ok(!makesLoop(doc, p.skill.id, r), `loop at ${p.skill.id}`);
     }
   }
-  for (const c of doc.courses) for (const l of ["age3", "age4", "age5"]) assert.ok(all.some((p) => p.course.id === c.id && p.level === l && p.step === 0), `${c.title} ${l}`);
+  for (const c of doc.courses.filter((c) => all.some((p) => p.course.id === c.id && p.level.startsWith("age")))) for (const l of ["age3", "age4", "age5"]) assert.ok(all.some((p) => p.course.id === c.id && p.level === l && p.step === 0), `${c.title} ${l}`);
 });
 
 test("a day splits into what must be done and what can be chosen", () => {
@@ -44,7 +49,7 @@ test("a day splits into what must be done and what can be chosen", () => {
   move.days = [0, 1];
   const [sunday, monday, tuesday] = weekPlan(doc, k, "2026-12-13");
   assert.deepEqual([sunday.must.map((p) => p.course), sunday.pick, sunday.options.length], [[move], 0, 0]);
-  assert.deepEqual([monday.must.map((p) => p.course), monday.pick, monday.options.length], [[move], 2, doc.courses.length - 1]);
+  assert.deepEqual([monday.must.map((p) => p.course), monday.pick, monday.options.length], [[move], 2, withActivities(doc) - 1]);
   assert.deepEqual([tuesday.must.length, tuesday.pick], [0, 3]);
 
   finish(k, monday.options[0], new Date(2026, 11, 14, 10));
@@ -321,7 +326,7 @@ test("a classroom stays together until a child needs more practice", () => {
   const before = day();
   assert.equal(before.lessons.length, 3, "the daily goal");
   assert.ok(before.lessons.every((l) => !l.split && l.kids.length === 2));
-  assert.equal(before.lessons.length + before.more.length, doc.courses.length);
+  assert.equal(before.lessons.length + before.more.length, withActivities(doc));
   assert.deepEqual(classroomDay(doc, [], today).lessons, []);
 
   // Marking keeps today's subjects and tasks in place.

@@ -232,11 +232,11 @@ test("placement is kept by the store, merges and backups", () => {
   const again = createStore(memory());
   again.restore(store.backup());
   assert.deepEqual(again.data().kids[0].placement, k.placement);
-  // The built-in curriculum places too, with the nearest-level note for an older child.
+  // The built-in curriculum places an older child at their grade: math has skills through 12th grade.
   const older = kid("2014-03-01");
   setUpPlacement(preK(), older, TODAY);
   const math = latestCheck(older, "math")!;
-  assert.deepEqual([math.wanted, math.level, math.probes.length], ["g6", "age5", 3]);
+  assert.deepEqual([math.wanted, math.level, math.probes.length], ["g6", "g6", 3]);
 });
 
 test("the public-school floor tracks each subject against the end of the grade school would have them in", () => {

@@ -1,0 +1,6800 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "math-shared",
+  "title": "Math: shared parts",
+  "summary": "What every math curriculum here shares: ages 3 to 5, kindergarten to 8th grade, and the 4th-year courses after high school's third year.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "math",
+    "title": "Math"
+  },
+  "shared": true,
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-math",
+      "title": "Numbers & counting",
+      "summary": "What numbers mean, from counting to place value and decimals.",
+      "icon": "🔢",
+      "color": "#3a86c8",
+      "chapters": [
+        "prek-math-ch3",
+        "prek-math-ch4",
+        "prek-math-ch5",
+        "prek-math-k",
+        "prek-math-g1",
+        "prek-math-g2",
+        "prek-math-g3",
+        "prek-math-g4",
+        "prek-math-g5"
+      ]
+    },
+    {
+      "id": "prek-shapes",
+      "title": "Shapes & geometry",
+      "summary": "Noticing how things are alike and arranged, then shapes, angles, area and space.",
+      "icon": "🔺",
+      "color": "#2f9e8f",
+      "chapters": [
+        "prek-shapes-ch3",
+        "prek-shapes-ch4",
+        "prek-shapes-ch5",
+        "prek-shapes-k",
+        "prek-shapes-g1",
+        "prek-shapes-g2",
+        "prek-shapes-g3",
+        "prek-shapes-g4",
+        "prek-shapes-g5",
+        "prek-shapes-g6",
+        "prek-shapes-g7",
+        "prek-shapes-g8"
+      ]
+    },
+    {
+      "id": "math-ops",
+      "title": "Operations & algebraic thinking",
+      "summary": "Adding, subtracting, multiplying and dividing, and the patterns behind them.",
+      "icon": "➕",
+      "color": "#e07a2e",
+      "chapters": [
+        "math-ops-k",
+        "math-ops-g1",
+        "math-ops-g2",
+        "math-ops-g3",
+        "math-ops-g4",
+        "math-ops-g5"
+      ]
+    },
+    {
+      "id": "math-meas",
+      "title": "Measurement & data",
+      "summary": "Length, time, money, volume, and reading and making graphs.",
+      "icon": "📏",
+      "color": "#8a5cc2",
+      "chapters": [
+        "math-meas-k",
+        "math-meas-g1",
+        "math-meas-g2",
+        "math-meas-g3",
+        "math-meas-g4",
+        "math-meas-g5"
+      ]
+    },
+    {
+      "id": "math-frac",
+      "title": "Fractions",
+      "summary": "Parts of a whole, from halves to dividing fractions.",
+      "icon": "🍕",
+      "color": "#d64d6f",
+      "chapters": [
+        "math-frac-g3",
+        "math-frac-g4",
+        "math-frac-g5"
+      ]
+    },
+    {
+      "id": "math-ratio",
+      "title": "Ratios & proportions",
+      "summary": "Ratios, rates, percents and proportional relationships.",
+      "icon": "⚖️",
+      "color": "#c7962c",
+      "chapters": [
+        "math-ratio-g6",
+        "math-ratio-g7"
+      ]
+    },
+    {
+      "id": "math-ns",
+      "title": "The number system",
+      "summary": "Negative numbers, rational numbers and irrational numbers.",
+      "icon": "🌡️",
+      "color": "#4f7fd1",
+      "chapters": [
+        "math-ns-g6",
+        "math-ns-g7",
+        "math-ns-g8"
+      ]
+    },
+    {
+      "id": "math-ee",
+      "title": "Expressions & equations",
+      "summary": "Variables, exponents, and solving equations and inequalities.",
+      "icon": "🟰",
+      "color": "#3c9a5f",
+      "chapters": [
+        "math-ee-g6",
+        "math-ee-g7",
+        "math-ee-g8"
+      ]
+    },
+    {
+      "id": "math-func",
+      "title": "Functions",
+      "summary": "Rules that turn one number into another, and their graphs.",
+      "icon": "📈",
+      "color": "#b4569e",
+      "chapters": [
+        "math-func-g8"
+      ]
+    },
+    {
+      "id": "math-sp",
+      "title": "Statistics & probability",
+      "summary": "Asking questions with data, and how likely things are.",
+      "icon": "🎲",
+      "color": "#5c8c9a",
+      "chapters": [
+        "math-sp-g6",
+        "math-sp-g7",
+        "math-sp-g8"
+      ]
+    },
+    {
+      "id": "math-precalc",
+      "title": "Precalculus",
+      "summary": "Functions, trigonometry, vectors, conics and sequences.",
+      "icon": "🌀",
+      "color": "#c0504d",
+      "chapters": [
+        "math-precalc-g12"
+      ],
+      "choice": {
+        "group": "math-fourth",
+        "title": "4th-year course"
+      }
+    },
+    {
+      "id": "math-calc",
+      "title": "Calculus",
+      "summary": "Limits, derivatives and integrals.",
+      "icon": "∫",
+      "color": "#9b3b5a",
+      "chapters": [
+        "math-calc-g12"
+      ],
+      "choice": {
+        "group": "math-fourth",
+        "title": "4th-year course"
+      }
+    },
+    {
+      "id": "math-stats",
+      "title": "Statistics",
+      "summary": "Study design, distributions and inference.",
+      "icon": "📊",
+      "color": "#4d8f8a",
+      "chapters": [
+        "math-stats-g12"
+      ],
+      "choice": {
+        "group": "math-fourth",
+        "title": "4th-year course"
+      }
+    },
+    {
+      "id": "math-qr",
+      "title": "Quantitative reasoning",
+      "summary": "Numbers, money, models and data for decisions in daily life.",
+      "icon": "🧭",
+      "color": "#8c7a3c",
+      "chapters": [
+        "math-qr-g12"
+      ],
+      "choice": {
+        "group": "math-fourth",
+        "title": "4th-year course"
+      }
+    },
+    {
+      "id": "math-finite",
+      "title": "Finite math",
+      "summary": "Sets, matrices, networks, optimization and probability.",
+      "icon": "🕸️",
+      "color": "#6a6a9c",
+      "chapters": [
+        "math-finite-g12"
+      ],
+      "choice": {
+        "group": "math-fourth",
+        "title": "4th-year course"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-math-ch3",
+      "title": "Up to 3",
+      "level": "age3",
+      "lessons": [
+        "prek-math-onetwo-l",
+        "prek-math-more-l",
+        "prek-math-count5rote-l"
+      ]
+    },
+    {
+      "id": "prek-math-ch4",
+      "title": "Around 4",
+      "level": "age4",
+      "lessons": [
+        "prek-math-give3-l",
+        "prek-math-count10rote-l",
+        "prek-math-subitize-l",
+        "prek-math-numerals5-l"
+      ]
+    },
+    {
+      "id": "prek-math-ch5",
+      "title": "Around 5",
+      "level": "age5",
+      "lessons": [
+        "prek-math-count10obj-l",
+        "prek-math-numerals10-l",
+        "prek-math-compare-l",
+        "prek-math-addaway-l",
+        "prek-math-count20-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-ch3",
+      "title": "Up to 3",
+      "level": "age3",
+      "lessons": [
+        "prek-shapes-match-l",
+        "prek-shapes-colors-l",
+        "prek-shapes-bigsmall-l",
+        "prek-shapes-sort1-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-ch4",
+      "title": "Around 4",
+      "level": "age4",
+      "lessons": [
+        "prek-shapes-shapes3-l",
+        "prek-shapes-pattern-l",
+        "prek-shapes-longer-l",
+        "prek-shapes-puzzle-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-ch5",
+      "title": "Around 5",
+      "level": "age5",
+      "lessons": [
+        "prek-shapes-shapes5-l",
+        "prek-shapes-sort2-l",
+        "prek-shapes-pattern2-l",
+        "prek-shapes-order-l"
+      ]
+    },
+    {
+      "id": "prek-math-k",
+      "title": "Kindergarten",
+      "level": "k",
+      "lessons": [
+        "math-k-count100-l",
+        "math-k-countfrom-l",
+        "math-k-write20-l",
+        "math-k-cardinal-l",
+        "math-k-count20obj-l",
+        "math-k-compare-l",
+        "math-k-teens-l"
+      ]
+    },
+    {
+      "id": "prek-math-g1",
+      "title": "1st grade",
+      "level": "g1",
+      "lessons": [
+        "math-g1-count120-l",
+        "math-g1-skip-l",
+        "math-g1-ordinal-l",
+        "math-g1-tensones-l",
+        "math-g1-compare2-l",
+        "math-g1-tenmore-l",
+        "math-g1-add100-l"
+      ]
+    },
+    {
+      "id": "prek-math-g2",
+      "title": "2nd grade",
+      "level": "g2",
+      "lessons": [
+        "math-g2-hundreds-l",
+        "math-g2-count1000-l",
+        "math-g2-expanded-l",
+        "math-g2-compare3-l",
+        "math-g2-numberline-l",
+        "math-g2-evenodd-l"
+      ]
+    },
+    {
+      "id": "prek-math-g3",
+      "title": "3rd grade",
+      "level": "g3",
+      "lessons": [
+        "math-g3-round-l",
+        "math-g3-compare100k-l",
+        "math-g3-add1000-l",
+        "math-g3-mult10-l"
+      ]
+    },
+    {
+      "id": "prek-math-g4",
+      "title": "4th grade",
+      "level": "g4",
+      "lessons": [
+        "math-g4-placevalue-l",
+        "math-g4-million-l",
+        "math-g4-round-l",
+        "math-g4-addsub-l",
+        "math-g4-multiply-l",
+        "math-g4-divide-l"
+      ]
+    },
+    {
+      "id": "prek-math-g5",
+      "title": "5th grade",
+      "level": "g5",
+      "lessons": [
+        "math-g5-placevalue-l",
+        "math-g5-powers10-l",
+        "math-g5-rounddec-l",
+        "math-g5-multiply-l",
+        "math-g5-divide-l",
+        "math-g5-decops-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-k",
+      "title": "Kindergarten",
+      "level": "k",
+      "lessons": [
+        "math-k-patterns-l",
+        "math-k-position-l",
+        "math-k-name2d3d-l",
+        "math-k-compareshapes-l",
+        "math-k-buildshapes-l",
+        "math-k-composeshapes-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g1",
+      "title": "1st grade",
+      "level": "g1",
+      "lessons": [
+        "math-g1-attributes-l",
+        "math-g1-compose-l",
+        "math-g1-halves-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g2",
+      "title": "2nd grade",
+      "level": "g2",
+      "lessons": [
+        "math-g2-shapes-l",
+        "math-g2-solids-l",
+        "math-g2-partition-l",
+        "math-g2-thirds-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g3",
+      "title": "3rd grade",
+      "level": "g3",
+      "lessons": [
+        "math-g3-quads-l",
+        "math-g3-partarea-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g4",
+      "title": "4th grade",
+      "level": "g4",
+      "lessons": [
+        "math-g4-lines-l",
+        "math-g4-classify-l",
+        "math-g4-symmetry-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g5",
+      "title": "5th grade",
+      "level": "g5",
+      "lessons": [
+        "math-g5-coords-l",
+        "math-g5-hierarchy-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g6",
+      "title": "6th grade",
+      "level": "g6",
+      "lessons": [
+        "math-g6-area-l",
+        "math-g6-volfrac-l",
+        "math-g6-gridpolygons-l",
+        "math-g6-nets-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g7",
+      "title": "7th grade",
+      "level": "g7",
+      "lessons": [
+        "math-g7-scale-l",
+        "math-g7-construct-l",
+        "math-g7-circles-l",
+        "math-g7-angles-l",
+        "math-g7-surface-l"
+      ]
+    },
+    {
+      "id": "prek-shapes-g8",
+      "title": "8th grade",
+      "level": "g8",
+      "lessons": [
+        "math-g8-transform-l",
+        "math-g8-congruent-l",
+        "math-g8-pythag-l",
+        "math-g8-distance-l",
+        "math-g8-volume-l",
+        "math-g8-surface-l"
+      ]
+    },
+    {
+      "id": "math-ops-k",
+      "title": "Kindergarten",
+      "level": "k",
+      "lessons": [
+        "math-k-addsub-l",
+        "math-k-wordprob-l",
+        "math-k-decompose-l",
+        "math-k-make10-l",
+        "math-k-fluent10-l"
+      ]
+    },
+    {
+      "id": "math-ops-g1",
+      "title": "1st grade",
+      "level": "g1",
+      "lessons": [
+        "math-g1-addsub20-l",
+        "math-g1-wordprob-l",
+        "math-g1-wordprob100-l",
+        "math-g1-properties-l",
+        "math-g1-equalsign-l",
+        "math-g1-patterns-l"
+      ]
+    },
+    {
+      "id": "math-ops-g2",
+      "title": "2nd grade",
+      "level": "g2",
+      "lessons": [
+        "math-g2-fluent30-l",
+        "math-g2-add100-l",
+        "math-g2-add1000-l",
+        "math-g2-wordprob-l",
+        "math-g2-arrays-l",
+        "math-g2-patterns-l"
+      ]
+    },
+    {
+      "id": "math-ops-g3",
+      "title": "3rd grade",
+      "level": "g3",
+      "lessons": [
+        "math-g3-meaningmult-l",
+        "math-g3-multwords-l",
+        "math-g3-unknown-l",
+        "math-g3-properties-l",
+        "math-g3-multfacts-l",
+        "math-g3-twostep-l",
+        "math-g3-patterns-l"
+      ]
+    },
+    {
+      "id": "math-ops-g4",
+      "title": "4th grade",
+      "level": "g4",
+      "lessons": [
+        "math-g4-multcompare-l",
+        "math-g4-multistep-l",
+        "math-g4-factors-l",
+        "math-g4-patterns-l"
+      ]
+    },
+    {
+      "id": "math-ops-g5",
+      "title": "5th grade",
+      "level": "g5",
+      "lessons": [
+        "math-g5-expressions-l",
+        "math-g5-patterns-l"
+      ]
+    },
+    {
+      "id": "math-meas-k",
+      "title": "Kindergarten",
+      "level": "k",
+      "lessons": [
+        "math-k-attributes-l",
+        "math-k-comparemeasure-l",
+        "math-k-coins-l",
+        "math-k-timewords-l",
+        "math-k-sortcount-l"
+      ]
+    },
+    {
+      "id": "math-meas-g1",
+      "title": "1st grade",
+      "level": "g1",
+      "lessons": [
+        "math-g1-length-l",
+        "math-g1-time-l",
+        "math-g1-coins-l",
+        "math-g1-data-l"
+      ]
+    },
+    {
+      "id": "math-meas-g2",
+      "title": "2nd grade",
+      "level": "g2",
+      "lessons": [
+        "math-g2-measure-l",
+        "math-g2-estimate-l",
+        "math-g2-time5-l",
+        "math-g2-calendar-l",
+        "math-g2-money-l",
+        "math-g2-graphs-l"
+      ]
+    },
+    {
+      "id": "math-meas-g3",
+      "title": "3rd grade",
+      "level": "g3",
+      "lessons": [
+        "math-g3-time-l",
+        "math-g3-money-l",
+        "math-g3-mass-l",
+        "math-g3-graphs-l",
+        "math-g3-lineplot-l",
+        "math-g3-area-l",
+        "math-g3-perimeter-l"
+      ]
+    },
+    {
+      "id": "math-meas-g4",
+      "title": "4th grade",
+      "level": "g4",
+      "lessons": [
+        "math-g4-units-l",
+        "math-g4-measurewords-l",
+        "math-g4-areaperim-l",
+        "math-g4-lineplot-l",
+        "math-g4-angles-l"
+      ]
+    },
+    {
+      "id": "math-meas-g5",
+      "title": "5th grade",
+      "level": "g5",
+      "lessons": [
+        "math-g5-convert-l",
+        "math-g5-lineplot-l",
+        "math-g5-center-l",
+        "math-g5-volume-l",
+        "math-g5-volumeform-l"
+      ]
+    },
+    {
+      "id": "math-frac-g3",
+      "title": "3rd grade",
+      "level": "g3",
+      "lessons": [
+        "math-g3-unitfrac-l",
+        "math-g3-fracline-l",
+        "math-g3-equivfrac-l"
+      ]
+    },
+    {
+      "id": "math-frac-g4",
+      "title": "4th grade",
+      "level": "g4",
+      "lessons": [
+        "math-g4-equiv-l",
+        "math-g4-comparefrac-l",
+        "math-g4-addfrac-l",
+        "math-g4-multfrac-l",
+        "math-g4-decimals-l"
+      ]
+    },
+    {
+      "id": "math-frac-g5",
+      "title": "5th grade",
+      "level": "g5",
+      "lessons": [
+        "math-g5-addfrac-l",
+        "math-g5-fracdiv-l",
+        "math-g5-multfrac-l",
+        "math-g5-divfrac-l"
+      ]
+    },
+    {
+      "id": "math-ratio-g6",
+      "title": "6th grade",
+      "level": "g6",
+      "lessons": [
+        "math-g6-ratio-l",
+        "math-g6-unitrate-l",
+        "math-g6-ratiotables-l",
+        "math-g6-percent-l",
+        "math-g6-unitconvert-l"
+      ]
+    },
+    {
+      "id": "math-ratio-g7",
+      "title": "7th grade",
+      "level": "g7",
+      "lessons": [
+        "math-g7-unitratefrac-l",
+        "math-g7-proportional-l",
+        "math-g7-percentprob-l"
+      ]
+    },
+    {
+      "id": "math-ns-g6",
+      "title": "6th grade",
+      "level": "g6",
+      "lessons": [
+        "math-g6-divfrac-l",
+        "math-g6-fluent-l",
+        "math-g6-gcf-l",
+        "math-g6-negatives-l",
+        "math-g6-absvalue-l",
+        "math-g6-coordplane-l"
+      ]
+    },
+    {
+      "id": "math-ns-g7",
+      "title": "7th grade",
+      "level": "g7",
+      "lessons": [
+        "math-g7-addint-l",
+        "math-g7-multint-l",
+        "math-g7-rational-l",
+        "math-g7-primefactor-l",
+        "math-g7-sqrt-l"
+      ]
+    },
+    {
+      "id": "math-ns-g8",
+      "title": "8th grade",
+      "level": "g8",
+      "lessons": [
+        "math-g8-irrational-l"
+      ]
+    },
+    {
+      "id": "math-ee-g6",
+      "title": "6th grade",
+      "level": "g6",
+      "lessons": [
+        "math-g6-exponents-l",
+        "math-g6-variables-l",
+        "math-g6-equivexpr-l",
+        "math-g6-solve-l",
+        "math-g6-inequal-l",
+        "math-g6-depvar-l"
+      ]
+    },
+    {
+      "id": "math-ee-g7",
+      "title": "7th grade",
+      "level": "g7",
+      "lessons": [
+        "math-g7-linearexpr-l",
+        "math-g7-multistep-l",
+        "math-g7-equations-l",
+        "math-g7-inequal-l"
+      ]
+    },
+    {
+      "id": "math-ee-g8",
+      "title": "8th grade",
+      "level": "g8",
+      "lessons": [
+        "math-g8-exponents-l",
+        "math-g8-roots-l",
+        "math-g8-scinot-l",
+        "math-g8-slope-l",
+        "math-g8-linear-l",
+        "math-g8-systems-l"
+      ]
+    },
+    {
+      "id": "math-func-g8",
+      "title": "8th grade",
+      "level": "g8",
+      "lessons": [
+        "math-g8-function-l",
+        "math-g8-comparefunc-l",
+        "math-g8-linearfunc-l",
+        "math-g8-model-l",
+        "math-g8-describegraph-l"
+      ]
+    },
+    {
+      "id": "math-sp-g6",
+      "title": "6th grade",
+      "level": "g6",
+      "lessons": [
+        "math-g6-statq-l",
+        "math-g6-center-l",
+        "math-g6-displays-l",
+        "math-g6-summarize-l"
+      ]
+    },
+    {
+      "id": "math-sp-g7",
+      "title": "7th grade",
+      "level": "g7",
+      "lessons": [
+        "math-g7-sampling-l",
+        "math-g7-compare-l",
+        "math-g7-probability-l",
+        "math-g7-models-l",
+        "math-g7-summarize-l"
+      ]
+    },
+    {
+      "id": "math-sp-g8",
+      "title": "8th grade",
+      "level": "g8",
+      "lessons": [
+        "math-g8-scatter-l",
+        "math-g8-trendline-l",
+        "math-g8-compound-l"
+      ]
+    },
+    {
+      "id": "math-precalc-g12",
+      "title": "12th grade",
+      "level": "g12",
+      "lessons": [
+        "math-pre-functions-l",
+        "math-pre-polyrational-l",
+        "math-pre-complex-l",
+        "math-pre-logs-l",
+        "math-pre-sequences-l",
+        "math-pre-conics-l",
+        "math-pre-matrices-l",
+        "math-pre-unitcircle-l",
+        "math-pre-trigfuncs-l",
+        "math-pre-triangles-l",
+        "math-pre-identities-l",
+        "math-pre-polar-l",
+        "math-pre-vectors-l",
+        "math-pre-data-l"
+      ]
+    },
+    {
+      "id": "math-calc-g12",
+      "title": "12th grade",
+      "level": "g12",
+      "lessons": [
+        "math-calc-limits-l",
+        "math-calc-asymptotes-l",
+        "math-calc-continuity-l",
+        "math-calc-derivative-l",
+        "math-calc-rules-l",
+        "math-calc-tangent-l",
+        "math-calc-curve-l",
+        "math-calc-optimize-l",
+        "math-calc-riemann-l",
+        "math-calc-ftc-l",
+        "math-calc-antideriv-l",
+        "math-calc-apps-l"
+      ]
+    },
+    {
+      "id": "math-stats-g12",
+      "title": "12th grade",
+      "level": "g12",
+      "lessons": [
+        "math-stat-design-l",
+        "math-stat-describe-l",
+        "math-stat-normal-l",
+        "math-stat-bivariate-l",
+        "math-stat-probability-l",
+        "math-stat-random-l",
+        "math-stat-binomial-l",
+        "math-stat-sampling-l",
+        "math-stat-inference-l"
+      ]
+    },
+    {
+      "id": "math-qr-g12",
+      "title": "12th grade",
+      "level": "g12",
+      "lessons": [
+        "math-qr-numbers-l",
+        "math-qr-finance-l",
+        "math-qr-business-l",
+        "math-qr-ratios-l",
+        "math-qr-models-l",
+        "math-qr-linprog-l",
+        "math-qr-data-l",
+        "math-qr-normal-l",
+        "math-qr-risk-l",
+        "math-qr-measure-l"
+      ]
+    },
+    {
+      "id": "math-finite-g12",
+      "title": "12th grade",
+      "level": "g12",
+      "lessons": [
+        "math-fin-sets-l",
+        "math-fin-matrices-l",
+        "math-fin-counting-l",
+        "math-fin-graphs-l",
+        "math-fin-optimize-l",
+        "math-fin-probability-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-math-onetwo-l",
+      "title": "Understands one and two",
+      "teaches": [
+        "prek-math-onetwo"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-onetwo-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "At snack, ask for 'one cracker', then 'two'. Hand out one spoon to each person.",
+            "materials": "Snacks, spoons",
+            "checklist": [
+              "Gives exactly 1 or 2 when asked"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-more-l",
+      "title": "Picks which has more",
+      "teaches": [
+        "prek-math-more"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-more-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make two piles, one much bigger. 'Which has more?' Then even them out: 'Now they're the same.'",
+            "materials": "Blocks or snacks",
+            "checklist": [
+              "Picks the bigger pile",
+              "Understands 'all gone' and 'more'"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-count5rote-l",
+      "title": "Counts aloud to 5",
+      "teaches": [
+        "prek-math-count5rote"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-count5rote-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Count stairs, jumps and buttons together every day. Sing counting songs.",
+            "materials": "Nothing",
+            "checklist": [
+              "Says 1 to 5 in order on their own"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-give3-l",
+      "title": "Counts out up to 5 things",
+      "teaches": [
+        "prek-math-give3"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-give3-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Toy restaurant: 'I'd like three berries, please.' Touch and move each one while counting.",
+            "materials": "Small toys or food",
+            "checklist": [
+              "Touches each once while counting",
+              "Stops at the number asked",
+              "Says how many there are"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-count10rote-l",
+      "title": "Counts aloud to 10",
+      "teaches": [
+        "prek-math-count10rote"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-count10rote-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Count down to a rocket launch, and up while waiting: swings, brushing teeth.",
+            "materials": "Nothing",
+            "checklist": [
+              "Says 1 to 10 in order"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-subitize-l",
+      "title": "Sees 1 to 3 without counting",
+      "teaches": [
+        "prek-math-subitize"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-subitize-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Flash a few dots or fingers briefly: 'How many did you see?' Play a dice game.",
+            "materials": "A die or dot cards",
+            "checklist": [
+              "Names 1, 2 or 3 at a glance"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-numerals5-l",
+      "title": "Recognizes numerals 1 to 5",
+      "teaches": [
+        "prek-math-numerals5"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-numerals5-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Label five cups 1-5 and put that many pom-poms or pasta in each. Hunt for numbers on doors.\nSafety: watch small items.",
+            "materials": "Cups, pasta or large pom-poms",
+            "checklist": [
+              "Names numerals 1-5 out of order",
+              "Matches numeral to amount"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-count10obj-l",
+      "title": "Counts 10 things",
+      "teaches": [
+        "prek-math-count10obj"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-count10obj-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Set the table or line up cars. Count, then spread them out and ask 'How many now?'",
+            "materials": "10 small objects",
+            "checklist": [
+              "Counts 10 accurately",
+              "Knows the last number is the total",
+              "Knows spreading them doesn't change it"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-numerals10-l",
+      "title": "Recognizes numerals 0 to 10",
+      "teaches": [
+        "prek-math-numerals10"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-numerals10-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Number cards on the floor: call one and hop to it. Put them in order to make a number road.",
+            "materials": "Cards numbered 0-10",
+            "checklist": [
+              "Names 0-10 out of order",
+              "Puts them mostly in order"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-compare-l",
+      "title": "Compares two groups",
+      "teaches": [
+        "prek-math-compare"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-compare-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Deal cards or blocks into two piles. Match them up one to one to see which has more, less or the same.",
+            "materials": "Blocks or picture cards",
+            "checklist": [
+              "Says more, fewer or same correctly up to 10"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-addaway-l",
+      "title": "Adds and takes away with objects",
+      "teaches": [
+        "prek-math-addaway"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-addaway-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Bus game: 2 toys ride, 1 more gets on. How many now? Someone gets off.",
+            "materials": "Toys and a box",
+            "checklist": [
+              "Solves adding and taking away within 5 using toys"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-math-count20-l",
+      "title": "Counts aloud to 20",
+      "teaches": [
+        "prek-math-count20"
+      ],
+      "blocks": [
+        {
+          "id": "prek-math-count20-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Count while bouncing a ball. The teens are odd words, so say them often and playfully.",
+            "materials": "A ball",
+            "checklist": [
+              "Says 1 to 20, small slips are fine"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-match-l",
+      "title": "Matches things that are the same",
+      "teaches": [
+        "prek-shapes-match"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-match-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sort laundry together: find the sock's partner.",
+            "materials": "Socks or picture pairs",
+            "checklist": [
+              "Matches pairs without help"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-colors-l",
+      "title": "Names basic colors",
+      "teaches": [
+        "prek-shapes-colors"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-colors-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Color hunt: 'Find something red.' Do one color a day, then ask 'What color is this?'",
+            "materials": "Things around the house",
+            "checklist": [
+              "Names red, blue, yellow and green",
+              "Then most common colors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-bigsmall-l",
+      "title": "Knows big and small",
+      "teaches": [
+        "prek-shapes-bigsmall"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-bigsmall-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Line up a big and a small spoon, shoe and bear. Make yourself big and small.",
+            "materials": "Pairs of objects",
+            "checklist": [
+              "Points to big and small correctly"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-sort1-l",
+      "title": "Sorts by one thing",
+      "teaches": [
+        "prek-shapes-sort1"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-sort1-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sort toys into bowls by color, then another day by kind.",
+            "materials": "Bowls and mixed toys",
+            "checklist": [
+              "Keeps sorting by the same rule"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-shapes3-l",
+      "title": "Names circle, square, triangle",
+      "teaches": [
+        "prek-shapes-shapes3"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-shapes3-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Cut big shapes and hide them. Find shapes in the house: plates, windows, roof.\nSafety: adult does the cutting.",
+            "materials": "Paper shapes",
+            "checklist": [
+              "Names all three",
+              "Finds them in real things"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-pattern-l",
+      "title": "Copies and continues a pattern",
+      "teaches": [
+        "prek-shapes-pattern"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-pattern-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make red-blue-red-blue with blocks, or clap-stomp. Ask 'What comes next?'",
+            "materials": "Two colors of blocks",
+            "checklist": [
+              "Copies an AB pattern",
+              "Says what comes next"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-longer-l",
+      "title": "Compares long, tall and heavy",
+      "teaches": [
+        "prek-shapes-longer"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-longer-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Build two towers. Line up sticks. Hold a can in one hand and a feather in the other.",
+            "materials": "Blocks, sticks, objects",
+            "checklist": [
+              "Uses longer, shorter, taller, heavier correctly"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-puzzle-l",
+      "title": "Finishes a simple puzzle",
+      "teaches": [
+        "prek-shapes-puzzle"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-puzzle-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Do a 6-12 piece puzzle together. Talk about edges and turning pieces.",
+            "materials": "A floor or wooden puzzle",
+            "checklist": [
+              "Finishes it, turning pieces to fit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-shapes5-l",
+      "title": "Describes more shapes",
+      "teaches": [
+        "prek-shapes-shapes5"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-shapes5-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Feel shapes in a mystery bag. Count sides and corners. Add rectangle and diamond.",
+            "materials": "Bag and shape pieces",
+            "checklist": [
+              "Names 5 shapes",
+              "Counts sides and corners"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-sort2-l",
+      "title": "Sorts two different ways",
+      "teaches": [
+        "prek-shapes-sort2"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-sort2-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sort buttons or toys by color, then say 'Can you sort them another way?'\nSafety: buttons are a choking risk.",
+            "materials": "Large mixed objects",
+            "checklist": [
+              "Re-sorts by a new rule",
+              "Explains the rule"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-pattern2-l",
+      "title": "Makes their own pattern",
+      "teaches": [
+        "prek-shapes-pattern2"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-pattern2-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make bead or sticker patterns and let them invent one for you to finish.",
+            "materials": "Stickers, blocks or large beads",
+            "checklist": [
+              "Creates and explains a repeating pattern, such as AAB or ABC"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-shapes-order-l",
+      "title": "Puts things in size order",
+      "teaches": [
+        "prek-shapes-order"
+      ],
+      "blocks": [
+        {
+          "id": "prek-shapes-order-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Line up three to five cups or bears from smallest to biggest.",
+            "materials": "Nesting cups",
+            "checklist": [
+              "Orders 5 items by size"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "math-k-count100-l",
+      "title": "Counts to 100 by ones and tens",
+      "teaches": [
+        "math-k-count100"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-countfrom-l",
+      "title": "Counts on from any number",
+      "teaches": [
+        "math-k-countfrom"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-write20-l",
+      "title": "Writes numerals 0 to 20",
+      "teaches": [
+        "math-k-write20"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-cardinal-l",
+      "title": "The last number counted tells how many",
+      "teaches": [
+        "math-k-cardinal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-count20obj-l",
+      "title": "Counts out up to 20 things",
+      "teaches": [
+        "math-k-count20obj"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-compare-l",
+      "title": "Compares groups and numerals to 10",
+      "teaches": [
+        "math-k-compare"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-teens-l",
+      "title": "Teen numbers are ten and some ones",
+      "teaches": [
+        "math-k-teens"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-count120-l",
+      "title": "Counts, reads and writes to 120",
+      "teaches": [
+        "math-g1-count120"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-skip-l",
+      "title": "Counts by 2s, 5s and 10s",
+      "teaches": [
+        "math-g1-skip"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-ordinal-l",
+      "title": "Uses ordinal numbers, first to tenth",
+      "teaches": [
+        "math-g1-ordinal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-tensones-l",
+      "title": "Tens and ones in two-digit numbers",
+      "teaches": [
+        "math-g1-tensones"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-compare2-l",
+      "title": "Compares two-digit numbers with <, = and >",
+      "teaches": [
+        "math-g1-compare2"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-tenmore-l",
+      "title": "Finds 10 more and 10 less in their head",
+      "teaches": [
+        "math-g1-tenmore"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-add100-l",
+      "title": "Adds within 100 with tens and ones",
+      "teaches": [
+        "math-g1-add100"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-hundreds-l",
+      "title": "Hundreds, tens and ones",
+      "teaches": [
+        "math-g2-hundreds"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-count1000-l",
+      "title": "Counts to 1,000 and skip counts by 5s, 10s and 100s",
+      "teaches": [
+        "math-g2-count1000"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-expanded-l",
+      "title": "Reads and writes numbers in expanded form",
+      "teaches": [
+        "math-g2-expanded"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-compare3-l",
+      "title": "Compares three-digit numbers",
+      "teaches": [
+        "math-g2-compare3"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-numberline-l",
+      "title": "Places numbers on a number line",
+      "teaches": [
+        "math-g2-numberline"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-evenodd-l",
+      "title": "Even and odd numbers",
+      "teaches": [
+        "math-g2-evenodd"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-round-l",
+      "title": "Rounds to the nearest 10, 100 or 1,000",
+      "teaches": [
+        "math-g3-round"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-compare100k-l",
+      "title": "Reads, writes and compares numbers to 100,000",
+      "teaches": [
+        "math-g3-compare100k"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-add1000-l",
+      "title": "Adds and subtracts within 1,000 fluently",
+      "teaches": [
+        "math-g3-add1000"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-mult10-l",
+      "title": "Multiplies by multiples of 10",
+      "teaches": [
+        "math-g3-mult10"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-placevalue-l",
+      "title": "Each place is ten times the one to its right",
+      "teaches": [
+        "math-g4-placevalue"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-million-l",
+      "title": "Reads, writes and compares numbers to 1,000,000",
+      "teaches": [
+        "math-g4-million"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-round-l",
+      "title": "Rounds multi-digit numbers",
+      "teaches": [
+        "math-g4-round"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-addsub-l",
+      "title": "Adds and subtracts with the standard method",
+      "teaches": [
+        "math-g4-addsub"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-multiply-l",
+      "title": "Multiplies up to 4 digits by 1, and 2 digits by 2",
+      "teaches": [
+        "math-g4-multiply"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-divide-l",
+      "title": "Divides up to 4 digits by 1 digit",
+      "teaches": [
+        "math-g4-divide"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-placevalue-l",
+      "title": "Place value to thousandths",
+      "teaches": [
+        "math-g5-placevalue"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-powers10-l",
+      "title": "Powers of 10 and moving the decimal point",
+      "teaches": [
+        "math-g5-powers10"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-rounddec-l",
+      "title": "Rounds decimals",
+      "teaches": [
+        "math-g5-rounddec"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-multiply-l",
+      "title": "Multiplies multi-digit numbers fluently",
+      "teaches": [
+        "math-g5-multiply"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-divide-l",
+      "title": "Divides by two-digit numbers",
+      "teaches": [
+        "math-g5-divide"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-decops-l",
+      "title": "Adds, subtracts, multiplies and divides decimals",
+      "teaches": [
+        "math-g5-decops"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-patterns-l",
+      "title": "Finds and extends number and shape patterns",
+      "teaches": [
+        "math-k-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-position-l",
+      "title": "Uses above, below, beside and behind",
+      "teaches": [
+        "math-k-position"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-name2d3d-l",
+      "title": "Names flat and solid shapes",
+      "teaches": [
+        "math-k-name2d3d"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-compareshapes-l",
+      "title": "Compares shapes by sides and corners",
+      "teaches": [
+        "math-k-compareshapes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-buildshapes-l",
+      "title": "Builds and draws shapes",
+      "teaches": [
+        "math-k-buildshapes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-composeshapes-l",
+      "title": "Puts shapes together to make new ones",
+      "teaches": [
+        "math-k-composeshapes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-attributes-l",
+      "title": "Tells what makes a shape that shape",
+      "teaches": [
+        "math-g1-attributes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-compose-l",
+      "title": "Builds new shapes from shapes",
+      "teaches": [
+        "math-g1-compose"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-halves-l",
+      "title": "Splits shapes into halves and fourths",
+      "teaches": [
+        "math-g1-halves"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-shapes-l",
+      "title": "Names shapes by sides and angles",
+      "teaches": [
+        "math-g2-shapes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-solids-l",
+      "title": "Describes cubes, prisms, cones and cylinders",
+      "teaches": [
+        "math-g2-solids"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-partition-l",
+      "title": "Splits rectangles into equal squares",
+      "teaches": [
+        "math-g2-partition"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-thirds-l",
+      "title": "Halves, thirds and fourths of shapes",
+      "teaches": [
+        "math-g2-thirds"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-quads-l",
+      "title": "Sorts quadrilaterals: rhombuses, rectangles and squares",
+      "teaches": [
+        "math-g3-quads"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-partarea-l",
+      "title": "Splits shapes into parts with equal area",
+      "teaches": [
+        "math-g3-partarea"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-lines-l",
+      "title": "Points, lines, rays, and parallel and perpendicular lines",
+      "teaches": [
+        "math-g4-lines"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-classify-l",
+      "title": "Sorts shapes by their lines and angles",
+      "teaches": [
+        "math-g4-classify"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-symmetry-l",
+      "title": "Lines of symmetry",
+      "teaches": [
+        "math-g4-symmetry"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-coords-l",
+      "title": "Graphs points on a coordinate grid",
+      "teaches": [
+        "math-g5-coords"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-hierarchy-l",
+      "title": "Classifies shapes in a hierarchy",
+      "teaches": [
+        "math-g5-hierarchy"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-area-l",
+      "title": "Area of triangles and other polygons",
+      "teaches": [
+        "math-g6-area"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-volfrac-l",
+      "title": "Volume with fractional edges",
+      "teaches": [
+        "math-g6-volfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-gridpolygons-l",
+      "title": "Polygons on the coordinate plane",
+      "teaches": [
+        "math-g6-gridpolygons"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-nets-l",
+      "title": "Nets and surface area",
+      "teaches": [
+        "math-g6-nets"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-scale-l",
+      "title": "Scale drawings",
+      "teaches": [
+        "math-g7-scale"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-construct-l",
+      "title": "Draws shapes with given conditions",
+      "teaches": [
+        "math-g7-construct"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-circles-l",
+      "title": "Area and circumference of circles",
+      "teaches": [
+        "math-g7-circles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-angles-l",
+      "title": "Supplementary, complementary, vertical and adjacent angles",
+      "teaches": [
+        "math-g7-angles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-surface-l",
+      "title": "Area, volume and surface area problems",
+      "teaches": [
+        "math-g7-surface"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-transform-l",
+      "title": "Translations, rotations, reflections and dilations",
+      "teaches": [
+        "math-g8-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-congruent-l",
+      "title": "Congruence and similarity through transformations",
+      "teaches": [
+        "math-g8-congruent"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-pythag-l",
+      "title": "The Pythagorean theorem",
+      "teaches": [
+        "math-g8-pythag"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-distance-l",
+      "title": "Distance between points on a grid",
+      "teaches": [
+        "math-g8-distance"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-volume-l",
+      "title": "Volume of cones, cylinders and spheres",
+      "teaches": [
+        "math-g8-volume"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-surface-l",
+      "title": "Surface area of pyramids and spheres",
+      "teaches": [
+        "math-g8-surface"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-addsub-l",
+      "title": "Acts out adding and taking away",
+      "teaches": [
+        "math-k-addsub"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-wordprob-l",
+      "title": "Story problems within 10",
+      "teaches": [
+        "math-k-wordprob"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-decompose-l",
+      "title": "Breaks numbers to 10 into two parts",
+      "teaches": [
+        "math-k-decompose"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-make10-l",
+      "title": "Finds the number that makes 10",
+      "teaches": [
+        "math-k-make10"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-fluent10-l",
+      "title": "Adds and subtracts within 10 quickly",
+      "teaches": [
+        "math-k-fluent10"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-addsub20-l",
+      "title": "Adds and subtracts within 20",
+      "teaches": [
+        "math-g1-addsub20"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-wordprob-l",
+      "title": "Story problems within 20",
+      "teaches": [
+        "math-g1-wordprob"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-wordprob100-l",
+      "title": "Story problems within 100",
+      "teaches": [
+        "math-g1-wordprob100"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-properties-l",
+      "title": "Uses turn-around and grouping facts",
+      "teaches": [
+        "math-g1-properties"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-equalsign-l",
+      "title": "Knows what the equal sign means",
+      "teaches": [
+        "math-g1-equalsign"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-patterns-l",
+      "title": "Makes and explains patterns",
+      "teaches": [
+        "math-g1-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-fluent30-l",
+      "title": "Adds and subtracts within 30 in their head",
+      "teaches": [
+        "math-g2-fluent30"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-add100-l",
+      "title": "Adds and subtracts within 100",
+      "teaches": [
+        "math-g2-add100"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-add1000-l",
+      "title": "Adds and subtracts within 1,000",
+      "teaches": [
+        "math-g2-add1000"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-wordprob-l",
+      "title": "One- and two-step story problems within 100",
+      "teaches": [
+        "math-g2-wordprob"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-arrays-l",
+      "title": "Arrays and repeated addition",
+      "teaches": [
+        "math-g2-arrays"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-patterns-l",
+      "title": "Patterns in addition and hundreds charts",
+      "teaches": [
+        "math-g2-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-meaningmult-l",
+      "title": "What multiplying and dividing mean",
+      "teaches": [
+        "math-g3-meaningmult"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-multwords-l",
+      "title": "Multiplication and division story problems",
+      "teaches": [
+        "math-g3-multwords"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-unknown-l",
+      "title": "Finds the missing number in a fact",
+      "teaches": [
+        "math-g3-unknown"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-properties-l",
+      "title": "Uses properties to multiply",
+      "teaches": [
+        "math-g3-properties"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-multfacts-l",
+      "title": "Knows multiplication facts to 10 × 10",
+      "teaches": [
+        "math-g3-multfacts"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-twostep-l",
+      "title": "Two-step story problems",
+      "teaches": [
+        "math-g3-twostep"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-patterns-l",
+      "title": "Patterns in the times table",
+      "teaches": [
+        "math-g3-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-multcompare-l",
+      "title": "Multiplying as comparing: 3 times as many",
+      "teaches": [
+        "math-g4-multcompare"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-multistep-l",
+      "title": "Multi-step story problems with remainders",
+      "teaches": [
+        "math-g4-multistep"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-factors-l",
+      "title": "Factors, multiples, primes and composites",
+      "teaches": [
+        "math-g4-factors"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-patterns-l",
+      "title": "Patterns that follow a rule",
+      "teaches": [
+        "math-g4-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-expressions-l",
+      "title": "Writes and works out expressions with parentheses",
+      "teaches": [
+        "math-g5-expressions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-patterns-l",
+      "title": "Two patterns from two rules, compared",
+      "teaches": [
+        "math-g5-patterns"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-attributes-l",
+      "title": "Names what can be measured",
+      "teaches": [
+        "math-k-attributes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-comparemeasure-l",
+      "title": "Compares which is longer or heavier",
+      "teaches": [
+        "math-k-comparemeasure"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-coins-l",
+      "title": "Names penny, nickel, dime and quarter",
+      "teaches": [
+        "math-k-coins"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-timewords-l",
+      "title": "Uses morning, today, yesterday and tomorrow",
+      "teaches": [
+        "math-k-timewords"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-k-sortcount-l",
+      "title": "Sorts things and counts each group",
+      "teaches": [
+        "math-k-sortcount"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-length-l",
+      "title": "Orders and measures length with units",
+      "teaches": [
+        "math-g1-length"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-time-l",
+      "title": "Tells time to the hour and half hour",
+      "teaches": [
+        "math-g1-time"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-coins-l",
+      "title": "Knows what each coin is worth",
+      "teaches": [
+        "math-g1-coins"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g1-data-l",
+      "title": "Sorts data into groups and reads it",
+      "teaches": [
+        "math-g1-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-measure-l",
+      "title": "Measures in inches, feet, centimeters and meters",
+      "teaches": [
+        "math-g2-measure"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-estimate-l",
+      "title": "Estimates and compares lengths",
+      "teaches": [
+        "math-g2-estimate"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-time5-l",
+      "title": "Tells time to 5 minutes, with a.m. and p.m.",
+      "teaches": [
+        "math-g2-time5"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-calendar-l",
+      "title": "Days, weeks, months and years",
+      "teaches": [
+        "math-g2-calendar"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-money-l",
+      "title": "Counts coins and bills",
+      "teaches": [
+        "math-g2-money"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g2-graphs-l",
+      "title": "Picture graphs, bar graphs and line plots",
+      "teaches": [
+        "math-g2-graphs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-time-l",
+      "title": "Time to the minute, and elapsed time",
+      "teaches": [
+        "math-g3-time"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-money-l",
+      "title": "Money problems with dollars and cents",
+      "teaches": [
+        "math-g3-money"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-mass-l",
+      "title": "Liquid volume, mass and temperature",
+      "teaches": [
+        "math-g3-mass"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-graphs-l",
+      "title": "Scaled picture and bar graphs",
+      "teaches": [
+        "math-g3-graphs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-lineplot-l",
+      "title": "Line plots with halves and fourths",
+      "teaches": [
+        "math-g3-lineplot"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-area-l",
+      "title": "Area by counting squares and by multiplying",
+      "teaches": [
+        "math-g3-area"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-perimeter-l",
+      "title": "Perimeter",
+      "teaches": [
+        "math-g3-perimeter"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-units-l",
+      "title": "Sizes of units, and converting larger to smaller",
+      "teaches": [
+        "math-g4-units"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-measurewords-l",
+      "title": "Measurement story problems",
+      "teaches": [
+        "math-g4-measurewords"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-areaperim-l",
+      "title": "Area and perimeter formulas for rectangles",
+      "teaches": [
+        "math-g4-areaperim"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-lineplot-l",
+      "title": "Line plots with fractions",
+      "teaches": [
+        "math-g4-lineplot"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-angles-l",
+      "title": "Measures and draws angles",
+      "teaches": [
+        "math-g4-angles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-convert-l",
+      "title": "Converts units within a system",
+      "teaches": [
+        "math-g5-convert"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-lineplot-l",
+      "title": "Line plots with fraction data",
+      "teaches": [
+        "math-g5-lineplot"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-center-l",
+      "title": "Mean, median, mode and range",
+      "teaches": [
+        "math-g5-center"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-volume-l",
+      "title": "Volume with unit cubes",
+      "teaches": [
+        "math-g5-volume"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-volumeform-l",
+      "title": "Volume formulas, and adding volumes",
+      "teaches": [
+        "math-g5-volumeform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-unitfrac-l",
+      "title": "Unit fractions such as 1/4",
+      "teaches": [
+        "math-g3-unitfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-fracline-l",
+      "title": "Fractions on a number line",
+      "teaches": [
+        "math-g3-fracline"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g3-equivfrac-l",
+      "title": "Equal fractions, and comparing fractions",
+      "teaches": [
+        "math-g3-equivfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-equiv-l",
+      "title": "Equivalent fractions",
+      "teaches": [
+        "math-g4-equiv"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-comparefrac-l",
+      "title": "Compares fractions with different denominators",
+      "teaches": [
+        "math-g4-comparefrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-addfrac-l",
+      "title": "Adds and subtracts fractions and mixed numbers with like denominators",
+      "teaches": [
+        "math-g4-addfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-multfrac-l",
+      "title": "Multiplies a fraction by a whole number",
+      "teaches": [
+        "math-g4-multfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g4-decimals-l",
+      "title": "Tenths and hundredths as decimals",
+      "teaches": [
+        "math-g4-decimals"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-addfrac-l",
+      "title": "Adds and subtracts fractions with unlike denominators",
+      "teaches": [
+        "math-g5-addfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-fracdiv-l",
+      "title": "A fraction is a division",
+      "teaches": [
+        "math-g5-fracdiv"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-multfrac-l",
+      "title": "Multiplies fractions and mixed numbers",
+      "teaches": [
+        "math-g5-multfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g5-divfrac-l",
+      "title": "Divides unit fractions and whole numbers",
+      "teaches": [
+        "math-g5-divfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-ratio-l",
+      "title": "What a ratio is",
+      "teaches": [
+        "math-g6-ratio"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-unitrate-l",
+      "title": "Unit rates",
+      "teaches": [
+        "math-g6-unitrate"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-ratiotables-l",
+      "title": "Ratio tables, double number lines and graphs",
+      "teaches": [
+        "math-g6-ratiotables"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-percent-l",
+      "title": "Percents as rates per 100",
+      "teaches": [
+        "math-g6-percent"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-unitconvert-l",
+      "title": "Converts units with ratios",
+      "teaches": [
+        "math-g6-unitconvert"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-unitratefrac-l",
+      "title": "Unit rates with fractions",
+      "teaches": [
+        "math-g7-unitratefrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-proportional-l",
+      "title": "Proportional relationships and the constant of proportionality",
+      "teaches": [
+        "math-g7-proportional"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-percentprob-l",
+      "title": "Percent problems: tax, tips, discounts and interest",
+      "teaches": [
+        "math-g7-percentprob"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-divfrac-l",
+      "title": "Divides fractions by fractions",
+      "teaches": [
+        "math-g6-divfrac"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-fluent-l",
+      "title": "Long division and decimal fluency",
+      "teaches": [
+        "math-g6-fluent"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-gcf-l",
+      "title": "Greatest common factor and least common multiple",
+      "teaches": [
+        "math-g6-gcf"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-negatives-l",
+      "title": "Positive and negative numbers",
+      "teaches": [
+        "math-g6-negatives"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-absvalue-l",
+      "title": "Ordering rational numbers, and absolute value",
+      "teaches": [
+        "math-g6-absvalue"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-coordplane-l",
+      "title": "All four quadrants, and distances",
+      "teaches": [
+        "math-g6-coordplane"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-addint-l",
+      "title": "Adds and subtracts rational numbers",
+      "teaches": [
+        "math-g7-addint"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-multint-l",
+      "title": "Multiplies and divides rational numbers",
+      "teaches": [
+        "math-g7-multint"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-rational-l",
+      "title": "Computes fluently with rational numbers",
+      "teaches": [
+        "math-g7-rational"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-primefactor-l",
+      "title": "Prime factorization",
+      "teaches": [
+        "math-g7-primefactor"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-sqrt-l",
+      "title": "Square roots of perfect squares",
+      "teaches": [
+        "math-g7-sqrt"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-irrational-l",
+      "title": "Irrational numbers, and estimating them",
+      "teaches": [
+        "math-g8-irrational"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-exponents-l",
+      "title": "Whole-number exponents",
+      "teaches": [
+        "math-g6-exponents"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-variables-l",
+      "title": "Expressions with variables",
+      "teaches": [
+        "math-g6-variables"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-equivexpr-l",
+      "title": "Equivalent expressions and the distributive property",
+      "teaches": [
+        "math-g6-equivexpr"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-solve-l",
+      "title": "One-step equations",
+      "teaches": [
+        "math-g6-solve"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-inequal-l",
+      "title": "Writes and graphs inequalities",
+      "teaches": [
+        "math-g6-inequal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-depvar-l",
+      "title": "Dependent and independent variables",
+      "teaches": [
+        "math-g6-depvar"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-linearexpr-l",
+      "title": "Adds, factors and expands linear expressions",
+      "teaches": [
+        "math-g7-linearexpr"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-multistep-l",
+      "title": "Multi-step problems with rational numbers",
+      "teaches": [
+        "math-g7-multistep"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-equations-l",
+      "title": "Two-step equations",
+      "teaches": [
+        "math-g7-equations"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-inequal-l",
+      "title": "Two-step inequalities",
+      "teaches": [
+        "math-g7-inequal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-exponents-l",
+      "title": "Rules for integer exponents",
+      "teaches": [
+        "math-g8-exponents"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-roots-l",
+      "title": "Square roots and cube roots",
+      "teaches": [
+        "math-g8-roots"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-scinot-l",
+      "title": "Scientific notation",
+      "teaches": [
+        "math-g8-scinot"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-slope-l",
+      "title": "Slope, and graphs of proportional relationships",
+      "teaches": [
+        "math-g8-slope"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-linear-l",
+      "title": "Linear equations with variables on both sides",
+      "teaches": [
+        "math-g8-linear"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-systems-l",
+      "title": "Systems of two linear equations",
+      "teaches": [
+        "math-g8-systems"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-function-l",
+      "title": "What a function is",
+      "teaches": [
+        "math-g8-function"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-comparefunc-l",
+      "title": "Compares functions in tables, graphs and words",
+      "teaches": [
+        "math-g8-comparefunc"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-linearfunc-l",
+      "title": "Linear and nonlinear functions",
+      "teaches": [
+        "math-g8-linearfunc"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-model-l",
+      "title": "Models with linear functions",
+      "teaches": [
+        "math-g8-model"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-describegraph-l",
+      "title": "Describes graphs: increasing, decreasing, steady",
+      "teaches": [
+        "math-g8-describegraph"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-statq-l",
+      "title": "Statistical questions and variability",
+      "teaches": [
+        "math-g6-statq"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-center-l",
+      "title": "Center and spread of data",
+      "teaches": [
+        "math-g6-center"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-displays-l",
+      "title": "Dot plots, histograms and box plots",
+      "teaches": [
+        "math-g6-displays"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g6-summarize-l",
+      "title": "Describes a data set in context",
+      "teaches": [
+        "math-g6-summarize"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-sampling-l",
+      "title": "Random samples and inferences",
+      "teaches": [
+        "math-g7-sampling"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-compare-l",
+      "title": "Compares two groups of data",
+      "teaches": [
+        "math-g7-compare"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-probability-l",
+      "title": "Probability of simple events",
+      "teaches": [
+        "math-g7-probability"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-models-l",
+      "title": "Probability models and experiments",
+      "teaches": [
+        "math-g7-models"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g7-summarize-l",
+      "title": "Summarizes data in context",
+      "teaches": [
+        "math-g7-summarize"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-scatter-l",
+      "title": "Scatter plots and association",
+      "teaches": [
+        "math-g8-scatter"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-trendline-l",
+      "title": "Lines of best fit, and predicting",
+      "teaches": [
+        "math-g8-trendline"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-g8-compound-l",
+      "title": "Probability of compound events",
+      "teaches": [
+        "math-g8-compound"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-functions-l",
+      "title": "Function families, composition and inverses",
+      "teaches": [
+        "math-pre-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-polyrational-l",
+      "title": "Polynomial and rational functions",
+      "teaches": [
+        "math-pre-polyrational"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-complex-l",
+      "title": "Complex numbers",
+      "teaches": [
+        "math-pre-complex"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-logs-l",
+      "title": "Exponential and logarithmic functions",
+      "teaches": [
+        "math-pre-logs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-sequences-l",
+      "title": "Sequences, series and sigma notation",
+      "teaches": [
+        "math-pre-sequences"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-conics-l",
+      "title": "Conic sections",
+      "teaches": [
+        "math-pre-conics"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-matrices-l",
+      "title": "Matrices and systems of equations",
+      "teaches": [
+        "math-pre-matrices"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-unitcircle-l",
+      "title": "Radians and the unit circle",
+      "teaches": [
+        "math-pre-unitcircle"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-trigfuncs-l",
+      "title": "Graphs of trigonometric functions",
+      "teaches": [
+        "math-pre-trigfuncs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-triangles-l",
+      "title": "Law of Sines and Law of Cosines",
+      "teaches": [
+        "math-pre-triangles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-identities-l",
+      "title": "Trigonometric identities",
+      "teaches": [
+        "math-pre-identities"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-polar-l",
+      "title": "Polar coordinates and parametric curves",
+      "teaches": [
+        "math-pre-polar"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-vectors-l",
+      "title": "Vectors",
+      "teaches": [
+        "math-pre-vectors"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-pre-data-l",
+      "title": "Models for data with two variables",
+      "teaches": [
+        "math-pre-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-limits-l",
+      "title": "Limits",
+      "teaches": [
+        "math-calc-limits"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-asymptotes-l",
+      "title": "Limits at infinity and asymptotes",
+      "teaches": [
+        "math-calc-asymptotes"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-continuity-l",
+      "title": "Continuity",
+      "teaches": [
+        "math-calc-continuity"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-derivative-l",
+      "title": "The derivative as a rate of change",
+      "teaches": [
+        "math-calc-derivative"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-rules-l",
+      "title": "Derivative rules: product, quotient and chain",
+      "teaches": [
+        "math-calc-rules"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-tangent-l",
+      "title": "Tangent lines and the Mean Value Theorem",
+      "teaches": [
+        "math-calc-tangent"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-curve-l",
+      "title": "Curve sketching with derivatives",
+      "teaches": [
+        "math-calc-curve"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-optimize-l",
+      "title": "Optimization, motion and related rates",
+      "teaches": [
+        "math-calc-optimize"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-riemann-l",
+      "title": "Riemann sums and the definite integral",
+      "teaches": [
+        "math-calc-riemann"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-ftc-l",
+      "title": "The Fundamental Theorem of Calculus",
+      "teaches": [
+        "math-calc-ftc"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-antideriv-l",
+      "title": "Antiderivatives and substitution",
+      "teaches": [
+        "math-calc-antideriv"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-calc-apps-l",
+      "title": "Area, volume and accumulation with integrals",
+      "teaches": [
+        "math-calc-apps"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-design-l",
+      "title": "Designing studies and collecting data",
+      "teaches": [
+        "math-stat-design"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-describe-l",
+      "title": "Describing distributions",
+      "teaches": [
+        "math-stat-describe"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-normal-l",
+      "title": "Normal distributions and z-scores",
+      "teaches": [
+        "math-stat-normal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-bivariate-l",
+      "title": "Regression and correlation",
+      "teaches": [
+        "math-stat-bivariate"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-probability-l",
+      "title": "Probability rules",
+      "teaches": [
+        "math-stat-probability"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-random-l",
+      "title": "Counting, odds and random variables",
+      "teaches": [
+        "math-stat-random"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-binomial-l",
+      "title": "Binomial random variables",
+      "teaches": [
+        "math-stat-binomial"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-sampling-l",
+      "title": "Sampling distributions and the central limit theorem",
+      "teaches": [
+        "math-stat-sampling"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-stat-inference-l",
+      "title": "Confidence intervals and tests",
+      "teaches": [
+        "math-stat-inference"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-numbers-l",
+      "title": "Numbers in context: percents, rates and estimates",
+      "teaches": [
+        "math-qr-numbers"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-finance-l",
+      "title": "Personal finance: interest, loans and credit",
+      "teaches": [
+        "math-qr-finance"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-business-l",
+      "title": "Small business plans and budgets",
+      "teaches": [
+        "math-qr-business"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-ratios-l",
+      "title": "Ratios, rates and indices in the news",
+      "teaches": [
+        "math-qr-ratios"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-models-l",
+      "title": "Choosing and judging models",
+      "teaches": [
+        "math-qr-models"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-linprog-l",
+      "title": "Linear programming",
+      "teaches": [
+        "math-qr-linprog"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-data-l",
+      "title": "Reading and questioning data and graphs",
+      "teaches": [
+        "math-qr-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-normal-l",
+      "title": "Normal distributions and confidence",
+      "teaches": [
+        "math-qr-normal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-risk-l",
+      "title": "Probability, risk and expected value",
+      "teaches": [
+        "math-qr-risk"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-qr-measure-l",
+      "title": "Measurement, precision and design",
+      "teaches": [
+        "math-qr-measure"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-sets-l",
+      "title": "Sets and Venn diagrams",
+      "teaches": [
+        "math-fin-sets"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-matrices-l",
+      "title": "Matrices and systems of equations",
+      "teaches": [
+        "math-fin-matrices"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-counting-l",
+      "title": "Counting and paths",
+      "teaches": [
+        "math-fin-counting"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-graphs-l",
+      "title": "Networks, graph coloring and scheduling",
+      "teaches": [
+        "math-fin-graphs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-optimize-l",
+      "title": "Bin packing, linear programming and the simplex method",
+      "teaches": [
+        "math-fin-optimize"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-fin-probability-l",
+      "title": "Probability, odds and Markov chains",
+      "teaches": [
+        "math-fin-probability"
+      ],
+      "blocks": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-math-onetwo",
+      "title": "Understands one and two",
+      "icon": "✌️",
+      "requires": []
+    },
+    {
+      "id": "prek-math-more",
+      "title": "Picks which has more",
+      "icon": "🍇",
+      "requires": []
+    },
+    {
+      "id": "prek-math-count5rote",
+      "title": "Counts aloud to 5",
+      "icon": "🖐️",
+      "requires": []
+    },
+    {
+      "id": "prek-math-give3",
+      "title": "Counts out up to 5 things",
+      "icon": "🫐",
+      "requires": [
+        "prek-math-count5rote",
+        "prek-math-onetwo"
+      ]
+    },
+    {
+      "id": "prek-math-count10rote",
+      "title": "Counts aloud to 10",
+      "icon": "🔟",
+      "requires": [
+        "prek-math-count5rote"
+      ]
+    },
+    {
+      "id": "prek-math-subitize",
+      "title": "Sees 1 to 3 without counting",
+      "icon": "🎲",
+      "requires": [
+        "prek-math-give3"
+      ]
+    },
+    {
+      "id": "prek-math-numerals5",
+      "title": "Recognizes numerals 1 to 5",
+      "icon": "5️⃣",
+      "requires": [
+        "prek-math-give3"
+      ]
+    },
+    {
+      "id": "prek-math-count10obj",
+      "title": "Counts 10 things",
+      "icon": "🧮",
+      "requires": [
+        "prek-math-give3",
+        "prek-math-count10rote"
+      ]
+    },
+    {
+      "id": "prek-math-numerals10",
+      "title": "Recognizes numerals 0 to 10",
+      "icon": "🔢",
+      "requires": [
+        "prek-math-numerals5",
+        "prek-math-count10obj"
+      ]
+    },
+    {
+      "id": "prek-math-compare",
+      "title": "Compares two groups",
+      "icon": "⚖️",
+      "requires": [
+        "prek-math-more",
+        "prek-math-count10obj"
+      ]
+    },
+    {
+      "id": "prek-math-addaway",
+      "title": "Adds and takes away with objects",
+      "icon": "🚌",
+      "requires": [
+        "prek-math-give3",
+        "prek-math-count10obj"
+      ]
+    },
+    {
+      "id": "prek-math-count20",
+      "title": "Counts aloud to 20",
+      "icon": "🚀",
+      "requires": [
+        "prek-math-count10rote"
+      ]
+    },
+    {
+      "id": "prek-shapes-match",
+      "title": "Matches things that are the same",
+      "icon": "🧦",
+      "requires": []
+    },
+    {
+      "id": "prek-shapes-colors",
+      "title": "Names basic colors",
+      "icon": "🌈",
+      "requires": []
+    },
+    {
+      "id": "prek-shapes-bigsmall",
+      "title": "Knows big and small",
+      "icon": "🐘",
+      "requires": []
+    },
+    {
+      "id": "prek-shapes-sort1",
+      "title": "Sorts by one thing",
+      "icon": "🗂️",
+      "requires": [
+        "prek-shapes-match"
+      ]
+    },
+    {
+      "id": "prek-shapes-shapes3",
+      "title": "Names circle, square, triangle",
+      "icon": "⭕",
+      "requires": [
+        "prek-shapes-match"
+      ]
+    },
+    {
+      "id": "prek-shapes-pattern",
+      "title": "Copies and continues a pattern",
+      "icon": "🔴",
+      "requires": [
+        "prek-shapes-sort1",
+        "prek-shapes-colors"
+      ]
+    },
+    {
+      "id": "prek-shapes-longer",
+      "title": "Compares long, tall and heavy",
+      "icon": "📏",
+      "requires": [
+        "prek-shapes-bigsmall"
+      ]
+    },
+    {
+      "id": "prek-shapes-puzzle",
+      "title": "Finishes a simple puzzle",
+      "icon": "🧩",
+      "requires": [
+        "prek-shapes-match"
+      ]
+    },
+    {
+      "id": "prek-shapes-shapes5",
+      "title": "Describes more shapes",
+      "icon": "🔷",
+      "requires": [
+        "prek-shapes-shapes3"
+      ]
+    },
+    {
+      "id": "prek-shapes-sort2",
+      "title": "Sorts two different ways",
+      "icon": "🔀",
+      "requires": [
+        "prek-shapes-sort1"
+      ]
+    },
+    {
+      "id": "prek-shapes-pattern2",
+      "title": "Makes their own pattern",
+      "icon": "🎨",
+      "requires": [
+        "prek-shapes-pattern"
+      ]
+    },
+    {
+      "id": "prek-shapes-order",
+      "title": "Puts things in size order",
+      "icon": "📶",
+      "requires": [
+        "prek-shapes-longer"
+      ]
+    },
+    {
+      "id": "math-k-count100",
+      "title": "Counts to 100 by ones and tens",
+      "icon": "💯",
+      "requires": [
+        "prek-math-count20"
+      ],
+      "standards": [
+        "IN K.NS.1",
+        "TN K.CC.A.1"
+      ]
+    },
+    {
+      "id": "math-k-countfrom",
+      "title": "Counts on from any number",
+      "icon": "➡️",
+      "requires": [
+        "math-k-count100"
+      ],
+      "standards": [
+        "IN K.NS.1",
+        "TN K.CC.A.2"
+      ]
+    },
+    {
+      "id": "math-k-write20",
+      "title": "Writes numerals 0 to 20",
+      "icon": "✏️",
+      "requires": [
+        "prek-math-numerals10"
+      ],
+      "standards": [
+        "IN K.NS.2",
+        "TN K.CC.A.3"
+      ]
+    },
+    {
+      "id": "math-k-cardinal",
+      "title": "The last number counted tells how many",
+      "icon": "🧺",
+      "requires": [
+        "prek-math-count10obj"
+      ],
+      "standards": [
+        "IN K.NS.3",
+        "TN K.CC.B.5"
+      ]
+    },
+    {
+      "id": "math-k-count20obj",
+      "title": "Counts out up to 20 things",
+      "icon": "🐞",
+      "requires": [
+        "math-k-cardinal"
+      ],
+      "standards": [
+        "IN K.NS.4",
+        "IN K.NS.5",
+        "TN K.CC.B.6"
+      ]
+    },
+    {
+      "id": "math-k-compare",
+      "title": "Compares groups and numerals to 10",
+      "icon": "🐊",
+      "requires": [
+        "prek-math-compare",
+        "math-k-cardinal"
+      ],
+      "standards": [
+        "IN K.NS.6",
+        "TN K.CC.C.7",
+        "TN K.CC.C.8"
+      ]
+    },
+    {
+      "id": "math-k-teens",
+      "title": "Teen numbers are ten and some ones",
+      "icon": "🔟",
+      "requires": [
+        "math-k-count20obj"
+      ],
+      "standards": [
+        "IN K.NS.7",
+        "TN K.NBT.A.1"
+      ]
+    },
+    {
+      "id": "math-g1-count120",
+      "title": "Counts, reads and writes to 120",
+      "icon": "🔢",
+      "requires": [
+        "math-k-count100",
+        "math-k-write20"
+      ],
+      "standards": [
+        "IN 1.NS.1",
+        "TN 1.NBT.A.1"
+      ]
+    },
+    {
+      "id": "math-g1-skip",
+      "title": "Counts by 2s, 5s and 10s",
+      "icon": "🦘",
+      "requires": [
+        "math-g1-count120"
+      ],
+      "standards": [
+        "IN 1.NS.1",
+        "TN 1.NBT.A"
+      ]
+    },
+    {
+      "id": "math-g1-ordinal",
+      "title": "Uses ordinal numbers, first to tenth",
+      "icon": "🥇",
+      "requires": [
+        "math-k-count20obj"
+      ],
+      "standards": [
+        "IN 1.NS.3"
+      ]
+    },
+    {
+      "id": "math-g1-tensones",
+      "title": "Tens and ones in two-digit numbers",
+      "icon": "🧮",
+      "requires": [
+        "math-k-teens"
+      ],
+      "standards": [
+        "IN 1.NS.2",
+        "TN 1.NBT.B.3"
+      ]
+    },
+    {
+      "id": "math-g1-compare2",
+      "title": "Compares two-digit numbers with <, = and >",
+      "icon": "🐊",
+      "requires": [
+        "math-g1-tensones",
+        "math-k-compare"
+      ],
+      "standards": [
+        "IN 1.NS.4",
+        "TN 1.NBT.B.4"
+      ]
+    },
+    {
+      "id": "math-g1-tenmore",
+      "title": "Finds 10 more and 10 less in their head",
+      "icon": "🔟",
+      "requires": [
+        "math-g1-tensones"
+      ],
+      "standards": [
+        "IN 1.NS.1",
+        "TN 1.NBT.C"
+      ]
+    },
+    {
+      "id": "math-g1-add100",
+      "title": "Adds within 100 with tens and ones",
+      "icon": "💯",
+      "requires": [
+        "math-g1-tensones",
+        "math-g1-addsub20"
+      ],
+      "standards": [
+        "IN 1.CA.1",
+        "TN 1.NBT.C"
+      ]
+    },
+    {
+      "id": "math-g2-hundreds",
+      "title": "Hundreds, tens and ones",
+      "icon": "💯",
+      "requires": [
+        "math-g1-tensones"
+      ],
+      "standards": [
+        "IN 2.NS.5",
+        "TN 2.NBT.A.1"
+      ]
+    },
+    {
+      "id": "math-g2-count1000",
+      "title": "Counts to 1,000 and skip counts by 5s, 10s and 100s",
+      "icon": "🔢",
+      "requires": [
+        "math-g1-skip"
+      ],
+      "standards": [
+        "IN 2.NS.1",
+        "TN 2.NBT.A.2"
+      ]
+    },
+    {
+      "id": "math-g2-expanded",
+      "title": "Reads and writes numbers in expanded form",
+      "icon": "✍️",
+      "requires": [
+        "math-g2-hundreds"
+      ],
+      "standards": [
+        "IN 2.NS.2",
+        "TN 2.NBT.A.3"
+      ]
+    },
+    {
+      "id": "math-g2-compare3",
+      "title": "Compares three-digit numbers",
+      "icon": "🐊",
+      "requires": [
+        "math-g2-hundreds",
+        "math-g1-compare2"
+      ],
+      "standards": [
+        "IN 2.NS.4",
+        "TN 2.NBT.A.4"
+      ]
+    },
+    {
+      "id": "math-g2-numberline",
+      "title": "Places numbers on a number line",
+      "icon": "📏",
+      "requires": [
+        "math-g2-hundreds"
+      ],
+      "standards": [
+        "IN 2.NS.6",
+        "TN 2.MD.B"
+      ]
+    },
+    {
+      "id": "math-g2-evenodd",
+      "title": "Even and odd numbers",
+      "icon": "⚫",
+      "requires": [
+        "math-g1-skip"
+      ],
+      "standards": [
+        "IN 2.NS.3",
+        "TN 2.OA.C.3"
+      ]
+    },
+    {
+      "id": "math-g3-round",
+      "title": "Rounds to the nearest 10, 100 or 1,000",
+      "icon": "🎯",
+      "requires": [
+        "math-g2-numberline"
+      ],
+      "standards": [
+        "IN 3.NS.6",
+        "TN 3.NBT.A.1"
+      ]
+    },
+    {
+      "id": "math-g3-compare100k",
+      "title": "Reads, writes and compares numbers to 100,000",
+      "icon": "🔢",
+      "requires": [
+        "math-g2-compare3"
+      ],
+      "standards": [
+        "IN 3.NS.1",
+        "TN 4.NBT.A.2"
+      ]
+    },
+    {
+      "id": "math-g3-add1000",
+      "title": "Adds and subtracts within 1,000 fluently",
+      "icon": "➕",
+      "requires": [
+        "math-g2-add1000"
+      ],
+      "standards": [
+        "IN 3.CA.1",
+        "TN 3.NBT.A.2"
+      ]
+    },
+    {
+      "id": "math-g3-mult10",
+      "title": "Multiplies by multiples of 10",
+      "icon": "✖️",
+      "requires": [
+        "math-g3-multfacts"
+      ],
+      "standards": [
+        "TN 3.NBT.A.3"
+      ]
+    },
+    {
+      "id": "math-g4-placevalue",
+      "title": "Each place is ten times the one to its right",
+      "icon": "🔢",
+      "requires": [
+        "math-g3-compare100k"
+      ],
+      "standards": [
+        "IN 4.NS.1",
+        "TN 4.NBT.A.1"
+      ]
+    },
+    {
+      "id": "math-g4-million",
+      "title": "Reads, writes and compares numbers to 1,000,000",
+      "icon": "🏙️",
+      "requires": [
+        "math-g4-placevalue"
+      ],
+      "standards": [
+        "IN 4.NS.1",
+        "TN 4.NBT.A.2"
+      ]
+    },
+    {
+      "id": "math-g4-round",
+      "title": "Rounds multi-digit numbers",
+      "icon": "🎯",
+      "requires": [
+        "math-g3-round",
+        "math-g4-million"
+      ],
+      "standards": [
+        "IN 4.NS.7",
+        "TN 4.NBT.A.3"
+      ]
+    },
+    {
+      "id": "math-g4-addsub",
+      "title": "Adds and subtracts with the standard method",
+      "icon": "➕",
+      "requires": [
+        "math-g3-add1000"
+      ],
+      "standards": [
+        "IN 4.CA.1",
+        "TN 4.NBT.B.4"
+      ]
+    },
+    {
+      "id": "math-g4-multiply",
+      "title": "Multiplies up to 4 digits by 1, and 2 digits by 2",
+      "icon": "✖️",
+      "requires": [
+        "math-g3-multfacts",
+        "math-g3-mult10"
+      ],
+      "standards": [
+        "IN 4.CA.3",
+        "TN 4.NBT.B.5"
+      ]
+    },
+    {
+      "id": "math-g4-divide",
+      "title": "Divides up to 4 digits by 1 digit",
+      "icon": "➗",
+      "requires": [
+        "math-g4-multiply"
+      ],
+      "standards": [
+        "IN 4.CA.2",
+        "TN 4.NBT.B.6"
+      ]
+    },
+    {
+      "id": "math-g5-placevalue",
+      "title": "Place value to thousandths",
+      "icon": "🔢",
+      "requires": [
+        "math-g4-placevalue",
+        "math-g4-decimals"
+      ],
+      "standards": [
+        "IN 5.NS.1",
+        "TN 5.NBT.A.1",
+        "TN 5.NBT.A.3"
+      ]
+    },
+    {
+      "id": "math-g5-powers10",
+      "title": "Powers of 10 and moving the decimal point",
+      "icon": "🔟",
+      "requires": [
+        "math-g5-placevalue"
+      ],
+      "standards": [
+        "IN 5.NS.3",
+        "TN 5.NBT.A.2"
+      ]
+    },
+    {
+      "id": "math-g5-rounddec",
+      "title": "Rounds decimals",
+      "icon": "🎯",
+      "requires": [
+        "math-g5-placevalue",
+        "math-g4-round"
+      ],
+      "standards": [
+        "IN 5.NS.1",
+        "TN 5.NBT.A.4"
+      ]
+    },
+    {
+      "id": "math-g5-multiply",
+      "title": "Multiplies multi-digit numbers fluently",
+      "icon": "✖️",
+      "requires": [
+        "math-g4-multiply"
+      ],
+      "standards": [
+        "IN 5.CA.3",
+        "TN 5.NBT.B.5"
+      ]
+    },
+    {
+      "id": "math-g5-divide",
+      "title": "Divides by two-digit numbers",
+      "icon": "➗",
+      "requires": [
+        "math-g4-divide",
+        "math-g5-multiply"
+      ],
+      "standards": [
+        "IN 5.CA.2",
+        "TN 5.NBT.B.6"
+      ]
+    },
+    {
+      "id": "math-g5-decops",
+      "title": "Adds, subtracts, multiplies and divides decimals",
+      "icon": "💲",
+      "requires": [
+        "math-g5-placevalue",
+        "math-g5-divide"
+      ],
+      "standards": [
+        "IN 5.CA.9",
+        "TN 5.NBT.B.7"
+      ]
+    },
+    {
+      "id": "math-k-patterns",
+      "title": "Finds and extends number and shape patterns",
+      "icon": "🔁",
+      "requires": [
+        "prek-shapes-pattern2"
+      ],
+      "standards": [
+        "IN K.CA.4"
+      ]
+    },
+    {
+      "id": "math-k-position",
+      "title": "Uses above, below, beside and behind",
+      "icon": "📍",
+      "requires": [
+        "prek-shapes-shapes5"
+      ],
+      "standards": [
+        "IN K.G.1",
+        "TN K.G.A.1"
+      ]
+    },
+    {
+      "id": "math-k-name2d3d",
+      "title": "Names flat and solid shapes",
+      "icon": "🔷",
+      "requires": [
+        "prek-shapes-shapes5"
+      ],
+      "standards": [
+        "IN K.G.1",
+        "TN K.G.A.2",
+        "TN K.G.A.3"
+      ]
+    },
+    {
+      "id": "math-k-compareshapes",
+      "title": "Compares shapes by sides and corners",
+      "icon": "🔍",
+      "requires": [
+        "math-k-name2d3d"
+      ],
+      "standards": [
+        "IN K.G.1",
+        "TN K.G.B.4"
+      ]
+    },
+    {
+      "id": "math-k-buildshapes",
+      "title": "Builds and draws shapes",
+      "icon": "🧱",
+      "requires": [
+        "math-k-name2d3d"
+      ],
+      "standards": [
+        "TN K.G.B.5"
+      ]
+    },
+    {
+      "id": "math-k-composeshapes",
+      "title": "Puts shapes together to make new ones",
+      "icon": "🧩",
+      "requires": [
+        "math-k-buildshapes",
+        "prek-shapes-puzzle"
+      ],
+      "standards": [
+        "TN K.G.B.6"
+      ]
+    },
+    {
+      "id": "math-g1-attributes",
+      "title": "Tells what makes a shape that shape",
+      "icon": "🔺",
+      "requires": [
+        "math-k-compareshapes"
+      ],
+      "standards": [
+        "IN 1.G.1",
+        "TN 1.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g1-compose",
+      "title": "Builds new shapes from shapes",
+      "icon": "🧩",
+      "requires": [
+        "math-k-composeshapes"
+      ],
+      "standards": [
+        "IN 1.G.2",
+        "TN 1.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g1-halves",
+      "title": "Splits shapes into halves and fourths",
+      "icon": "🍕",
+      "requires": [
+        "math-g1-compose"
+      ],
+      "standards": [
+        "IN 1.G.3",
+        "TN 1.G.A.3"
+      ]
+    },
+    {
+      "id": "math-g2-shapes",
+      "title": "Names shapes by sides and angles",
+      "icon": "⬟",
+      "requires": [
+        "math-g1-attributes"
+      ],
+      "standards": [
+        "IN 2.G.1",
+        "TN 2.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g2-solids",
+      "title": "Describes cubes, prisms, cones and cylinders",
+      "icon": "🧊",
+      "requires": [
+        "math-g2-shapes"
+      ],
+      "standards": [
+        "IN 2.G.2"
+      ]
+    },
+    {
+      "id": "math-g2-partition",
+      "title": "Splits rectangles into equal squares",
+      "icon": "🔲",
+      "requires": [
+        "math-g1-halves"
+      ],
+      "standards": [
+        "IN 2.G.3",
+        "TN 2.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g2-thirds",
+      "title": "Halves, thirds and fourths of shapes",
+      "icon": "🥧",
+      "requires": [
+        "math-g1-halves"
+      ],
+      "standards": [
+        "IN 2.G.4",
+        "TN 2.G.A.3"
+      ]
+    },
+    {
+      "id": "math-g3-quads",
+      "title": "Sorts quadrilaterals: rhombuses, rectangles and squares",
+      "icon": "🔷",
+      "requires": [
+        "math-g2-shapes"
+      ],
+      "standards": [
+        "IN 3.G.1",
+        "TN 3.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g3-partarea",
+      "title": "Splits shapes into parts with equal area",
+      "icon": "🍫",
+      "requires": [
+        "math-g2-partition",
+        "math-g3-unitfrac"
+      ],
+      "standards": [
+        "TN 3.G.A"
+      ]
+    },
+    {
+      "id": "math-g4-lines",
+      "title": "Points, lines, rays, and parallel and perpendicular lines",
+      "icon": "📍",
+      "requires": [
+        "math-g3-quads"
+      ],
+      "standards": [
+        "IN 4.G.2",
+        "TN 4.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g4-classify",
+      "title": "Sorts shapes by their lines and angles",
+      "icon": "🔺",
+      "requires": [
+        "math-g4-lines"
+      ],
+      "standards": [
+        "IN 4.G.3",
+        "TN 4.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g4-symmetry",
+      "title": "Lines of symmetry",
+      "icon": "🦋",
+      "requires": [
+        "math-g4-classify"
+      ],
+      "standards": [
+        "TN 4.G.A.3"
+      ]
+    },
+    {
+      "id": "math-g5-coords",
+      "title": "Graphs points on a coordinate grid",
+      "icon": "📍",
+      "requires": [
+        "math-g4-lines"
+      ],
+      "standards": [
+        "IN 5.CA.12",
+        "TN 5.G.A"
+      ]
+    },
+    {
+      "id": "math-g5-hierarchy",
+      "title": "Classifies shapes in a hierarchy",
+      "icon": "🔷",
+      "requires": [
+        "math-g4-classify"
+      ],
+      "standards": [
+        "IN 5.G.1",
+        "TN 5.G.B.3"
+      ]
+    },
+    {
+      "id": "math-g6-area",
+      "title": "Area of triangles and other polygons",
+      "icon": "🔺",
+      "requires": [
+        "math-g4-areaperim"
+      ],
+      "standards": [
+        "IN 6.GM.3",
+        "TN 6.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g6-volfrac",
+      "title": "Volume with fractional edges",
+      "icon": "📦",
+      "requires": [
+        "math-g5-volumeform"
+      ],
+      "standards": [
+        "IN 6.GM.4",
+        "TN 6.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g6-gridpolygons",
+      "title": "Polygons on the coordinate plane",
+      "icon": "📍",
+      "requires": [
+        "math-g6-coordplane"
+      ],
+      "standards": [
+        "TN 6.G.A.3"
+      ]
+    },
+    {
+      "id": "math-g6-nets",
+      "title": "Nets and surface area",
+      "icon": "🧊",
+      "requires": [
+        "math-g6-area"
+      ],
+      "standards": [
+        "IN 6.GM.2",
+        "TN 6.G.A.4"
+      ]
+    },
+    {
+      "id": "math-g7-scale",
+      "title": "Scale drawings",
+      "icon": "🗺️",
+      "requires": [
+        "math-g7-proportional"
+      ],
+      "standards": [
+        "IN 7.GM.1",
+        "TN 7.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g7-construct",
+      "title": "Draws shapes with given conditions",
+      "icon": "✏️",
+      "requires": [
+        "math-g4-angles"
+      ],
+      "standards": [
+        "TN 7.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g7-circles",
+      "title": "Area and circumference of circles",
+      "icon": "⭕",
+      "requires": [
+        "math-g6-area"
+      ],
+      "standards": [
+        "IN 7.GM.2",
+        "TN 7.G.B"
+      ]
+    },
+    {
+      "id": "math-g7-angles",
+      "title": "Supplementary, complementary, vertical and adjacent angles",
+      "icon": "📐",
+      "requires": [
+        "math-g7-construct"
+      ],
+      "standards": [
+        "TN 7.G.B"
+      ]
+    },
+    {
+      "id": "math-g7-surface",
+      "title": "Area, volume and surface area problems",
+      "icon": "🧊",
+      "requires": [
+        "math-g6-nets",
+        "math-g6-volfrac"
+      ],
+      "standards": [
+        "IN 7.GM.3",
+        "TN 7.G.B"
+      ]
+    },
+    {
+      "id": "math-g8-transform",
+      "title": "Translations, rotations, reflections and dilations",
+      "icon": "🔄",
+      "requires": [
+        "math-g7-scale"
+      ],
+      "standards": [
+        "IN 8.GM.1",
+        "TN 8.G.A.1"
+      ]
+    },
+    {
+      "id": "math-g8-congruent",
+      "title": "Congruence and similarity through transformations",
+      "icon": "🟰",
+      "requires": [
+        "math-g8-transform"
+      ],
+      "standards": [
+        "TN 8.G.A.2"
+      ]
+    },
+    {
+      "id": "math-g8-pythag",
+      "title": "The Pythagorean theorem",
+      "icon": "📐",
+      "requires": [
+        "math-g8-roots",
+        "math-g7-angles"
+      ],
+      "standards": [
+        "IN 8.GM.3",
+        "TN 8.G.B"
+      ]
+    },
+    {
+      "id": "math-g8-distance",
+      "title": "Distance between points on a grid",
+      "icon": "📏",
+      "requires": [
+        "math-g8-pythag"
+      ],
+      "standards": [
+        "IN 8.GM.3",
+        "TN 8.G.B"
+      ]
+    },
+    {
+      "id": "math-g8-volume",
+      "title": "Volume of cones, cylinders and spheres",
+      "icon": "🍦",
+      "requires": [
+        "math-g7-circles",
+        "math-g7-surface"
+      ],
+      "standards": [
+        "IN 8.GM.2",
+        "TN 8.G.C.6"
+      ]
+    },
+    {
+      "id": "math-g8-surface",
+      "title": "Surface area of pyramids and spheres",
+      "icon": "🌐",
+      "requires": [
+        "math-g8-volume"
+      ],
+      "standards": [
+        "IN 8.GM.2"
+      ]
+    },
+    {
+      "id": "math-k-addsub",
+      "title": "Acts out adding and taking away",
+      "icon": "🚌",
+      "requires": [
+        "prek-math-addaway"
+      ],
+      "standards": [
+        "IN K.CA.1",
+        "TN K.OA.A.1"
+      ]
+    },
+    {
+      "id": "math-k-wordprob",
+      "title": "Story problems within 10",
+      "icon": "🧸",
+      "requires": [
+        "math-k-addsub"
+      ],
+      "standards": [
+        "IN K.CA.2",
+        "TN K.OA.A.2"
+      ]
+    },
+    {
+      "id": "math-k-decompose",
+      "title": "Breaks numbers to 10 into two parts",
+      "icon": "✂️",
+      "requires": [
+        "math-k-addsub"
+      ],
+      "standards": [
+        "IN K.CA.3",
+        "TN K.OA.A.3"
+      ]
+    },
+    {
+      "id": "math-k-make10",
+      "title": "Finds the number that makes 10",
+      "icon": "🤝",
+      "requires": [
+        "math-k-decompose"
+      ],
+      "standards": [
+        "IN K.CA.3",
+        "TN K.OA.A.4"
+      ]
+    },
+    {
+      "id": "math-k-fluent10",
+      "title": "Adds and subtracts within 10 quickly",
+      "icon": "⚡",
+      "requires": [
+        "math-k-decompose"
+      ],
+      "standards": [
+        "TN K.OA.A.5"
+      ]
+    },
+    {
+      "id": "math-g1-addsub20",
+      "title": "Adds and subtracts within 20",
+      "icon": "➕",
+      "requires": [
+        "math-k-fluent10",
+        "math-k-make10"
+      ],
+      "standards": [
+        "IN 1.CA.1",
+        "TN 1.OA.C"
+      ]
+    },
+    {
+      "id": "math-g1-wordprob",
+      "title": "Story problems within 20",
+      "icon": "📖",
+      "requires": [
+        "math-k-wordprob",
+        "math-g1-addsub20"
+      ],
+      "standards": [
+        "IN 1.CA.2",
+        "TN 1.OA.A"
+      ]
+    },
+    {
+      "id": "math-g1-wordprob100",
+      "title": "Story problems within 100",
+      "icon": "📚",
+      "requires": [
+        "math-g1-wordprob",
+        "math-g1-add100"
+      ],
+      "standards": [
+        "IN 1.CA.2",
+        "TN 2.OA.A.1"
+      ]
+    },
+    {
+      "id": "math-g1-properties",
+      "title": "Uses turn-around and grouping facts",
+      "icon": "🔄",
+      "requires": [
+        "math-g1-addsub20"
+      ],
+      "standards": [
+        "TN 1.OA.B"
+      ]
+    },
+    {
+      "id": "math-g1-equalsign",
+      "title": "Knows what the equal sign means",
+      "icon": "🟰",
+      "requires": [
+        "math-g1-addsub20"
+      ],
+      "standards": [
+        "IN 1.CA.3",
+        "TN 1.OA.D"
+      ]
+    },
+    {
+      "id": "math-g1-patterns",
+      "title": "Makes and explains patterns",
+      "icon": "🔁",
+      "requires": [
+        "math-k-patterns"
+      ],
+      "standards": [
+        "IN 1.CA.4"
+      ]
+    },
+    {
+      "id": "math-g2-fluent30",
+      "title": "Adds and subtracts within 30 in their head",
+      "icon": "⚡",
+      "requires": [
+        "math-g1-addsub20"
+      ],
+      "standards": [
+        "TN 2.OA.B.2"
+      ]
+    },
+    {
+      "id": "math-g2-add100",
+      "title": "Adds and subtracts within 100",
+      "icon": "➕",
+      "requires": [
+        "math-g1-add100",
+        "math-g2-fluent30"
+      ],
+      "standards": [
+        "IN 2.CA.2",
+        "TN 2.NBT.B.5"
+      ]
+    },
+    {
+      "id": "math-g2-add1000",
+      "title": "Adds and subtracts within 1,000",
+      "icon": "🏗️",
+      "requires": [
+        "math-g2-add100",
+        "math-g2-hundreds"
+      ],
+      "standards": [
+        "IN 2.CA.4",
+        "TN 2.NBT.B"
+      ]
+    },
+    {
+      "id": "math-g2-wordprob",
+      "title": "One- and two-step story problems within 100",
+      "icon": "📖",
+      "requires": [
+        "math-g1-wordprob100",
+        "math-g2-add100"
+      ],
+      "standards": [
+        "IN 2.CA.1",
+        "TN 2.OA.A.1"
+      ]
+    },
+    {
+      "id": "math-g2-arrays",
+      "title": "Arrays and repeated addition",
+      "icon": "🟦",
+      "requires": [
+        "math-g2-evenodd"
+      ],
+      "standards": [
+        "IN 2.CA.3",
+        "TN 2.OA.C.4"
+      ]
+    },
+    {
+      "id": "math-g2-patterns",
+      "title": "Patterns in addition and hundreds charts",
+      "icon": "🔁",
+      "requires": [
+        "math-g1-patterns"
+      ],
+      "standards": [
+        "TN 2.OA.D.5"
+      ]
+    },
+    {
+      "id": "math-g3-meaningmult",
+      "title": "What multiplying and dividing mean",
+      "icon": "🟦",
+      "requires": [
+        "math-g2-arrays"
+      ],
+      "standards": [
+        "IN 3.CA.3",
+        "IN 3.CA.4",
+        "TN 3.OA.A.1",
+        "TN 3.OA.A.2"
+      ]
+    },
+    {
+      "id": "math-g3-multwords",
+      "title": "Multiplication and division story problems",
+      "icon": "📖",
+      "requires": [
+        "math-g3-meaningmult"
+      ],
+      "standards": [
+        "IN 3.CA.7",
+        "TN 3.OA.A.3"
+      ]
+    },
+    {
+      "id": "math-g3-unknown",
+      "title": "Finds the missing number in a fact",
+      "icon": "❓",
+      "requires": [
+        "math-g3-meaningmult"
+      ],
+      "standards": [
+        "TN 3.OA.A.4"
+      ]
+    },
+    {
+      "id": "math-g3-properties",
+      "title": "Uses properties to multiply",
+      "icon": "🔄",
+      "requires": [
+        "math-g3-meaningmult",
+        "math-g1-properties"
+      ],
+      "standards": [
+        "IN 3.CA.5",
+        "TN 3.OA.B"
+      ]
+    },
+    {
+      "id": "math-g3-multfacts",
+      "title": "Knows multiplication facts to 10 × 10",
+      "icon": "⚡",
+      "requires": [
+        "math-g3-properties"
+      ],
+      "standards": [
+        "IN 3.CA.6",
+        "TN 3.OA.C.7"
+      ]
+    },
+    {
+      "id": "math-g3-twostep",
+      "title": "Two-step story problems",
+      "icon": "🪜",
+      "requires": [
+        "math-g3-multwords",
+        "math-g3-add1000"
+      ],
+      "standards": [
+        "IN 3.CA.2",
+        "TN 3.OA.D.8"
+      ]
+    },
+    {
+      "id": "math-g3-patterns",
+      "title": "Patterns in the times table",
+      "icon": "🔁",
+      "requires": [
+        "math-g3-multfacts",
+        "math-g2-patterns"
+      ],
+      "standards": [
+        "IN 3.CA.8",
+        "TN 3.OA.D.9"
+      ]
+    },
+    {
+      "id": "math-g4-multcompare",
+      "title": "Multiplying as comparing: 3 times as many",
+      "icon": "🔍",
+      "requires": [
+        "math-g3-multwords"
+      ],
+      "standards": [
+        "IN 4.CA.5",
+        "TN 4.OA.A"
+      ]
+    },
+    {
+      "id": "math-g4-multistep",
+      "title": "Multi-step story problems with remainders",
+      "icon": "🪜",
+      "requires": [
+        "math-g3-twostep",
+        "math-g4-divide"
+      ],
+      "standards": [
+        "IN 4.CA.2",
+        "TN 4.OA.A"
+      ]
+    },
+    {
+      "id": "math-g4-factors",
+      "title": "Factors, multiples, primes and composites",
+      "icon": "🧩",
+      "requires": [
+        "math-g3-multfacts"
+      ],
+      "standards": [
+        "IN 4.CA.4",
+        "TN 4.OA.B.4"
+      ]
+    },
+    {
+      "id": "math-g4-patterns",
+      "title": "Patterns that follow a rule",
+      "icon": "🔁",
+      "requires": [
+        "math-g3-patterns"
+      ],
+      "standards": [
+        "IN 4.CA.10",
+        "TN 4.OA.C.5"
+      ]
+    },
+    {
+      "id": "math-g5-expressions",
+      "title": "Writes and works out expressions with parentheses",
+      "icon": "🧮",
+      "requires": [
+        "math-g4-multistep"
+      ],
+      "standards": [
+        "IN 5.CA.11",
+        "TN 5.OA.A"
+      ]
+    },
+    {
+      "id": "math-g5-patterns",
+      "title": "Two patterns from two rules, compared",
+      "icon": "📈",
+      "requires": [
+        "math-g4-patterns"
+      ],
+      "standards": [
+        "TN 5.OA.B.3"
+      ]
+    },
+    {
+      "id": "math-k-attributes",
+      "title": "Names what can be measured",
+      "icon": "📏",
+      "requires": [
+        "prek-shapes-longer"
+      ],
+      "standards": [
+        "IN K.M.1",
+        "TN K.MD.A.1"
+      ]
+    },
+    {
+      "id": "math-k-comparemeasure",
+      "title": "Compares which is longer or heavier",
+      "icon": "🐘",
+      "requires": [
+        "math-k-attributes"
+      ],
+      "standards": [
+        "IN K.M.1",
+        "TN K.MD.A.2"
+      ]
+    },
+    {
+      "id": "math-k-coins",
+      "title": "Names penny, nickel, dime and quarter",
+      "icon": "🪙",
+      "requires": [],
+      "standards": [
+        "TN K.MD.B.3"
+      ]
+    },
+    {
+      "id": "math-k-timewords",
+      "title": "Uses morning, today, yesterday and tomorrow",
+      "icon": "🌅",
+      "requires": [],
+      "standards": [
+        "IN K.M.2"
+      ]
+    },
+    {
+      "id": "math-k-sortcount",
+      "title": "Sorts things and counts each group",
+      "icon": "🗂️",
+      "requires": [
+        "prek-shapes-sort2",
+        "math-k-count20obj"
+      ],
+      "standards": [
+        "IN K.DA.1",
+        "TN K.MD.C.4"
+      ]
+    },
+    {
+      "id": "math-g1-length",
+      "title": "Orders and measures length with units",
+      "icon": "📏",
+      "requires": [
+        "math-k-comparemeasure"
+      ],
+      "standards": [
+        "IN 1.M.1",
+        "TN 1.MD.A"
+      ]
+    },
+    {
+      "id": "math-g1-time",
+      "title": "Tells time to the hour and half hour",
+      "icon": "🕐",
+      "requires": [
+        "math-k-timewords"
+      ],
+      "standards": [
+        "IN 1.M.2",
+        "TN 1.MD.B"
+      ]
+    },
+    {
+      "id": "math-g1-coins",
+      "title": "Knows what each coin is worth",
+      "icon": "🪙",
+      "requires": [
+        "math-k-coins"
+      ],
+      "standards": [
+        "IN 1.M.3"
+      ]
+    },
+    {
+      "id": "math-g1-data",
+      "title": "Sorts data into groups and reads it",
+      "icon": "📊",
+      "requires": [
+        "math-k-sortcount"
+      ],
+      "standards": [
+        "IN 1.DA.1",
+        "TN 1.MD.C"
+      ]
+    },
+    {
+      "id": "math-g2-measure",
+      "title": "Measures in inches, feet, centimeters and meters",
+      "icon": "📐",
+      "requires": [
+        "math-g1-length"
+      ],
+      "standards": [
+        "IN 2.M.1",
+        "IN 2.M.2",
+        "TN 2.MD.A.1"
+      ]
+    },
+    {
+      "id": "math-g2-estimate",
+      "title": "Estimates and compares lengths",
+      "icon": "🤔",
+      "requires": [
+        "math-g2-measure"
+      ],
+      "standards": [
+        "IN 2.M.2",
+        "TN 2.MD.A"
+      ]
+    },
+    {
+      "id": "math-g2-time5",
+      "title": "Tells time to 5 minutes, with a.m. and p.m.",
+      "icon": "⏰",
+      "requires": [
+        "math-g1-time"
+      ],
+      "standards": [
+        "IN 2.M.3",
+        "TN 2.MD.C.7"
+      ]
+    },
+    {
+      "id": "math-g2-calendar",
+      "title": "Days, weeks, months and years",
+      "icon": "📅",
+      "requires": [
+        "math-g1-time"
+      ],
+      "standards": [
+        "IN 2.M.4"
+      ]
+    },
+    {
+      "id": "math-g2-money",
+      "title": "Counts coins and bills",
+      "icon": "💵",
+      "requires": [
+        "math-g1-coins"
+      ],
+      "standards": [
+        "IN 2.M.5",
+        "TN 2.MD.C.8"
+      ]
+    },
+    {
+      "id": "math-g2-graphs",
+      "title": "Picture graphs, bar graphs and line plots",
+      "icon": "📊",
+      "requires": [
+        "math-g1-data"
+      ],
+      "standards": [
+        "IN 2.DA.1",
+        "TN 2.MD.D"
+      ]
+    },
+    {
+      "id": "math-g3-time",
+      "title": "Time to the minute, and elapsed time",
+      "icon": "⏱️",
+      "requires": [
+        "math-g2-time5"
+      ],
+      "standards": [
+        "IN 3.M.3",
+        "TN 3.MD.A"
+      ]
+    },
+    {
+      "id": "math-g3-money",
+      "title": "Money problems with dollars and cents",
+      "icon": "💲",
+      "requires": [
+        "math-g2-money"
+      ],
+      "standards": [
+        "IN 3.M.4",
+        "TN 3.MD.A"
+      ]
+    },
+    {
+      "id": "math-g3-mass",
+      "title": "Liquid volume, mass and temperature",
+      "icon": "⚖️",
+      "requires": [
+        "math-g2-measure"
+      ],
+      "standards": [
+        "IN 3.M.1",
+        "IN 3.M.2"
+      ]
+    },
+    {
+      "id": "math-g3-graphs",
+      "title": "Scaled picture and bar graphs",
+      "icon": "📊",
+      "requires": [
+        "math-g2-graphs"
+      ],
+      "standards": [
+        "IN 3.DA.1",
+        "TN 3.MD.B.3"
+      ]
+    },
+    {
+      "id": "math-g3-lineplot",
+      "title": "Line plots with halves and fourths",
+      "icon": "📏",
+      "requires": [
+        "math-g3-graphs",
+        "math-g3-unitfrac"
+      ],
+      "standards": [
+        "IN 3.DA.1",
+        "TN 3.MD.B.4"
+      ]
+    },
+    {
+      "id": "math-g3-area",
+      "title": "Area by counting squares and by multiplying",
+      "icon": "🟩",
+      "requires": [
+        "math-g2-partition",
+        "math-g3-meaningmult"
+      ],
+      "standards": [
+        "IN 3.M.5",
+        "TN 3.MD.C"
+      ]
+    },
+    {
+      "id": "math-g3-perimeter",
+      "title": "Perimeter",
+      "icon": "⬜",
+      "requires": [
+        "math-g3-area"
+      ],
+      "standards": [
+        "IN 3.M.5",
+        "IN 3.M.6",
+        "TN 3.MD.D.8"
+      ]
+    },
+    {
+      "id": "math-g4-units",
+      "title": "Sizes of units, and converting larger to smaller",
+      "icon": "📐",
+      "requires": [
+        "math-g3-mass"
+      ],
+      "standards": [
+        "IN 4.M.2",
+        "IN 4.M.3",
+        "TN 4.MD.A.1"
+      ]
+    },
+    {
+      "id": "math-g4-measurewords",
+      "title": "Measurement story problems",
+      "icon": "📖",
+      "requires": [
+        "math-g4-units",
+        "math-g4-addfrac"
+      ],
+      "standards": [
+        "IN 4.M.2",
+        "TN 4.MD.A.2"
+      ]
+    },
+    {
+      "id": "math-g4-areaperim",
+      "title": "Area and perimeter formulas for rectangles",
+      "icon": "🟩",
+      "requires": [
+        "math-g3-perimeter"
+      ],
+      "standards": [
+        "IN 4.M.4",
+        "TN 4.MD.A.3"
+      ]
+    },
+    {
+      "id": "math-g4-lineplot",
+      "title": "Line plots with fractions",
+      "icon": "📏",
+      "requires": [
+        "math-g3-lineplot"
+      ],
+      "standards": [
+        "IN 4.DA.1",
+        "IN 4.DA.2",
+        "TN 4.MD.B.4"
+      ]
+    },
+    {
+      "id": "math-g4-angles",
+      "title": "Measures and draws angles",
+      "icon": "📐",
+      "requires": [
+        "math-g4-lines"
+      ],
+      "standards": [
+        "IN 4.G.1",
+        "IN 4.M.1",
+        "TN 4.MD.C"
+      ]
+    },
+    {
+      "id": "math-g5-convert",
+      "title": "Converts units within a system",
+      "icon": "🔁",
+      "requires": [
+        "math-g4-units"
+      ],
+      "standards": [
+        "IN 5.M.1",
+        "TN 5.MD.A.1"
+      ]
+    },
+    {
+      "id": "math-g5-lineplot",
+      "title": "Line plots with fraction data",
+      "icon": "📏",
+      "requires": [
+        "math-g4-lineplot"
+      ],
+      "standards": [
+        "IN 5.DA.1",
+        "TN 5.MD.B.2"
+      ]
+    },
+    {
+      "id": "math-g5-center",
+      "title": "Mean, median, mode and range",
+      "icon": "📊",
+      "requires": [
+        "math-g5-lineplot"
+      ],
+      "standards": [
+        "IN 5.DA.2",
+        "TN 6.SP.B.5"
+      ]
+    },
+    {
+      "id": "math-g5-volume",
+      "title": "Volume with unit cubes",
+      "icon": "🧊",
+      "requires": [
+        "math-g4-areaperim"
+      ],
+      "standards": [
+        "IN 5.M.4",
+        "TN 5.MD.C.3",
+        "TN 5.MD.C.4"
+      ]
+    },
+    {
+      "id": "math-g5-volumeform",
+      "title": "Volume formulas, and adding volumes",
+      "icon": "📦",
+      "requires": [
+        "math-g5-volume",
+        "math-g5-multiply"
+      ],
+      "standards": [
+        "IN 5.M.5",
+        "TN 5.MD.C.5"
+      ]
+    },
+    {
+      "id": "math-g3-unitfrac",
+      "title": "Unit fractions such as 1/4",
+      "icon": "🍕",
+      "requires": [
+        "math-g2-thirds"
+      ],
+      "standards": [
+        "IN 3.NS.2",
+        "IN 3.NS.3",
+        "TN 3.NF.A.1"
+      ]
+    },
+    {
+      "id": "math-g3-fracline",
+      "title": "Fractions on a number line",
+      "icon": "📏",
+      "requires": [
+        "math-g3-unitfrac",
+        "math-g2-numberline"
+      ],
+      "standards": [
+        "IN 3.NS.3",
+        "TN 3.NF.A.2"
+      ]
+    },
+    {
+      "id": "math-g3-equivfrac",
+      "title": "Equal fractions, and comparing fractions",
+      "icon": "🟰",
+      "requires": [
+        "math-g3-fracline"
+      ],
+      "standards": [
+        "IN 3.NS.4",
+        "IN 3.NS.5",
+        "TN 3.NF.A.3"
+      ]
+    },
+    {
+      "id": "math-g4-equiv",
+      "title": "Equivalent fractions",
+      "icon": "🟰",
+      "requires": [
+        "math-g3-equivfrac"
+      ],
+      "standards": [
+        "IN 4.NS.3",
+        "TN 4.NF.A.1"
+      ]
+    },
+    {
+      "id": "math-g4-comparefrac",
+      "title": "Compares fractions with different denominators",
+      "icon": "⚖️",
+      "requires": [
+        "math-g4-equiv"
+      ],
+      "standards": [
+        "IN 4.NS.4",
+        "TN 4.NF.A.2"
+      ]
+    },
+    {
+      "id": "math-g4-addfrac",
+      "title": "Adds and subtracts fractions and mixed numbers with like denominators",
+      "icon": "➕",
+      "requires": [
+        "math-g4-equiv"
+      ],
+      "standards": [
+        "IN 4.CA.6",
+        "IN 4.CA.7",
+        "IN 4.CA.8",
+        "TN 4.NF.B.3"
+      ]
+    },
+    {
+      "id": "math-g4-multfrac",
+      "title": "Multiplies a fraction by a whole number",
+      "icon": "✖️",
+      "requires": [
+        "math-g4-addfrac",
+        "math-g3-meaningmult"
+      ],
+      "standards": [
+        "IN 4.CA.9",
+        "TN 4.NF.B.4"
+      ]
+    },
+    {
+      "id": "math-g4-decimals",
+      "title": "Tenths and hundredths as decimals",
+      "icon": "💲",
+      "requires": [
+        "math-g4-equiv"
+      ],
+      "standards": [
+        "IN 4.NS.5",
+        "IN 4.NS.6",
+        "TN 4.NF.C"
+      ]
+    },
+    {
+      "id": "math-g5-addfrac",
+      "title": "Adds and subtracts fractions with unlike denominators",
+      "icon": "➕",
+      "requires": [
+        "math-g4-addfrac"
+      ],
+      "standards": [
+        "IN 5.CA.4",
+        "TN 5.NF.A"
+      ]
+    },
+    {
+      "id": "math-g5-fracdiv",
+      "title": "A fraction is a division",
+      "icon": "➗",
+      "requires": [
+        "math-g5-addfrac"
+      ],
+      "standards": [
+        "IN 5.NS.4",
+        "TN 5.NF.B.3"
+      ]
+    },
+    {
+      "id": "math-g5-multfrac",
+      "title": "Multiplies fractions and mixed numbers",
+      "icon": "✖️",
+      "requires": [
+        "math-g4-multfrac"
+      ],
+      "standards": [
+        "IN 5.CA.5",
+        "IN 5.CA.6",
+        "IN 5.CA.7",
+        "TN 5.NF.B.4",
+        "TN 5.NF.B.5",
+        "TN 5.NF.B.6"
+      ]
+    },
+    {
+      "id": "math-g5-divfrac",
+      "title": "Divides unit fractions and whole numbers",
+      "icon": "➗",
+      "requires": [
+        "math-g5-multfrac"
+      ],
+      "standards": [
+        "IN 5.CA.8",
+        "TN 5.NF.B.7"
+      ]
+    },
+    {
+      "id": "math-g6-ratio",
+      "title": "What a ratio is",
+      "icon": "⚖️",
+      "requires": [
+        "math-g5-multfrac"
+      ],
+      "standards": [
+        "IN 6.RP.2",
+        "TN 6.RP.A.1"
+      ]
+    },
+    {
+      "id": "math-g6-unitrate",
+      "title": "Unit rates",
+      "icon": "🚗",
+      "requires": [
+        "math-g6-ratio"
+      ],
+      "standards": [
+        "IN 6.RP.4",
+        "TN 6.RP.A.2"
+      ]
+    },
+    {
+      "id": "math-g6-ratiotables",
+      "title": "Ratio tables, double number lines and graphs",
+      "icon": "📋",
+      "requires": [
+        "math-g6-ratio"
+      ],
+      "standards": [
+        "IN 6.RP.3",
+        "IN 6.RP.5",
+        "TN 6.RP.A.3"
+      ]
+    },
+    {
+      "id": "math-g6-percent",
+      "title": "Percents as rates per 100",
+      "icon": "💯",
+      "requires": [
+        "math-g6-ratiotables"
+      ],
+      "standards": [
+        "IN 6.RP.1",
+        "TN 6.RP.A.3"
+      ]
+    },
+    {
+      "id": "math-g6-unitconvert",
+      "title": "Converts units with ratios",
+      "icon": "🔁",
+      "requires": [
+        "math-g6-ratiotables",
+        "math-g5-convert"
+      ],
+      "standards": [
+        "IN 6.GM.1",
+        "TN 6.RP.A.3"
+      ]
+    },
+    {
+      "id": "math-g7-unitratefrac",
+      "title": "Unit rates with fractions",
+      "icon": "🚲",
+      "requires": [
+        "math-g6-unitrate"
+      ],
+      "standards": [
+        "IN 7.RP.1",
+        "TN 7.RP.A.1"
+      ]
+    },
+    {
+      "id": "math-g7-proportional",
+      "title": "Proportional relationships and the constant of proportionality",
+      "icon": "📈",
+      "requires": [
+        "math-g6-depvar",
+        "math-g6-ratiotables"
+      ],
+      "standards": [
+        "IN 7.RP.1",
+        "IN 7.RP.3",
+        "IN 7.AF.5",
+        "IN 7.AF.6",
+        "TN 7.RP.A.2"
+      ]
+    },
+    {
+      "id": "math-g7-percentprob",
+      "title": "Percent problems: tax, tips, discounts and interest",
+      "icon": "🏷️",
+      "requires": [
+        "math-g6-percent"
+      ],
+      "standards": [
+        "IN 7.RP.2",
+        "TN 7.RP.A.3"
+      ]
+    },
+    {
+      "id": "math-g6-divfrac",
+      "title": "Divides fractions by fractions",
+      "icon": "➗",
+      "requires": [
+        "math-g5-divfrac"
+      ],
+      "standards": [
+        "IN 6.NS.4",
+        "TN 6.NS.A.1"
+      ]
+    },
+    {
+      "id": "math-g6-fluent",
+      "title": "Long division and decimal fluency",
+      "icon": "⚡",
+      "requires": [
+        "math-g5-divide",
+        "math-g5-decops"
+      ],
+      "standards": [
+        "IN 6.NS.4",
+        "TN 6.NS.B"
+      ]
+    },
+    {
+      "id": "math-g6-gcf",
+      "title": "Greatest common factor and least common multiple",
+      "icon": "🧩",
+      "requires": [
+        "math-g4-factors"
+      ],
+      "standards": [
+        "TN 6.NS.B.4"
+      ]
+    },
+    {
+      "id": "math-g6-negatives",
+      "title": "Positive and negative numbers",
+      "icon": "🌡️",
+      "requires": [
+        "math-g5-coords"
+      ],
+      "standards": [
+        "IN 6.NS.1",
+        "TN 6.NS.C.5",
+        "TN 6.NS.C.6"
+      ]
+    },
+    {
+      "id": "math-g6-absvalue",
+      "title": "Ordering rational numbers, and absolute value",
+      "icon": "📏",
+      "requires": [
+        "math-g6-negatives"
+      ],
+      "standards": [
+        "IN 6.NS.2",
+        "IN 6.NS.3",
+        "TN 6.NS.C.7"
+      ]
+    },
+    {
+      "id": "math-g6-coordplane",
+      "title": "All four quadrants, and distances",
+      "icon": "📍",
+      "requires": [
+        "math-g6-negatives",
+        "math-g5-coords"
+      ],
+      "standards": [
+        "IN 6.AF.5",
+        "TN 6.NS.C.8"
+      ]
+    },
+    {
+      "id": "math-g7-addint",
+      "title": "Adds and subtracts rational numbers",
+      "icon": "➕",
+      "requires": [
+        "math-g6-absvalue"
+      ],
+      "standards": [
+        "IN 7.NS.1",
+        "IN 7.NS.2",
+        "TN 7.NS.A.1"
+      ]
+    },
+    {
+      "id": "math-g7-multint",
+      "title": "Multiplies and divides rational numbers",
+      "icon": "✖️",
+      "requires": [
+        "math-g7-addint"
+      ],
+      "standards": [
+        "IN 7.NS.3",
+        "IN 7.NS.4",
+        "TN 7.NS.A.2"
+      ]
+    },
+    {
+      "id": "math-g7-rational",
+      "title": "Computes fluently with rational numbers",
+      "icon": "⚡",
+      "requires": [
+        "math-g7-multint"
+      ],
+      "standards": [
+        "IN 7.NS.7",
+        "TN 7.NS.A.3"
+      ]
+    },
+    {
+      "id": "math-g7-primefactor",
+      "title": "Prime factorization",
+      "icon": "🌳",
+      "requires": [
+        "math-g6-gcf"
+      ],
+      "standards": [
+        "IN 7.NS.5"
+      ]
+    },
+    {
+      "id": "math-g7-sqrt",
+      "title": "Square roots of perfect squares",
+      "icon": "√",
+      "requires": [
+        "math-g6-exponents"
+      ],
+      "standards": [
+        "IN 7.NS.6",
+        "TN 8.EE.A.2"
+      ]
+    },
+    {
+      "id": "math-g8-irrational",
+      "title": "Irrational numbers, and estimating them",
+      "icon": "∞",
+      "requires": [
+        "math-g7-sqrt",
+        "math-g7-rational"
+      ],
+      "standards": [
+        "IN 8.NS.1",
+        "IN 8.NS.2",
+        "TN 8.NS.A"
+      ]
+    },
+    {
+      "id": "math-g6-exponents",
+      "title": "Whole-number exponents",
+      "icon": "²",
+      "requires": [
+        "math-g5-expressions"
+      ],
+      "standards": [
+        "IN 6.NS.8",
+        "TN 6.EE.A.1"
+      ]
+    },
+    {
+      "id": "math-g6-variables",
+      "title": "Expressions with variables",
+      "icon": "🔤",
+      "requires": [
+        "math-g5-expressions"
+      ],
+      "standards": [
+        "IN 6.AF.1",
+        "TN 6.EE.A.2"
+      ]
+    },
+    {
+      "id": "math-g6-equivexpr",
+      "title": "Equivalent expressions and the distributive property",
+      "icon": "🔄",
+      "requires": [
+        "math-g6-variables"
+      ],
+      "standards": [
+        "IN 6.NS.5",
+        "IN 6.NS.6",
+        "IN 6.NS.7",
+        "TN 6.EE.A.3",
+        "TN 6.EE.A.4"
+      ]
+    },
+    {
+      "id": "math-g6-solve",
+      "title": "One-step equations",
+      "icon": "⚖️",
+      "requires": [
+        "math-g6-variables"
+      ],
+      "standards": [
+        "IN 6.AF.2",
+        "IN 6.AF.3",
+        "TN 6.EE.B.5",
+        "TN 6.EE.B.7"
+      ]
+    },
+    {
+      "id": "math-g6-inequal",
+      "title": "Writes and graphs inequalities",
+      "icon": "↔️",
+      "requires": [
+        "math-g6-solve"
+      ],
+      "standards": [
+        "IN 6.AF.4",
+        "TN 6.EE.B.8"
+      ]
+    },
+    {
+      "id": "math-g6-depvar",
+      "title": "Dependent and independent variables",
+      "icon": "📈",
+      "requires": [
+        "math-g6-solve",
+        "math-g6-ratiotables"
+      ],
+      "standards": [
+        "TN 6.EE.C.9"
+      ]
+    },
+    {
+      "id": "math-g7-linearexpr",
+      "title": "Adds, factors and expands linear expressions",
+      "icon": "🔄",
+      "requires": [
+        "math-g6-equivexpr",
+        "math-g7-rational"
+      ],
+      "standards": [
+        "IN 7.AF.1",
+        "TN 7.EE.A"
+      ]
+    },
+    {
+      "id": "math-g7-multistep",
+      "title": "Multi-step problems with rational numbers",
+      "icon": "🪜",
+      "requires": [
+        "math-g7-rational"
+      ],
+      "standards": [
+        "IN 7.AF.2",
+        "TN 7.EE.B.3"
+      ]
+    },
+    {
+      "id": "math-g7-equations",
+      "title": "Two-step equations",
+      "icon": "⚖️",
+      "requires": [
+        "math-g6-solve",
+        "math-g7-linearexpr"
+      ],
+      "standards": [
+        "IN 7.AF.3",
+        "IN 7.AF.4",
+        "TN 7.EE.B.4"
+      ]
+    },
+    {
+      "id": "math-g7-inequal",
+      "title": "Two-step inequalities",
+      "icon": "↔️",
+      "requires": [
+        "math-g7-equations",
+        "math-g6-inequal"
+      ],
+      "standards": [
+        "IN 7.AF.4",
+        "TN 7.EE.B.4"
+      ]
+    },
+    {
+      "id": "math-g8-exponents",
+      "title": "Rules for integer exponents",
+      "icon": "²",
+      "requires": [
+        "math-g6-exponents"
+      ],
+      "standards": [
+        "IN 8.NS.3",
+        "TN 8.EE.A.1"
+      ]
+    },
+    {
+      "id": "math-g8-roots",
+      "title": "Square roots and cube roots",
+      "icon": "√",
+      "requires": [
+        "math-g7-sqrt"
+      ],
+      "standards": [
+        "IN 8.AF.9",
+        "TN 8.EE.A.2"
+      ]
+    },
+    {
+      "id": "math-g8-scinot",
+      "title": "Scientific notation",
+      "icon": "🔬",
+      "requires": [
+        "math-g8-exponents"
+      ],
+      "standards": [
+        "IN 8.NS.4",
+        "TN 8.EE.A.3",
+        "TN 8.EE.A.4"
+      ]
+    },
+    {
+      "id": "math-g8-slope",
+      "title": "Slope, and graphs of proportional relationships",
+      "icon": "📈",
+      "requires": [
+        "math-g7-proportional"
+      ],
+      "standards": [
+        "IN 8.AF.6",
+        "TN 8.EE.B"
+      ]
+    },
+    {
+      "id": "math-g8-linear",
+      "title": "Linear equations with variables on both sides",
+      "icon": "⚖️",
+      "requires": [
+        "math-g7-equations"
+      ],
+      "standards": [
+        "IN 8.AF.1",
+        "IN 8.AF.2",
+        "TN 8.EE.C.7"
+      ]
+    },
+    {
+      "id": "math-g8-systems",
+      "title": "Systems of two linear equations",
+      "icon": "✖️",
+      "requires": [
+        "math-g8-linear",
+        "math-g8-slope"
+      ],
+      "standards": [
+        "TN 8.EE.C.8"
+      ]
+    },
+    {
+      "id": "math-g8-function",
+      "title": "What a function is",
+      "icon": "🔁",
+      "requires": [
+        "math-g6-depvar"
+      ],
+      "standards": [
+        "IN 8.AF.3",
+        "TN 8.F.A.1"
+      ]
+    },
+    {
+      "id": "math-g8-comparefunc",
+      "title": "Compares functions in tables, graphs and words",
+      "icon": "🔍",
+      "requires": [
+        "math-g8-function"
+      ],
+      "standards": [
+        "IN 8.AF.5",
+        "TN 8.F.A.2"
+      ]
+    },
+    {
+      "id": "math-g8-linearfunc",
+      "title": "Linear and nonlinear functions",
+      "icon": "📈",
+      "requires": [
+        "math-g8-function",
+        "math-g8-slope"
+      ],
+      "standards": [
+        "IN 8.AF.7",
+        "TN 8.F.A.3"
+      ]
+    },
+    {
+      "id": "math-g8-model",
+      "title": "Models with linear functions",
+      "icon": "🧪",
+      "requires": [
+        "math-g8-linearfunc"
+      ],
+      "standards": [
+        "IN 8.AF.6",
+        "IN 8.AF.8",
+        "TN 8.F.B.4"
+      ]
+    },
+    {
+      "id": "math-g8-describegraph",
+      "title": "Describes graphs: increasing, decreasing, steady",
+      "icon": "〰️",
+      "requires": [
+        "math-g8-function"
+      ],
+      "standards": [
+        "IN 8.AF.4",
+        "TN 8.F.B.5"
+      ]
+    },
+    {
+      "id": "math-g6-statq",
+      "title": "Statistical questions and variability",
+      "icon": "❓",
+      "requires": [
+        "math-g5-center"
+      ],
+      "standards": [
+        "IN 6.DS.2",
+        "TN 6.SP.A.1",
+        "TN 6.SP.A.2"
+      ]
+    },
+    {
+      "id": "math-g6-center",
+      "title": "Center and spread of data",
+      "icon": "📊",
+      "requires": [
+        "math-g6-statq"
+      ],
+      "standards": [
+        "IN 6.DS.3",
+        "TN 6.SP.A.3"
+      ]
+    },
+    {
+      "id": "math-g6-displays",
+      "title": "Dot plots, histograms and box plots",
+      "icon": "📈",
+      "requires": [
+        "math-g6-statq"
+      ],
+      "standards": [
+        "IN 6.DS.1",
+        "TN 6.SP.B.4"
+      ]
+    },
+    {
+      "id": "math-g6-summarize",
+      "title": "Describes a data set in context",
+      "icon": "📝",
+      "requires": [
+        "math-g6-displays",
+        "math-g6-center"
+      ],
+      "standards": [
+        "IN 6.DS.1",
+        "TN 6.SP.B.5"
+      ]
+    },
+    {
+      "id": "math-g7-sampling",
+      "title": "Random samples and inferences",
+      "icon": "🎯",
+      "requires": [
+        "math-g6-statq"
+      ],
+      "standards": [
+        "IN 7.DSP.1",
+        "TN 7.SP.A"
+      ]
+    },
+    {
+      "id": "math-g7-compare",
+      "title": "Compares two groups of data",
+      "icon": "⚖️",
+      "requires": [
+        "math-g6-summarize"
+      ],
+      "standards": [
+        "IN 7.DSP.2",
+        "IN 7.DSP.3",
+        "TN 7.SP.B"
+      ]
+    },
+    {
+      "id": "math-g7-probability",
+      "title": "Probability of simple events",
+      "icon": "🎲",
+      "requires": [
+        "math-g6-ratio"
+      ],
+      "standards": [
+        "IN 7.DSP.4",
+        "TN 7.SP.C"
+      ]
+    },
+    {
+      "id": "math-g7-models",
+      "title": "Probability models and experiments",
+      "icon": "🧪",
+      "requires": [
+        "math-g7-probability"
+      ],
+      "standards": [
+        "IN 7.DSP.5",
+        "TN 7.SP.C"
+      ]
+    },
+    {
+      "id": "math-g7-summarize",
+      "title": "Summarizes data in context",
+      "icon": "📝",
+      "requires": [
+        "math-g7-compare"
+      ],
+      "standards": [
+        "TN 7.SP.D.8"
+      ]
+    },
+    {
+      "id": "math-g8-scatter",
+      "title": "Scatter plots and association",
+      "icon": "📉",
+      "requires": [
+        "math-g7-compare"
+      ],
+      "standards": [
+        "IN 8.DSP.1",
+        "TN 8.SP.A.1"
+      ]
+    },
+    {
+      "id": "math-g8-trendline",
+      "title": "Lines of best fit, and predicting",
+      "icon": "📈",
+      "requires": [
+        "math-g8-scatter",
+        "math-g8-slope"
+      ],
+      "standards": [
+        "IN 8.DSP.2",
+        "TN 8.SP.A"
+      ]
+    },
+    {
+      "id": "math-g8-compound",
+      "title": "Probability of compound events",
+      "icon": "🎲",
+      "requires": [
+        "math-g7-models"
+      ],
+      "standards": [
+        "IN 8.DSP.3",
+        "IN 8.DSP.4",
+        "IN 8.DSP.5",
+        "TN 8.SP.B.4"
+      ]
+    },
+    {
+      "id": "math-pre-functions",
+      "title": "Function families, composition and inverses",
+      "icon": "📈",
+      "requires": [
+        "math-a2-inverse",
+        "math-m3-build"
+      ],
+      "standards": [
+        "IN PC.F.1",
+        "IN PC.F.2",
+        "IN PC.F.3",
+        "IN PC.F.4",
+        "IN PC.F.5",
+        "TN P.F.IF.A",
+        "TN P.F.BF.A"
+      ]
+    },
+    {
+      "id": "math-pre-polyrational",
+      "title": "Polynomial and rational functions",
+      "icon": "➗",
+      "requires": [
+        "math-a2-rational",
+        "math-m3-solve"
+      ],
+      "standards": [
+        "IN PC.QPR.1",
+        "IN PC.QPR.4",
+        "IN PC.QPR.5",
+        "IN PC.QPR.6"
+      ]
+    },
+    {
+      "id": "math-pre-complex",
+      "title": "Complex numbers",
+      "icon": "🌀",
+      "requires": [
+        "math-pre-polyrational"
+      ],
+      "standards": [
+        "IN PC.QPR.2",
+        "TN P.N.CN.A",
+        "TN P.N.CN.B"
+      ]
+    },
+    {
+      "id": "math-pre-logs",
+      "title": "Exponential and logarithmic functions",
+      "icon": "🪵",
+      "requires": [
+        "math-a2-logs",
+        "math-m3-exponential"
+      ],
+      "standards": [
+        "IN PC.EL.1",
+        "IN PC.EL.2",
+        "TN P.N.NE.A"
+      ]
+    },
+    {
+      "id": "math-pre-sequences",
+      "title": "Sequences, series and sigma notation",
+      "icon": "🔢",
+      "requires": [
+        "math-pre-functions"
+      ],
+      "standards": [
+        "IN PC.SS.1",
+        "IN PC.SS.2",
+        "IN PC.SS.3",
+        "IN PC.SS.4",
+        "TN P.A.S.A"
+      ]
+    },
+    {
+      "id": "math-pre-conics",
+      "title": "Conic sections",
+      "icon": "🥚",
+      "requires": [
+        "math-pre-functions"
+      ],
+      "standards": [
+        "IN PC.QPR.3",
+        "IN PC.CO.1",
+        "IN PC.CO.2",
+        "IN PC.CO.3",
+        "TN P.A.C.A"
+      ]
+    },
+    {
+      "id": "math-pre-matrices",
+      "title": "Matrices and systems of equations",
+      "icon": "🔢",
+      "requires": [
+        "math-a2-systems",
+        "math-m1-matrices"
+      ],
+      "standards": [
+        "TN P.A.REI.A"
+      ]
+    },
+    {
+      "id": "math-pre-unitcircle",
+      "title": "Radians and the unit circle",
+      "icon": "⭕",
+      "requires": [
+        "math-geo-trig",
+        "math-m3-trig"
+      ],
+      "standards": [
+        "IN TR.UC.1",
+        "IN TR.UC.2",
+        "TN P.F.TF.A"
+      ]
+    },
+    {
+      "id": "math-pre-trigfuncs",
+      "title": "Graphs of trigonometric functions",
+      "icon": "〰️",
+      "requires": [
+        "math-pre-unitcircle",
+        "math-pre-functions"
+      ],
+      "standards": [
+        "IN TR.PF.1",
+        "IN TR.PF.2",
+        "IN TR.PF.3",
+        "IN TR.PF.4",
+        "IN TR.PF.5",
+        "TN P.F.GT.A"
+      ]
+    },
+    {
+      "id": "math-pre-triangles",
+      "title": "Law of Sines and Law of Cosines",
+      "icon": "🔺",
+      "requires": [
+        "math-pre-unitcircle"
+      ],
+      "standards": [
+        "IN TR.T.1",
+        "IN TR.T.2",
+        "IN TR.T.3",
+        "IN TR.T.4",
+        "IN TR.T.5",
+        "TN P.G.AT.A"
+      ]
+    },
+    {
+      "id": "math-pre-identities",
+      "title": "Trigonometric identities",
+      "icon": "🧠",
+      "requires": [
+        "math-pre-trigfuncs"
+      ],
+      "standards": [
+        "IN TR.ID.1",
+        "IN TR.ID.2",
+        "IN TR.ID.3",
+        "IN TR.ID.4",
+        "TN P.G.TI.A"
+      ]
+    },
+    {
+      "id": "math-pre-polar",
+      "title": "Polar coordinates and parametric curves",
+      "icon": "🌀",
+      "requires": [
+        "math-pre-trigfuncs"
+      ],
+      "standards": [
+        "IN TR.PC.1",
+        "IN TR.PC.2",
+        "IN TR.PC.3",
+        "TN P.G.PC.A",
+        "TN P.A.PE.A"
+      ]
+    },
+    {
+      "id": "math-pre-vectors",
+      "title": "Vectors",
+      "icon": "➡️",
+      "requires": [
+        "math-pre-triangles"
+      ],
+      "standards": [
+        "IN TR.V.1",
+        "IN TR.V.2",
+        "IN TR.V.3",
+        "IN TR.V.4",
+        "IN TR.V.5",
+        "IN TR.V.6",
+        "IN TR.V.7",
+        "TN P.N.VM.A",
+        "TN P.N.VM.B",
+        "TN P.N.VM.C"
+      ]
+    },
+    {
+      "id": "math-pre-data",
+      "title": "Models for data with two variables",
+      "icon": "📊",
+      "requires": [
+        "math-a2-modeling",
+        "math-m2-data"
+      ],
+      "standards": [
+        "TN P.S.MD.A"
+      ]
+    },
+    {
+      "id": "math-calc-limits",
+      "title": "Limits",
+      "icon": "🎯",
+      "requires": [
+        "math-pre-functions"
+      ],
+      "standards": [
+        "IN C.LC.1",
+        "IN C.LC.2",
+        "IN C.LC.3",
+        "IN C.LC.4",
+        "IN C.LC.7",
+        "TN C.F.LF.A"
+      ]
+    },
+    {
+      "id": "math-calc-asymptotes",
+      "title": "Limits at infinity and asymptotes",
+      "icon": "∞",
+      "requires": [
+        "math-calc-limits"
+      ],
+      "standards": [
+        "IN C.LC.5",
+        "IN C.LC.6",
+        "TN C.F.BF.A"
+      ]
+    },
+    {
+      "id": "math-calc-continuity",
+      "title": "Continuity",
+      "icon": "〰️",
+      "requires": [
+        "math-calc-limits"
+      ],
+      "standards": [
+        "IN C.LC.8",
+        "IN C.LC.9",
+        "IN C.LC.10",
+        "IN C.LC.11",
+        "TN C.F.C.A"
+      ]
+    },
+    {
+      "id": "math-calc-derivative",
+      "title": "The derivative as a rate of change",
+      "icon": "📈",
+      "requires": [
+        "math-calc-continuity"
+      ],
+      "standards": [
+        "IN C.D.1",
+        "IN C.D.2",
+        "TN C.D.CD.A"
+      ]
+    },
+    {
+      "id": "math-calc-rules",
+      "title": "Derivative rules: product, quotient and chain",
+      "icon": "⚙️",
+      "requires": [
+        "math-calc-derivative"
+      ],
+      "standards": [
+        "IN C.D.3",
+        "IN C.D.4",
+        "IN C.D.5",
+        "IN C.D.6",
+        "IN C.D.7",
+        "IN C.D.8",
+        "IN C.D.9",
+        "IN C.D.10",
+        "TN C.D.AD.A"
+      ]
+    },
+    {
+      "id": "math-calc-tangent",
+      "title": "Tangent lines and the Mean Value Theorem",
+      "icon": "📐",
+      "requires": [
+        "math-calc-derivative"
+      ],
+      "standards": [
+        "IN C.D.11",
+        "IN C.D.12",
+        "IN C.AD.1",
+        "TN C.D.CD.B"
+      ]
+    },
+    {
+      "id": "math-calc-curve",
+      "title": "Curve sketching with derivatives",
+      "icon": "🎢",
+      "requires": [
+        "math-calc-rules"
+      ],
+      "standards": [
+        "IN C.AD.2",
+        "IN C.AD.3",
+        "IN C.AD.4",
+        "IN C.AD.5",
+        "TN C.D.AD.B"
+      ]
+    },
+    {
+      "id": "math-calc-optimize",
+      "title": "Optimization, motion and related rates",
+      "icon": "🏆",
+      "requires": [
+        "math-calc-curve"
+      ],
+      "standards": [
+        "IN C.AD.6",
+        "IN C.AD.7",
+        "IN C.AD.8",
+        "IN C.AD.9",
+        "IN C.AD.10",
+        "IN C.AD.11",
+        "TN C.D.AD.C"
+      ]
+    },
+    {
+      "id": "math-calc-riemann",
+      "title": "Riemann sums and the definite integral",
+      "icon": "📊",
+      "requires": [
+        "math-calc-rules"
+      ],
+      "standards": [
+        "IN C.I.1",
+        "IN C.I.2",
+        "IN C.I.6",
+        "TN C.I.UI.A"
+      ]
+    },
+    {
+      "id": "math-calc-ftc",
+      "title": "The Fundamental Theorem of Calculus",
+      "icon": "🔗",
+      "requires": [
+        "math-calc-riemann"
+      ],
+      "standards": [
+        "IN C.I.3",
+        "IN C.I.4",
+        "TN C.I.UI.B"
+      ]
+    },
+    {
+      "id": "math-calc-antideriv",
+      "title": "Antiderivatives and substitution",
+      "icon": "🔁",
+      "requires": [
+        "math-calc-ftc"
+      ],
+      "standards": [
+        "IN C.I.5",
+        "TN C.I.AI.A"
+      ]
+    },
+    {
+      "id": "math-calc-apps",
+      "title": "Area, volume and accumulation with integrals",
+      "icon": "🧊",
+      "requires": [
+        "math-calc-antideriv"
+      ],
+      "standards": [
+        "IN C.AI.1",
+        "IN C.AI.2",
+        "IN C.AI.3",
+        "IN C.AI.4",
+        "IN C.AI.5",
+        "IN C.AI.6",
+        "TN C.I.AI.B"
+      ]
+    },
+    {
+      "id": "math-stat-design",
+      "title": "Designing studies and collecting data",
+      "icon": "🧪",
+      "requires": [
+        "math-a2-inference",
+        "math-m3-inference"
+      ],
+      "standards": [
+        "IN PS.ED.1",
+        "IN PS.ED.5",
+        "IN PS.ED.6",
+        "IN PS.ED.7"
+      ]
+    },
+    {
+      "id": "math-stat-describe",
+      "title": "Describing distributions",
+      "icon": "📊",
+      "requires": [
+        "math-a2-normal",
+        "math-m3-normal"
+      ],
+      "standards": [
+        "IN PS.DA.1",
+        "IN PS.DA.8",
+        "IN PS.DA.9"
+      ]
+    },
+    {
+      "id": "math-stat-normal",
+      "title": "Normal distributions and z-scores",
+      "icon": "🔔",
+      "requires": [
+        "math-stat-describe"
+      ],
+      "standards": [
+        "IN PS.DA.2",
+        "IN PS.DA.5"
+      ]
+    },
+    {
+      "id": "math-stat-bivariate",
+      "title": "Regression and correlation",
+      "icon": "📈",
+      "requires": [
+        "math-stat-describe"
+      ],
+      "standards": [
+        "IN PS.DA.6",
+        "IN PS.DA.11"
+      ]
+    },
+    {
+      "id": "math-stat-probability",
+      "title": "Probability rules",
+      "icon": "🎲",
+      "requires": [
+        "math-a2-conditional",
+        "math-m3-probability"
+      ],
+      "standards": [
+        "IN PS.P.1",
+        "IN PS.P.2",
+        "IN PS.P.4",
+        "IN PS.P.10"
+      ]
+    },
+    {
+      "id": "math-stat-random",
+      "title": "Counting, odds and random variables",
+      "icon": "🔀",
+      "requires": [
+        "math-stat-probability"
+      ],
+      "standards": [
+        "IN PS.P.3",
+        "IN PS.P.5",
+        "IN PS.P.6",
+        "IN PS.P.7",
+        "IN PS.P.8"
+      ]
+    },
+    {
+      "id": "math-stat-binomial",
+      "title": "Binomial random variables",
+      "icon": "🪙",
+      "requires": [
+        "math-stat-random"
+      ],
+      "standards": [
+        "IN PS.P.9"
+      ]
+    },
+    {
+      "id": "math-stat-sampling",
+      "title": "Sampling distributions and the central limit theorem",
+      "icon": "🎯",
+      "requires": [
+        "math-stat-normal",
+        "math-stat-design"
+      ],
+      "standards": [
+        "IN PS.DA.3",
+        "IN PS.DA.10",
+        "IN PS.ED.2",
+        "IN PS.ED.3",
+        "IN PS.ED.4"
+      ]
+    },
+    {
+      "id": "math-stat-inference",
+      "title": "Confidence intervals and tests",
+      "icon": "📏",
+      "requires": [
+        "math-stat-sampling"
+      ],
+      "standards": [
+        "IN PS.DA.4",
+        "IN PS.DA.7",
+        "IN PS.DA.12"
+      ]
+    },
+    {
+      "id": "math-qr-numbers",
+      "title": "Numbers in context: percents, rates and estimates",
+      "icon": "🔢",
+      "requires": [
+        "math-a1-units",
+        "math-m1-units"
+      ],
+      "standards": [
+        "IN QR.N.1",
+        "IN QR.N.2",
+        "IN QR.N.3",
+        "IN QR.N.4",
+        "IN QR.N.5",
+        "IN QR.N.6",
+        "IN QR.N.7"
+      ]
+    },
+    {
+      "id": "math-qr-finance",
+      "title": "Personal finance: interest, loans and credit",
+      "icon": "💳",
+      "requires": [
+        "math-qr-numbers",
+        "math-a2-exponential",
+        "math-m3-exponential"
+      ],
+      "standards": [
+        "IN QR.M.2",
+        "IN QR.M.3",
+        "TN MR.N.NQ.A"
+      ]
+    },
+    {
+      "id": "math-qr-business",
+      "title": "Small business plans and budgets",
+      "icon": "🏪",
+      "requires": [
+        "math-qr-finance"
+      ],
+      "standards": [
+        "TN MR.N.NQ.B"
+      ]
+    },
+    {
+      "id": "math-qr-ratios",
+      "title": "Ratios, rates and indices in the news",
+      "icon": "⚖️",
+      "requires": [
+        "math-qr-numbers"
+      ],
+      "standards": [
+        "IN QR.RP.1",
+        "IN QR.RP.2",
+        "IN QR.RP.3",
+        "IN QR.RP.4",
+        "IN QR.RP.5",
+        "IN QR.RP.6"
+      ]
+    },
+    {
+      "id": "math-qr-models",
+      "title": "Choosing and judging models",
+      "icon": "🧪",
+      "requires": [
+        "math-qr-ratios"
+      ],
+      "standards": [
+        "IN QR.M.1",
+        "IN QR.M.4",
+        "IN QR.M.5",
+        "IN QR.M.6"
+      ]
+    },
+    {
+      "id": "math-qr-linprog",
+      "title": "Linear programming",
+      "icon": "🗺️",
+      "requires": [
+        "math-a1-systems",
+        "math-m1-systems"
+      ],
+      "standards": [
+        "TN MR.A.LP.A",
+        "TN MR.A.LP.B"
+      ]
+    },
+    {
+      "id": "math-qr-data",
+      "title": "Reading and questioning data and graphs",
+      "icon": "📊",
+      "requires": [
+        "math-a1-data",
+        "math-m1-data"
+      ],
+      "standards": [
+        "IN QR.S.1",
+        "IN QR.S.2",
+        "IN QR.S.3",
+        "IN QR.S.4",
+        "IN QR.S.5",
+        "IN QR.S.6",
+        "IN QR.S.7",
+        "IN QR.S.8",
+        "IN QR.S.10",
+        "TN MR.D.ID.A"
+      ]
+    },
+    {
+      "id": "math-qr-normal",
+      "title": "Normal distributions and confidence",
+      "icon": "🔔",
+      "requires": [
+        "math-qr-data"
+      ],
+      "standards": [
+        "IN QR.S.9",
+        "TN MR.D.ND.A",
+        "TN MR.D.ND.B"
+      ]
+    },
+    {
+      "id": "math-qr-risk",
+      "title": "Probability, risk and expected value",
+      "icon": "🎲",
+      "requires": [
+        "math-qr-data"
+      ],
+      "standards": [
+        "IN QR.P.1",
+        "IN QR.P.2",
+        "IN QR.P.3",
+        "IN QR.P.4"
+      ]
+    },
+    {
+      "id": "math-qr-measure",
+      "title": "Measurement, precision and design",
+      "icon": "📐",
+      "requires": [
+        "math-geo-solids",
+        "math-m3-solids"
+      ],
+      "standards": [
+        "TN MR.G.GMD.A",
+        "TN MR.G.GMD.B"
+      ]
+    },
+    {
+      "id": "math-fin-sets",
+      "title": "Sets and Venn diagrams",
+      "icon": "⭕",
+      "requires": [
+        "math-a2-counting",
+        "math-m3-probability"
+      ],
+      "standards": [
+        "IN FM.S.1",
+        "IN FM.S.2"
+      ]
+    },
+    {
+      "id": "math-fin-matrices",
+      "title": "Matrices and systems of equations",
+      "icon": "🔢",
+      "requires": [
+        "math-a2-systems",
+        "math-m1-matrices"
+      ],
+      "standards": [
+        "IN FM.MA.1",
+        "IN FM.MA.2",
+        "IN FM.MA.3",
+        "IN FM.MA.4",
+        "IN FM.MA.5",
+        "IN FM.MA.6"
+      ]
+    },
+    {
+      "id": "math-fin-counting",
+      "title": "Counting and paths",
+      "icon": "🔀",
+      "requires": [
+        "math-fin-sets"
+      ],
+      "standards": [
+        "IN FM.N.1",
+        "IN FM.N.2"
+      ]
+    },
+    {
+      "id": "math-fin-graphs",
+      "title": "Networks, graph coloring and scheduling",
+      "icon": "🕸️",
+      "requires": [
+        "math-fin-counting"
+      ],
+      "standards": [
+        "IN FM.N.3",
+        "IN FM.N.4",
+        "IN FM.N.5",
+        "IN FM.N.6"
+      ]
+    },
+    {
+      "id": "math-fin-optimize",
+      "title": "Bin packing, linear programming and the simplex method",
+      "icon": "🏆",
+      "requires": [
+        "math-fin-matrices"
+      ],
+      "standards": [
+        "IN FM.O.1",
+        "IN FM.O.2",
+        "IN FM.O.3"
+      ]
+    },
+    {
+      "id": "math-fin-probability",
+      "title": "Probability, odds and Markov chains",
+      "icon": "🎲",
+      "requires": [
+        "math-fin-counting"
+      ],
+      "standards": [
+        "IN FM.P.1",
+        "IN FM.P.2",
+        "IN FM.P.3",
+        "IN FM.P.4",
+        "IN FM.P.5",
+        "IN FM.P.6",
+        "IN FM.P.7",
+        "IN FM.P.8",
+        "IN FM.P.9",
+        "IN FM.P.10"
+      ]
+    }
+  ]
+}

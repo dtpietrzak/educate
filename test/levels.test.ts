@@ -20,6 +20,18 @@ const asOld = (doc: CurriculumDoc) => ({
   ...structuredClone(doc),
   chapters: doc.chapters.map(({ level, step, ...c }) => ({ ...c, stage: AGE[level] })),
 });
+/** Only the ages 3 to 5 part of a document: all that the old saved copies and files had. */
+const early = (doc: CurriculumDoc): CurriculumDoc => {
+  const d = structuredClone(doc);
+  d.chapters = d.chapters.filter((c) => c.level.startsWith("age"));
+  const chapters = new Set(d.chapters.map((c) => c.id));
+  d.courses = d.courses.map((c) => ({ ...c, chapters: c.chapters.filter((id) => chapters.has(id)) })).filter((c) => c.chapters.length);
+  const lessons = new Set(d.chapters.flatMap((c) => c.lessons));
+  d.lessons = d.lessons.filter((l) => lessons.has(l.id));
+  const skills = new Set(d.lessons.flatMap((l) => l.teaches));
+  d.skills = d.skills.filter((sk) => skills.has(sk.id));
+  return d;
+};
 /** Turns a current document back into what commit 3926f82 saved: one "prek" level with steps 3, 4 and 5. */
 const asPrek = (doc: CurriculumDoc) => ({
   ...structuredClone(doc),
@@ -83,19 +95,19 @@ test("a child's starting level comes from their real age in months, not the scho
 test("old numeric stages 3, 4 and 5 become Up to 3, Around 4 and Around 5", () => {
   const files = rawSubjects.map((r) => parseCurriculum(structuredClone(r)));
   for (const f of files) {
-    const old = asOld(f);
+    const old = asOld(early(f));
     assert.ok(old.chapters.every((c: any) => [3, 4, 5].includes(c.stage) && c.level === undefined));
     const copy = structuredClone(old);
     const migrated = parseCurriculum(old);
     assert.deepEqual(old, copy, "the input is not changed");
-    assert.deepEqual(migrated, f, f.subject!.slug + " reads the same as the new file");
+    assert.deepEqual(migrated, early(f), f.subject!.slug + " reads the same as the new file");
     for (const c of migrated.chapters) assert.ok(["age3", "age4", "age5"].includes(c.level) && c.step === undefined && !("stage" in c));
   }
   // The joined built-in, as an old install saved it.
-  const saved = asOld(preK());
+  const saved = asOld(early(preK()));
   const doc = parseCurriculum(saved);
-  assert.deepEqual(places(doc).map((p) => [p.skill.id, p.level, p.step]), places(preK()).map((p) => [p.skill.id, p.level, p.step]));
-  assert.deepEqual(doc.skills.map((s) => s.id), preK().skills.map((s) => s.id), "skill ids are untouched");
+  assert.deepEqual(places(doc).map((p) => [p.skill.id, p.level, p.step]), places(early(preK())).map((p) => [p.skill.id, p.level, p.step]));
+  assert.deepEqual(doc.skills.map((s) => s.id), early(preK()).skills.map((s) => s.id), "skill ids are untouched");
   // Already on the ladder: handed back as it is.
   const now = preK();
   assert.equal(migrateStages(now), now);
@@ -103,9 +115,9 @@ test("old numeric stages 3, 4 and 5 become Up to 3, Around 4 and Around 5", () =
 
 test("Pre-K steps 3, 4 and 5 from the one-Pre-K-level files become their own age levels", () => {
   for (const f of rawSubjects.map((r) => parseCurriculum(structuredClone(r)))) {
-    const old = asPrek(f);
+    const old = asPrek(early(f));
     const copy = structuredClone(old);
-    assert.deepEqual(parseCurriculum(old), f, f.subject!.slug + " reads the same as the new file");
+    assert.deepEqual(parseCurriculum(old), early(f), f.subject!.slug + " reads the same as the new file");
     assert.deepEqual(old, copy, "the input is not changed");
   }
   // A "prek" chapter with no step, or one that was never used, was the year before K: Around 5.
@@ -113,27 +125,27 @@ test("Pre-K steps 3, 4 and 5 from the one-Pre-K-level files become their own age
   assert.equal((migrateStages({ chapters: [{ id: "c", title: "x", level: "prek", step: 9, lessons: [] }] }) as any).chapters[0].level, "age5");
   // Old saved copies on this device, and old backups, load too.
   const storage = memory();
-  storage.setItem("educate:t1:data", JSON.stringify({ owner: "device", curriculums: [asPrek(preK())], kids: [], classrooms: [], deleted: {} }));
+  storage.setItem("educate:t1:data", JSON.stringify({ owner: "device", curriculums: [asPrek(early(preK()))], kids: [], classrooms: [], deleted: {} }));
   const [doc] = createStore(storage).data().curriculums;
-  assert.deepEqual(places(doc).map((p) => [p.skill.id, p.level]), places(preK()).map((p) => [p.skill.id, p.level]));
+  assert.deepEqual(places(doc).map((p) => [p.skill.id, p.level]), places(early(preK())).map((p) => [p.skill.id, p.level]));
   const restored = createStore(memory());
-  restored.restore({ format: "educate/backup", specVersion: 1, kids: [], curriculums: [asPrek(preK())], classrooms: [] });
+  restored.restore({ format: "educate/backup", specVersion: 1, kids: [], curriculums: [asPrek(early(preK()))], classrooms: [] });
   assert.ok(restored.data().curriculums[0].chapters.every((c) => ["age3", "age4", "age5"].includes(c.level)));
 });
 
 test("a saved copy from before levels is read as the age levels when the app loads it", () => {
   const storage = memory();
   const store = createStore(storage);
-  const old = asOld(preK());
+  const old = asOld(early(preK()));
   storage.setItem("educate:t1:data", JSON.stringify({ owner: "device", curriculums: [old], kids: [], classrooms: [], deleted: {} }));
   const [doc] = store.data().curriculums;
   assert.ok(doc.chapters.every((c) => ["age3", "age4", "age5"].includes(c.level) && !("stage" in c)));
-  assert.equal(places(doc).length, preK().skills.length);
+  assert.equal(places(doc).length, early(preK()).skills.length);
   assert.equal(doc.id, "educate-prek");
   // A child's marks are by skill id, and still count.
   const k = kid();
   mark(k, "prek-math-onetwo", "mastered");
-  assert.equal(places(doc).find((p) => p.skill.id === "prek-math-onetwo")?.level, places(preK()).find((p) => p.skill.id === "prek-math-onetwo")?.level);
+  assert.equal(places(doc).find((p) => p.skill.id === "prek-math-onetwo")?.level, places(early(preK())).find((p) => p.skill.id === "prek-math-onetwo")?.level);
   // The stored text itself is not rewritten just by reading.
   assert.match(storage.getItem("educate:t1:data")!, /"stage"/);
   // Saving writes the new form.

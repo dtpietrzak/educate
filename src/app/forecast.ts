@@ -1,7 +1,7 @@
 // When a child is likely to finish each grade: pure estimates from the curriculum, the plan and
 // what has been recorded. No DOM, storage or network.
 import * as M from "../models.ts";
-import { bandsOf, compareBands, goalOf, hasActivity, places, sameBand, schoolDays, statusOf, type Band, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
+import { activeCourseIds, bandsOf, compareBands, goalOf, hasActivity, places, sameBand, schoolDays, statusOf, type Band, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
 
 /** Lessons it takes to learn a skill, assumed until the child's own record says otherwise. */
 export const LESSONS_PER_SKILL = 4;
@@ -81,7 +81,9 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
   };
   const overall = record(null, LESSONS_PER_SKILL);
 
-  const plans = doc.courses.map((course) => {
+  // Only the areas the child follows: their curricula, and of alternatives the one they take.
+  const active = activeCourseIds(doc, kid);
+  const plans = doc.courses.filter((c) => active.has(c.id)).map((course) => {
     const per = record(course.id, overall.per).per;
     // A skill with no activity yet can't be taught, so it doesn't count.
     const playable = all.some((p) => p.course.id === course.id && hasActivity(p));

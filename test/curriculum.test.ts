@@ -1,18 +1,26 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { curriculumFiles, rawSubjects } from "./setup.ts";
 import { builtinSubjects, preK, PREK_ID, setBuiltinSubjects } from "../src/app/builtin.ts";
-import { bySubject, checkSubjects, composeSubjects, extractSubject, replaceSubject, subjectsIn, SUBJECT_ORDER } from "../src/app/subjects.ts";
+import { bundleSubjects, bySubject, checkSubjects, composeSubjects, extractSubject, replaceSubject, subjectsIn, SUBJECT_ORDER } from "../src/app/subjects.ts";
 import { choices, mark, parseCurriculum, places, type CurriculumDoc, type Kid } from "../src/app/model.ts";
 
 /** How many skills the built-in curriculum had before it was split into subject files. */
 const SKILLS_BEFORE_SPLIT = 102;
+/** The math skills from kindergarten to 12th grade (structure only, no activities yet), added after. */
+const MATH_SCHOOL_SKILLS = 341;
+const TOTAL = SKILLS_BEFORE_SPLIT + MATH_SCHOOL_SKILLS;
+const MATH_FILES = ["math/integrated.json", "math/shared.json", "math/traditional.json"];
+const MATH_TITLES: Record<string, string> = { "math/integrated.json": "Math (integrated)", "math/shared.json": "Math: shared parts", "math/traditional.json": "Math (traditional)" };
 
 const NAMES: Record<string, string> = {
   "math": "Math", "reading-writing": "Reading & writing", "science": "Science", "social-studies": "Social studies", "art": "Art", "music": "Music", "pe": "PE",
 };
-const files = (): CurriculumDoc[] => rawSubjects.map((r) => parseCurriculum(structuredClone(r)));
+/** Each file as it is in curriculum/<subject>/. */
+const rawFiles = (): CurriculumDoc[] => rawSubjects.map((r) => parseCurriculum(structuredClone(r)));
+/** One per subject: a subject's curricula and shared parts joined, as the app loads them. */
+const files = (): CurriculumDoc[] => bundleSubjects(rawFiles());
 const legacy = JSON.parse(readFileSync(new URL("./fixtures/prek-legacy.json", import.meta.url), "utf8")) as {
   courses: string[];
   skills: { id: string; title: string; icon: string; requires: string[]; lessonId: string; chapterId: string; stage: number; course: string; blocks: unknown[] }[];
@@ -20,12 +28,13 @@ const legacy = JSON.parse(readFileSync(new URL("./fixtures/prek-legacy.json", im
 const kid = (): Kid => ({ id: "k", name: "Test", birthdate: "2023-06-01", avatar: "", color: "#000000", curriculumId: PREK_ID, progress: {}, log: [] });
 
 test("every subject file is a valid standalone curriculum", () => {
-  assert.deepEqual(curriculumFiles, [...SUBJECT_ORDER].map((s) => s + ".json").sort());
-  for (const [i, f] of files().entries()) {
-    const slug = curriculumFiles[i].replace(/\.json$/, "");
-    assert.equal(f.subject?.slug, slug, curriculumFiles[i] + ": subject.slug matches the file name");
+  assert.deepEqual(curriculumFiles, [...SUBJECT_ORDER].flatMap((s) => (s === "math" ? MATH_FILES : [s + "/default.json"])).sort());
+  for (const [i, f] of rawFiles().entries()) {
+    const slug = curriculumFiles[i].split("/")[0];
+    assert.equal(f.subject?.slug, slug, curriculumFiles[i] + ": subject.slug matches the folder name");
     assert.equal(f.subject?.title, NAMES[slug]);
-    assert.equal(f.title, NAMES[slug]);
+    assert.equal(f.title, MATH_TITLES[curriculumFiles[i]] ?? NAMES[slug]);
+    assert.ok(f.summary.trim(), curriculumFiles[i] + " has a short description");
     assert.equal(f.generated?.reviewedByHuman, false, slug + " keeps the not-reviewed note");
     assert.equal(places(f).length, f.skills.length, slug + ": every skill is in an area");
     // A file survives export and import unchanged.
@@ -71,9 +80,10 @@ test("prerequisites can point into another subject file", () => {
 
 test("the skill count and every skill are unchanged by the split", () => {
   const all = files();
-  assert.equal(all.reduce((n, f) => n + f.skills.length, 0), SKILLS_BEFORE_SPLIT);
+  assert.equal(all.reduce((n, f) => n + f.skills.length, 0), TOTAL);
   const doc = preK();
-  assert.equal(doc.skills.length, SKILLS_BEFORE_SPLIT);
+  assert.equal(doc.skills.length, TOTAL);
+  assert.equal(places(doc).filter((p) => p.level.startsWith("age")).length, SKILLS_BEFORE_SPLIT);
   assert.equal(legacy.skills.length, SKILLS_BEFORE_SPLIT);
   const placed = new Map(places(doc).map((p) => [p.skill.id, p]));
   for (const old of legacy.skills) {
@@ -103,7 +113,7 @@ test("each old area went to the subject it was given", () => {
     assert.equal(where.get(old.id), want, old.id);
   }
   const count = Object.fromEntries(files().sort((a, b) => bySubject(a.subject!, b.subject!)).map((f) => [f.subject!.slug, f.skills.length]));
-  assert.deepEqual(count, { "art": 5, "math": 24, "music": 3, "pe": 8, "reading-writing": 32, "science": 10, "social-studies": 20 });
+  assert.deepEqual(count, { "art": 5, "math": 24 + MATH_SCHOOL_SKILLS, "music": 3, "pe": 8, "reading-writing": 32, "science": 10, "social-studies": 20 });
 });
 
 test("the joined built-in keeps its id, its areas and the not-reviewed note", () => {
@@ -140,7 +150,7 @@ test("a new file in curriculum/ shows up, and an empty one is fine", () => {
     const spanish = { format: "educate/curriculum", specVersion: 1, id: "educate-spanish", title: "Spanish", summary: "", license: "CC-BY-4.0", subject: { slug: "spanish", title: "Spanish" }, courses: [], chapters: [], lessons: [], skills: [] };
     setBuiltinSubjects([...rawSubjects, spanish]);
     const doc = preK();
-    assert.equal(doc.skills.length, SKILLS_BEFORE_SPLIT);
+    assert.equal(doc.skills.length, TOTAL);
     assert.deepEqual(doc.subjects?.map((s) => s.slug), [...SUBJECT_ORDER, "spanish"]);
     assert.equal(builtinSubjects().length, 8);
     parseCurriculum(doc);
@@ -153,7 +163,7 @@ test("a file that can't be read is skipped without breaking the rest", () => {
   console.error = () => {};
   try {
     setBuiltinSubjects([...rawSubjects, { format: "nope" }]);
-    assert.equal(preK().skills.length, SKILLS_BEFORE_SPLIT);
+    assert.equal(preK().skills.length, TOTAL);
   } finally { console.error = error; setBuiltinSubjects(rawSubjects); }
 });
 
@@ -168,7 +178,7 @@ test("replacing one subject keeps the others and the progress on skills that kee
   for (const c of math.chapters) c.lessons = c.lessons.filter((l) => l !== "prek-math-more-l");
   const order = doc.courses.map((c) => c.id);
   replaceSubject(doc, math);
-  assert.equal(doc.skills.length, SKILLS_BEFORE_SPLIT - 1);
+  assert.equal(doc.skills.length, TOTAL - 1);
   assert.deepEqual(doc.courses.map((c) => c.id), order, "same place in the list");
   assert.equal(places(doc).find((p) => p.skill.id === "prek-math-onetwo")!.skill.title, "Understands one and two (mine)");
   assert.equal(k.progress["prek-math-onetwo"].status, "mastered");
@@ -218,7 +228,12 @@ test("the subject fields are checked on import", () => {
 });
 
 test("files in curriculum/ are only subject files", () => {
-  assert.deepEqual(readdirSync(new URL("../curriculum/", import.meta.url)).filter((f) => !/\.(json|md)$/.test(f)), []);
+  const dir = new URL("../curriculum/", import.meta.url);
+  const top = readdirSync(dir);
+  assert.deepEqual(top.filter((f) => !statSync(new URL(f, dir)).isDirectory() && f !== "README.md"), [], "only subject folders and the README");
+  for (const d of top.filter((f) => statSync(new URL(f, dir)).isDirectory())) {
+    assert.deepEqual(readdirSync(new URL(d + "/", dir)).filter((f) => !f.endsWith(".json")), [], d + " holds only curriculum files");
+  }
 });
 
 test("joining the files twice gives the same result", () => {

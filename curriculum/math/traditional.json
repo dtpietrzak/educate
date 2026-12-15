@@ -1,0 +1,1232 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "math-traditional",
+  "title": "Math (traditional)",
+  "summary": "Kindergarten to 8th grade, then Algebra I, Geometry and Algebra II, then a 4th-year course. Offered in Indiana and Tennessee.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "math",
+    "title": "Math"
+  },
+  "variant": "traditional",
+  "default": true,
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "math-alg1",
+      "title": "Algebra I",
+      "summary": "Linear, exponential and quadratic relationships.",
+      "icon": "🔤",
+      "color": "#3a6ea5",
+      "chapters": [
+        "math-alg1-g9"
+      ]
+    },
+    {
+      "id": "math-geometry",
+      "title": "Geometry",
+      "summary": "Proof, congruence, similarity, trigonometry, circles and solids.",
+      "icon": "📐",
+      "color": "#2f8f7a",
+      "chapters": [
+        "math-geometry-g10"
+      ]
+    },
+    {
+      "id": "math-alg2",
+      "title": "Algebra II",
+      "summary": "Polynomial, rational, exponential and logarithmic functions, statistics and probability.",
+      "icon": "🧮",
+      "color": "#7a4fb0",
+      "chapters": [
+        "math-alg2-g11"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "math-alg1-g9",
+      "title": "9th grade",
+      "level": "g9",
+      "lessons": [
+        "math-a1-units-l",
+        "math-a1-radicals-l",
+        "math-a1-expressions-l",
+        "math-a1-polynomials-l",
+        "math-a1-create-l",
+        "math-a1-solvelinear-l",
+        "math-a1-literal-l",
+        "math-a1-systems-l",
+        "math-a1-functions-l",
+        "math-a1-keyfeatures-l",
+        "math-a1-linegraphs-l",
+        "math-a1-sequences-l",
+        "math-a1-transform-l",
+        "math-a1-linexp-l",
+        "math-a1-factor-l",
+        "math-a1-quadratics-l",
+        "math-a1-quadgraph-l",
+        "math-a1-data-l",
+        "math-a1-twoway-l",
+        "math-a1-fit-l"
+      ]
+    },
+    {
+      "id": "math-geometry-g10",
+      "title": "10th grade",
+      "level": "g10",
+      "lessons": [
+        "math-geo-logic-l",
+        "math-geo-proofs-l",
+        "math-geo-lines-l",
+        "math-geo-constructions-l",
+        "math-geo-transform-l",
+        "math-geo-congruence-l",
+        "math-geo-triangles-l",
+        "math-geo-similar-l",
+        "math-geo-trig-l",
+        "math-geo-quads-l",
+        "math-geo-polygons-l",
+        "math-geo-circles-l",
+        "math-geo-arcs-l",
+        "math-geo-coordproof-l",
+        "math-geo-solids-l",
+        "math-geo-modeling-l",
+        "math-geo-probability-l"
+      ]
+    },
+    {
+      "id": "math-alg2-g11",
+      "title": "11th grade",
+      "level": "g11",
+      "lessons": [
+        "math-a2-exponents-l",
+        "math-a2-matrices-l",
+        "math-a2-polynomials-l",
+        "math-a2-rational-l",
+        "math-a2-radicaleq-l",
+        "math-a2-systems-l",
+        "math-a2-functions-l",
+        "math-a2-inverse-l",
+        "math-a2-transform-l",
+        "math-a2-exponential-l",
+        "math-a2-logs-l",
+        "math-a2-modeling-l",
+        "math-a2-normal-l",
+        "math-a2-inference-l",
+        "math-a2-counting-l",
+        "math-a2-conditional-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "math-a1-units-l",
+      "title": "Units and quantities in models",
+      "teaches": [
+        "math-a1-units"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-radicals-l",
+      "title": "Simplifies square roots",
+      "teaches": [
+        "math-a1-radicals"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-expressions-l",
+      "title": "Reads the parts of an expression",
+      "teaches": [
+        "math-a1-expressions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-polynomials-l",
+      "title": "Adds, subtracts and multiplies polynomials",
+      "teaches": [
+        "math-a1-polynomials"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-create-l",
+      "title": "Writes equations and inequalities to model",
+      "teaches": [
+        "math-a1-create"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-solvelinear-l",
+      "title": "Linear and absolute value equations and inequalities",
+      "teaches": [
+        "math-a1-solvelinear"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-literal-l",
+      "title": "Rearranges formulas for one variable",
+      "teaches": [
+        "math-a1-literal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-systems-l",
+      "title": "Systems of linear equations and inequalities",
+      "teaches": [
+        "math-a1-systems"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-functions-l",
+      "title": "Function notation, domain and range",
+      "teaches": [
+        "math-a1-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-keyfeatures-l",
+      "title": "Key features of graphs and rate of change",
+      "teaches": [
+        "math-a1-keyfeatures"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-linegraphs-l",
+      "title": "Writes and graphs equations of lines",
+      "teaches": [
+        "math-a1-linegraphs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-sequences-l",
+      "title": "Arithmetic and geometric sequences",
+      "teaches": [
+        "math-a1-sequences"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-transform-l",
+      "title": "Shifts and stretches of graphs",
+      "teaches": [
+        "math-a1-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-linexp-l",
+      "title": "Linear and exponential growth",
+      "teaches": [
+        "math-a1-linexp"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-factor-l",
+      "title": "Factors quadratic expressions",
+      "teaches": [
+        "math-a1-factor"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-quadratics-l",
+      "title": "Solves quadratic equations",
+      "teaches": [
+        "math-a1-quadratics"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-quadgraph-l",
+      "title": "Graphs quadratics: vertex, zeros and intercepts",
+      "teaches": [
+        "math-a1-quadgraph"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-data-l",
+      "title": "Compares data sets by center and spread",
+      "teaches": [
+        "math-a1-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-twoway-l",
+      "title": "Two-way frequency tables",
+      "teaches": [
+        "math-a1-twoway"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a1-fit-l",
+      "title": "Fits lines to data, and correlation",
+      "teaches": [
+        "math-a1-fit"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-logic-l",
+      "title": "Definitions, logic and if-then statements",
+      "teaches": [
+        "math-geo-logic"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-proofs-l",
+      "title": "Writes geometric proofs",
+      "teaches": [
+        "math-geo-proofs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-lines-l",
+      "title": "Parallel lines, transversals and angle proofs",
+      "teaches": [
+        "math-geo-lines"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-constructions-l",
+      "title": "Constructions with compass and straightedge",
+      "teaches": [
+        "math-geo-constructions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-transform-l",
+      "title": "Transformations as functions",
+      "teaches": [
+        "math-geo-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-congruence-l",
+      "title": "Triangle congruence: SSS, SAS and ASA",
+      "teaches": [
+        "math-geo-congruence"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-triangles-l",
+      "title": "Triangle theorems",
+      "teaches": [
+        "math-geo-triangles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-similar-l",
+      "title": "Dilations and similar triangles",
+      "teaches": [
+        "math-geo-similar"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-trig-l",
+      "title": "Right-triangle trigonometry",
+      "teaches": [
+        "math-geo-trig"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-quads-l",
+      "title": "Properties of quadrilaterals",
+      "teaches": [
+        "math-geo-quads"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-polygons-l",
+      "title": "Angles and areas of polygons",
+      "teaches": [
+        "math-geo-polygons"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-circles-l",
+      "title": "Angles, arcs and chords in circles",
+      "teaches": [
+        "math-geo-circles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-arcs-l",
+      "title": "Arc length, sector area and equations of circles",
+      "teaches": [
+        "math-geo-arcs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-coordproof-l",
+      "title": "Proofs with coordinates",
+      "teaches": [
+        "math-geo-coordproof"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-solids-l",
+      "title": "Volume and surface area of solids",
+      "teaches": [
+        "math-geo-solids"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-modeling-l",
+      "title": "Modeling with shapes",
+      "teaches": [
+        "math-geo-modeling"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-geo-probability-l",
+      "title": "Sets and conditional probability",
+      "teaches": [
+        "math-geo-probability"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-exponents-l",
+      "title": "Rational exponents and radicals",
+      "teaches": [
+        "math-a2-exponents"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-matrices-l",
+      "title": "Matrices for data and systems",
+      "teaches": [
+        "math-a2-matrices"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-polynomials-l",
+      "title": "Zeros of polynomials and the Factor Theorem",
+      "teaches": [
+        "math-a2-polynomials"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-rational-l",
+      "title": "Rational expressions and equations",
+      "teaches": [
+        "math-a2-rational"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-radicaleq-l",
+      "title": "Radical equations",
+      "teaches": [
+        "math-a2-radicaleq"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-systems-l",
+      "title": "Systems in three variables, and nonlinear systems",
+      "teaches": [
+        "math-a2-systems"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-functions-l",
+      "title": "Graphs of polynomial, radical and piecewise functions",
+      "teaches": [
+        "math-a2-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-inverse-l",
+      "title": "Inverse functions",
+      "teaches": [
+        "math-a2-inverse"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-transform-l",
+      "title": "Transforms functions",
+      "teaches": [
+        "math-a2-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-exponential-l",
+      "title": "Exponential models",
+      "teaches": [
+        "math-a2-exponential"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-logs-l",
+      "title": "Logarithms, and solving exponential equations",
+      "teaches": [
+        "math-a2-logs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-modeling-l",
+      "title": "Picks a function to model data",
+      "teaches": [
+        "math-a2-modeling"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-normal-l",
+      "title": "Normal distributions and spread",
+      "teaches": [
+        "math-a2-normal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-inference-l",
+      "title": "Surveys, experiments and inference",
+      "teaches": [
+        "math-a2-inference"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-counting-l",
+      "title": "Permutations and combinations",
+      "teaches": [
+        "math-a2-counting"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-a2-conditional-l",
+      "title": "Independence and conditional probability",
+      "teaches": [
+        "math-a2-conditional"
+      ],
+      "blocks": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "math-a1-units",
+      "title": "Units and quantities in models",
+      "icon": "📏",
+      "requires": [
+        "math-g8-model"
+      ],
+      "standards": [
+        "IN AI.L.4",
+        "TN A1.N.Q.A.1"
+      ]
+    },
+    {
+      "id": "math-a1-radicals",
+      "title": "Simplifies square roots",
+      "icon": "√",
+      "requires": [
+        "math-g8-irrational"
+      ],
+      "standards": [
+        "IN AI.NF.1"
+      ]
+    },
+    {
+      "id": "math-a1-expressions",
+      "title": "Reads the parts of an expression",
+      "icon": "🔍",
+      "requires": [
+        "math-g8-linear"
+      ],
+      "standards": [
+        "IN AI.NF.2",
+        "TN A1.A.SSE.A.1"
+      ]
+    },
+    {
+      "id": "math-a1-polynomials",
+      "title": "Adds, subtracts and multiplies polynomials",
+      "icon": "➕",
+      "requires": [
+        "math-a1-expressions",
+        "math-g8-exponents"
+      ],
+      "standards": [
+        "IN AI.NF.2",
+        "TN A1.A.APR.A.1"
+      ]
+    },
+    {
+      "id": "math-a1-create",
+      "title": "Writes equations and inequalities to model",
+      "icon": "✍️",
+      "requires": [
+        "math-a1-expressions"
+      ],
+      "standards": [
+        "IN AI.L.1",
+        "TN A1.A.CED.A"
+      ]
+    },
+    {
+      "id": "math-a1-solvelinear",
+      "title": "Linear and absolute value equations and inequalities",
+      "icon": "⚖️",
+      "requires": [
+        "math-a1-create"
+      ],
+      "standards": [
+        "IN AI.L.1",
+        "TN A1.A.REI.A.1",
+        "TN A1.A.REI.B.2"
+      ]
+    },
+    {
+      "id": "math-a1-literal",
+      "title": "Rearranges formulas for one variable",
+      "icon": "🔤",
+      "requires": [
+        "math-a1-solvelinear"
+      ],
+      "standards": [
+        "IN AI.L.4",
+        "TN A1.A.CED.A.4"
+      ]
+    },
+    {
+      "id": "math-a1-systems",
+      "title": "Systems of linear equations and inequalities",
+      "icon": "✖️",
+      "requires": [
+        "math-g8-systems",
+        "math-a1-solvelinear"
+      ],
+      "standards": [
+        "IN AI.SEI.1",
+        "IN AI.SEI.2",
+        "TN A1.A.REI.C.4",
+        "TN A1.A.REI.D"
+      ]
+    },
+    {
+      "id": "math-a1-functions",
+      "title": "Function notation, domain and range",
+      "icon": "🔁",
+      "requires": [
+        "math-g8-function"
+      ],
+      "standards": [
+        "IN AI.NF.3",
+        "IN AI.NF.4",
+        "TN A1.F.IF.A"
+      ]
+    },
+    {
+      "id": "math-a1-keyfeatures",
+      "title": "Key features of graphs and rate of change",
+      "icon": "📈",
+      "requires": [
+        "math-a1-functions"
+      ],
+      "standards": [
+        "IN AI.NF.5",
+        "TN A1.F.IF.B"
+      ]
+    },
+    {
+      "id": "math-a1-linegraphs",
+      "title": "Writes and graphs equations of lines",
+      "icon": "📉",
+      "requires": [
+        "math-a1-keyfeatures",
+        "math-g8-slope"
+      ],
+      "standards": [
+        "IN AI.L.2",
+        "IN AI.L.3",
+        "TN A1.F.IF.C"
+      ]
+    },
+    {
+      "id": "math-a1-sequences",
+      "title": "Arithmetic and geometric sequences",
+      "icon": "🔢",
+      "requires": [
+        "math-a1-functions"
+      ],
+      "standards": [
+        "TN A1.F.BF.A.1"
+      ]
+    },
+    {
+      "id": "math-a1-transform",
+      "title": "Shifts and stretches of graphs",
+      "icon": "↔️",
+      "requires": [
+        "math-a1-keyfeatures"
+      ],
+      "standards": [
+        "TN A1.F.BF.B.2"
+      ]
+    },
+    {
+      "id": "math-a1-linexp",
+      "title": "Linear and exponential growth",
+      "icon": "🚀",
+      "requires": [
+        "math-a1-functions"
+      ],
+      "standards": [
+        "IN AI.QE.1",
+        "IN AI.QE.2",
+        "TN A1.F.LE.A",
+        "TN A1.F.LE.B"
+      ]
+    },
+    {
+      "id": "math-a1-factor",
+      "title": "Factors quadratic expressions",
+      "icon": "🧩",
+      "requires": [
+        "math-a1-polynomials"
+      ],
+      "standards": [
+        "IN AI.QE.3",
+        "TN A1.A.REI.B.3"
+      ]
+    },
+    {
+      "id": "math-a1-quadratics",
+      "title": "Solves quadratic equations",
+      "icon": "🎢",
+      "requires": [
+        "math-a1-factor",
+        "math-a1-radicals"
+      ],
+      "standards": [
+        "IN AI.QE.3",
+        "IN AI.QE.4",
+        "TN A1.A.REI.B.3"
+      ]
+    },
+    {
+      "id": "math-a1-quadgraph",
+      "title": "Graphs quadratics: vertex, zeros and intercepts",
+      "icon": "〰️",
+      "requires": [
+        "math-a1-quadratics",
+        "math-a1-keyfeatures"
+      ],
+      "standards": [
+        "IN AI.QE.5",
+        "IN AI.QE.6",
+        "TN A1.F.IF.C"
+      ]
+    },
+    {
+      "id": "math-a1-data",
+      "title": "Compares data sets by center and spread",
+      "icon": "📊",
+      "requires": [
+        "math-g7-compare"
+      ],
+      "standards": [
+        "IN AI.DS.1",
+        "IN AI.DS.2",
+        "TN A1.S.ID.A"
+      ]
+    },
+    {
+      "id": "math-a1-twoway",
+      "title": "Two-way frequency tables",
+      "icon": "🗃️",
+      "requires": [
+        "math-a1-data"
+      ],
+      "standards": [
+        "IN AI.DS.4",
+        "TN A1.S.ID.B.4"
+      ]
+    },
+    {
+      "id": "math-a1-fit",
+      "title": "Fits lines to data, and correlation",
+      "icon": "📈",
+      "requires": [
+        "math-g8-trendline",
+        "math-a1-linegraphs"
+      ],
+      "standards": [
+        "IN AI.DS.3",
+        "TN A1.S.ID.C"
+      ]
+    },
+    {
+      "id": "math-geo-logic",
+      "title": "Definitions, logic and if-then statements",
+      "icon": "🧠",
+      "requires": [
+        "math-a1-solvelinear"
+      ],
+      "standards": [
+        "IN G.GF.1",
+        "IN G.GF.2",
+        "TN G.CO.A.1"
+      ]
+    },
+    {
+      "id": "math-geo-proofs",
+      "title": "Writes geometric proofs",
+      "icon": "📝",
+      "requires": [
+        "math-geo-logic"
+      ],
+      "standards": [
+        "IN G.GF.3",
+        "TN G.CO.C"
+      ]
+    },
+    {
+      "id": "math-geo-lines",
+      "title": "Parallel lines, transversals and angle proofs",
+      "icon": "📐",
+      "requires": [
+        "math-geo-proofs",
+        "math-g7-angles"
+      ],
+      "standards": [
+        "IN G.GF.4",
+        "TN G.CO.C"
+      ]
+    },
+    {
+      "id": "math-geo-constructions",
+      "title": "Constructions with compass and straightedge",
+      "icon": "✏️",
+      "requires": [
+        "math-geo-lines"
+      ],
+      "standards": [
+        "IN G.GF.5",
+        "IN G.GF.6",
+        "TN G.CO.D"
+      ]
+    },
+    {
+      "id": "math-geo-transform",
+      "title": "Transformations as functions",
+      "icon": "🔄",
+      "requires": [
+        "math-g8-congruent"
+      ],
+      "standards": [
+        "IN G.TS.1",
+        "IN G.TS.2",
+        "TN G.CO.A"
+      ]
+    },
+    {
+      "id": "math-geo-congruence",
+      "title": "Triangle congruence: SSS, SAS and ASA",
+      "icon": "🟰",
+      "requires": [
+        "math-geo-transform",
+        "math-geo-proofs"
+      ],
+      "standards": [
+        "IN G.T.2",
+        "TN G.CO.B"
+      ]
+    },
+    {
+      "id": "math-geo-triangles",
+      "title": "Triangle theorems",
+      "icon": "🔺",
+      "requires": [
+        "math-geo-congruence"
+      ],
+      "standards": [
+        "IN G.T.1",
+        "TN G.CO.C"
+      ]
+    },
+    {
+      "id": "math-geo-similar",
+      "title": "Dilations and similar triangles",
+      "icon": "🔍",
+      "requires": [
+        "math-geo-congruence",
+        "math-g7-scale"
+      ],
+      "standards": [
+        "IN G.T.3",
+        "IN G.T.4",
+        "TN G.SRT.A",
+        "TN G.SRT.B"
+      ]
+    },
+    {
+      "id": "math-geo-trig",
+      "title": "Right-triangle trigonometry",
+      "icon": "📐",
+      "requires": [
+        "math-geo-similar",
+        "math-g8-pythag"
+      ],
+      "standards": [
+        "IN G.T.5",
+        "IN G.T.6",
+        "IN G.T.7",
+        "TN G.SRT.C"
+      ]
+    },
+    {
+      "id": "math-geo-quads",
+      "title": "Properties of quadrilaterals",
+      "icon": "🔷",
+      "requires": [
+        "math-geo-triangles"
+      ],
+      "standards": [
+        "IN G.QP.1",
+        "IN G.QP.2"
+      ]
+    },
+    {
+      "id": "math-geo-polygons",
+      "title": "Angles and areas of polygons",
+      "icon": "⬡",
+      "requires": [
+        "math-geo-quads"
+      ],
+      "standards": [
+        "IN G.QP.3",
+        "IN G.QP.4"
+      ]
+    },
+    {
+      "id": "math-geo-circles",
+      "title": "Angles, arcs and chords in circles",
+      "icon": "⭕",
+      "requires": [
+        "math-geo-triangles",
+        "math-g7-circles"
+      ],
+      "standards": [
+        "IN G.CI.1",
+        "TN G.C.A.1"
+      ]
+    },
+    {
+      "id": "math-geo-arcs",
+      "title": "Arc length, sector area and equations of circles",
+      "icon": "🍕",
+      "requires": [
+        "math-geo-circles",
+        "math-a1-quadgraph"
+      ],
+      "standards": [
+        "IN G.CI.2",
+        "IN G.CI.3",
+        "TN G.GPE.A"
+      ]
+    },
+    {
+      "id": "math-geo-coordproof",
+      "title": "Proofs with coordinates",
+      "icon": "📍",
+      "requires": [
+        "math-g8-distance",
+        "math-a1-linegraphs"
+      ],
+      "standards": [
+        "TN G.GPE.A"
+      ]
+    },
+    {
+      "id": "math-geo-solids",
+      "title": "Volume and surface area of solids",
+      "icon": "🧊",
+      "requires": [
+        "math-g8-surface"
+      ],
+      "standards": [
+        "IN G.TS.3",
+        "IN G.TS.4",
+        "TN G.GMD.A"
+      ]
+    },
+    {
+      "id": "math-geo-modeling",
+      "title": "Modeling with shapes",
+      "icon": "🏗️",
+      "requires": [
+        "math-geo-solids",
+        "math-geo-trig"
+      ],
+      "standards": [
+        "TN G.MG.A.1",
+        "TN G.N.Q.A.1"
+      ]
+    },
+    {
+      "id": "math-geo-probability",
+      "title": "Sets and conditional probability",
+      "icon": "🎲",
+      "requires": [
+        "math-g8-compound"
+      ],
+      "standards": [
+        "TN G.S.CP.A",
+        "TN G.S.CP.B",
+        "TN G.S.CP.C"
+      ]
+    },
+    {
+      "id": "math-a2-exponents",
+      "title": "Rational exponents and radicals",
+      "icon": "²",
+      "requires": [
+        "math-a1-radicals"
+      ],
+      "standards": [
+        "IN AII.ASE.1",
+        "TN A2.N.RN.A.1"
+      ]
+    },
+    {
+      "id": "math-a2-matrices",
+      "title": "Matrices for data and systems",
+      "icon": "🔢",
+      "requires": [
+        "math-a1-systems"
+      ],
+      "standards": [
+        "TN A2.N.M.A"
+      ]
+    },
+    {
+      "id": "math-a2-polynomials",
+      "title": "Zeros of polynomials and the Factor Theorem",
+      "icon": "🧩",
+      "requires": [
+        "math-a1-factor"
+      ],
+      "standards": [
+        "IN AII.MAA.1",
+        "TN A2.A.APR.A"
+      ]
+    },
+    {
+      "id": "math-a2-rational",
+      "title": "Rational expressions and equations",
+      "icon": "➗",
+      "requires": [
+        "math-a2-polynomials"
+      ],
+      "standards": [
+        "IN AII.ASE.1",
+        "IN AII.ASE.2",
+        "TN A2.A.REI.A"
+      ]
+    },
+    {
+      "id": "math-a2-radicaleq",
+      "title": "Radical equations",
+      "icon": "√",
+      "requires": [
+        "math-a2-exponents"
+      ],
+      "standards": [
+        "IN AII.ASE.2",
+        "TN A2.A.REI.A"
+      ]
+    },
+    {
+      "id": "math-a2-systems",
+      "title": "Systems in three variables, and nonlinear systems",
+      "icon": "✖️",
+      "requires": [
+        "math-a1-systems",
+        "math-a2-matrices"
+      ],
+      "standards": [
+        "IN AII.ASE.3",
+        "IN AII.MAA.2",
+        "TN A2.A.REI.B"
+      ]
+    },
+    {
+      "id": "math-a2-functions",
+      "title": "Graphs of polynomial, radical and piecewise functions",
+      "icon": "📈",
+      "requires": [
+        "math-a1-quadgraph",
+        "math-a2-polynomials"
+      ],
+      "standards": [
+        "IN AII.FF.1",
+        "TN A2.F.IF.A",
+        "TN A2.F.IF.B"
+      ]
+    },
+    {
+      "id": "math-a2-inverse",
+      "title": "Inverse functions",
+      "icon": "🔁",
+      "requires": [
+        "math-a2-functions"
+      ],
+      "standards": [
+        "IN AII.FF.2",
+        "TN A2.F.BF.A"
+      ]
+    },
+    {
+      "id": "math-a2-transform",
+      "title": "Transforms functions",
+      "icon": "↔️",
+      "requires": [
+        "math-a1-transform",
+        "math-a2-functions"
+      ],
+      "standards": [
+        "IN AII.FF.5",
+        "TN A2.F.BF.B"
+      ]
+    },
+    {
+      "id": "math-a2-exponential",
+      "title": "Exponential models",
+      "icon": "🚀",
+      "requires": [
+        "math-a1-linexp"
+      ],
+      "standards": [
+        "IN AII.FF.3",
+        "IN AII.FF.4",
+        "TN A2.F.LE.A"
+      ]
+    },
+    {
+      "id": "math-a2-logs",
+      "title": "Logarithms, and solving exponential equations",
+      "icon": "🪵",
+      "requires": [
+        "math-a2-exponential",
+        "math-a2-inverse"
+      ],
+      "standards": [
+        "IN AII.ASE.4",
+        "TN A2.F.LE.A"
+      ]
+    },
+    {
+      "id": "math-a2-modeling",
+      "title": "Picks a function to model data",
+      "icon": "🧪",
+      "requires": [
+        "math-a2-exponential"
+      ],
+      "standards": [
+        "IN AII.MFD.1",
+        "IN AII.MFD.2",
+        "IN AII.MFD.3",
+        "TN A2.S.ID.B.4"
+      ]
+    },
+    {
+      "id": "math-a2-normal",
+      "title": "Normal distributions and spread",
+      "icon": "🔔",
+      "requires": [
+        "math-a1-data"
+      ],
+      "standards": [
+        "IN AII.MDS.1",
+        "TN A2.S.ID.A"
+      ]
+    },
+    {
+      "id": "math-a2-inference",
+      "title": "Surveys, experiments and inference",
+      "icon": "🎯",
+      "requires": [
+        "math-a2-normal"
+      ],
+      "standards": [
+        "IN AII.MDS.1",
+        "TN A2.S.IC.A"
+      ]
+    },
+    {
+      "id": "math-a2-counting",
+      "title": "Permutations and combinations",
+      "icon": "🔀",
+      "requires": [
+        "math-geo-probability"
+      ],
+      "standards": [
+        "IN AII.MQ.1",
+        "IN AII.MQ.2",
+        "TN A2.S.CP.B"
+      ]
+    },
+    {
+      "id": "math-a2-conditional",
+      "title": "Independence and conditional probability",
+      "icon": "🎲",
+      "requires": [
+        "math-a2-counting"
+      ],
+      "standards": [
+        "IN AII.MDS.2",
+        "IN AII.MDS.3",
+        "TN A2.S.CP.A",
+        "TN A2.S.CP.C"
+      ]
+    }
+  ]
+}

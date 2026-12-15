@@ -5,7 +5,11 @@ import { bandKey, bandOrder, compareBands, fromOldStage, fromPrek, isLevel, LEVE
 
 export { LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, bandKey, bandTitle, compareBands, type Band, type Level } from "./levels.ts";
 
-export interface SkillDoc { id: string; title: string; icon: string; requires: string[] }
+export interface SkillDoc {
+  id: string; title: string; icon: string; requires: string[];
+  /** The public standards the skill comes from, such as "IN 3.NS.1" or "TN 3.NBT.A.1". Optional; see curriculum/README.md. */
+  standards?: string[];
+}
 export interface ActivityData { instructions: string; materials: string; checklist: string[] }
 /** Unknown block types are kept as they are. */
 export interface BlockDoc { id: string; type: string; typeVersion: number; required: boolean; points: number; data: any }
@@ -29,10 +33,20 @@ export interface CourseDoc {
   ongoing?: boolean;
   /** Which subject the area belongs to (a slug such as "math"). Set when subject files are joined; see curriculum/README.md. */
   subject?: string;
+  /**
+   * Set when a subject has several curricula (such as Math (traditional) and Math (integrated)): the
+   * ids of the ones this area is part of. Without it, the area is in all of them.
+   */
+  curricula?: string[];
+  /** Areas with the same group are alternatives, such as the 4th-year math courses: a child takes one. */
+  choice?: { group: string; title: string };
 }
 
-/** A subject's slug (lowercase words joined by hyphens) and its name. */
-export interface SubjectInfo { slug: string; title: string }
+/** One curriculum of a subject, such as Math (traditional). */
+export interface CurriculumOption { id: string; title: string; summary: string; default?: boolean }
+
+/** A subject's slug (lowercase words joined by hyphens) and its name, and its curricula when it has more than one way through. */
+export interface SubjectInfo { slug: string; title: string; curricula?: CurriculumOption[] }
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export interface CurriculumDoc {
@@ -46,6 +60,11 @@ export interface CurriculumDoc {
   subject?: SubjectInfo;
   /** Set on a curriculum made by joining subject files: the subjects in it, in order. */
   subjects?: SubjectInfo[];
+  /** On a subject file: the parts every curriculum of the subject shares, joined into each (see bundleSubjects). */
+  shared?: boolean;
+  /** On a subject file: this is one curriculum of the subject (its id is the file's id), and whether it is the one children start on. */
+  variant?: string;
+  default?: boolean;
   generated?: { model: string; reviewedByHuman: boolean };
   courses: CourseDoc[];
   chapters: ChapterDoc[];
@@ -96,7 +115,14 @@ export interface PlacementCheck {
   resolved?: "down" | "up" | "moved-up" | "stay" | "dismissed";
 }
 /** A subject's starting level and its checks, newest last. */
-export interface SubjectPlacement { level: Level; checks: PlacementCheck[] }
+export interface SubjectPlacement {
+  level: Level;
+  checks: PlacementCheck[];
+  /** Which of the subject's curricula the child follows (a curriculum id). Without it, the subject's default. */
+  curriculum?: string;
+  /** For each group of alternative areas (such as the 4th-year course), the area picked. Without one, the area with most learned. */
+  choices?: Record<string, string>;
+}
 
 /** Activities in a day, and days in a week (from Sunday) that reach it. */
 export interface Goal { perDay: number; daysPerWeek: number }
@@ -209,6 +235,71 @@ export const hasActivity = (p: SkillPlace): boolean =>
 /** The subject an area belongs to: its subject slug, or the area itself when it has none. */
 export const subjectKey = (course: CourseDoc): string => course.subject ?? "area:" + course.id;
 
+/** The curricula a subject offers in this document. Empty or one means there is nothing to choose. */
+export function curriculaOf(doc: CurriculumDoc, subject: string): CurriculumOption[] {
+  return doc.subjects?.find((s) => s.slug === subject)?.curricula ?? [];
+}
+
+/**
+ * The curriculum a child follows in a subject: their choice, or else the subject's default (or its
+ * first). Undefined when the subject has only one way through.
+ */
+export function curriculumFor(doc: CurriculumDoc, kid: Kid | null | undefined, key: string): CurriculumOption | undefined {
+  const list = curriculaOf(doc, key);
+  if (list.length < 2) return undefined;
+  const picked = kid?.placement?.[key]?.curriculum;
+  return list.find((c) => c.id === picked) ?? list.find((c) => c.default) ?? list[0];
+}
+
+/** Whether an area is in the curriculum a child follows in its subject. Without a child, every area is. */
+export function inCurriculum(doc: CurriculumDoc, kid: Kid | null | undefined, course: CourseDoc): boolean {
+  if (!kid || !course.curricula?.length) return true;
+  const c = curriculumFor(doc, kid, subjectKey(course));
+  return !c || course.curricula.includes(c.id);
+}
+
+/** Every skill in the curricula a child follows, in curriculum order. Other curricula's areas are left out. */
+export const kidPlaces = (doc: CurriculumDoc, kid: Kid | null | undefined): SkillPlace[] =>
+  places(doc).filter((p) => inCurriculum(doc, kid, p.course));
+
+export interface ChoiceGroup { group: string; title: string; subject: string; courses: CourseDoc[] }
+
+/** Groups of alternative areas (such as the 4th-year courses), in order. With a child, only those in their curricula. */
+export function choiceGroups(doc: CurriculumDoc, kid?: Kid | null): ChoiceGroup[] {
+  const out = new Map<string, ChoiceGroup>();
+  for (const c of doc.courses) {
+    if (!c.choice || !inCurriculum(doc, kid, c)) continue;
+    const g = out.get(c.choice.group) ?? { group: c.choice.group, title: c.choice.title, subject: subjectKey(c), courses: [] };
+    g.courses.push(c);
+    out.set(c.choice.group, g);
+  }
+  return [...out.values()];
+}
+
+/** The area a child takes in a group of alternatives: their pick, or else the one with most learned (the first on a tie). */
+export function chosenCourse(doc: CurriculumDoc, kid: Kid | null | undefined, g: ChoiceGroup): CourseDoc {
+  const picked = kid?.placement?.[g.subject]?.choices?.[g.group];
+  const hit = g.courses.find((c) => c.id === picked);
+  if (hit || !kid) return hit ?? g.courses[0];
+  const all = places(doc);
+  const learned = (c: CourseDoc) => all.filter((p) => p.course.id === c.id && statusOf(kid, p.skill.id) === "mastered").length;
+  return g.courses.reduce((best, c) => (learned(c) > learned(best) ? c : best));
+}
+
+/**
+ * The areas a child is working through: those in their curricula and, of each group of alternatives,
+ * the one they take. The floor, placement, forecast and daily picks use these. Other areas stay open
+ * to look at and mark in the trees; nothing is locked.
+ */
+export function activeCourseIds(doc: CurriculumDoc, kid: Kid | null | undefined): Set<string> {
+  const off = new Set<string>();
+  if (kid) for (const g of choiceGroups(doc, kid)) {
+    const on = chosenCourse(doc, kid, g);
+    for (const c of g.courses) if (c !== on) off.add(c.id);
+  }
+  return new Set(doc.courses.filter((c) => inCurriculum(doc, kid, c) && !off.has(c.id)).map((c) => c.id));
+}
+
 /**
  * Where a child usually is on the ladder in a subject: the level placement set for it, or else the
  * level for their real age (see `levelForAge` in levels.ts). Advice only: skills further along are
@@ -280,13 +371,15 @@ export function layoutTree(doc: CurriculumDoc, courseId: string) {
  * different area, and the last places are kept for the areas set for today.
  */
 export function choices(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Choice[] {
-  const all = places(doc);
+  // Only the child's own curricula: a prerequisite in another curriculum doesn't hold anything up.
+  const all = kidPlaces(doc, kid);
   const known = new Set(all.map((p) => p.skill.id));
+  const active = activeCourseIds(doc, kid);
   // Each subject has its own usual level, so a child can be ahead in one and behind in another.
   const tops = new Map(doc.courses.map((c) => [c.id, bandOrder(levelFor(kid, today, subjectKey(c))) + 999]));
   const weekday = M.parseDate(today).getDay();
   const open = all.filter((p) =>
-    hasActivity(p) &&
+    active.has(p.course.id) && hasActivity(p) &&
     p.skill.requires.every((r) => !known.has(r) || statusOf(kid, r) === "mastered"));
   const last = new Map<string, string>();
   for (const d of kid.done ?? []) if (d.date > (last.get(d.skillId) ?? "")) last.set(d.skillId, d.date);
@@ -301,7 +394,7 @@ export function choices(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Choi
     const fresh = mine.filter((p) => statusOf(kid, p.skill.id) !== "mastered");
     return (fresh.length || !(course.days?.length || course.ongoing) ? fresh : mine).sort(order).slice(0, 1);
   };
-  const picks = doc.courses.filter((c) => !c.days?.length || c.days.includes(weekday)).flatMap(pick);
+  const picks = doc.courses.filter((c) => active.has(c.id) && (!c.days?.length || c.days.includes(weekday))).flatMap(pick);
   const used = new Set(doneOn(kid, today).map((d) => d.areaId));
   const due = (p: SkillPlace) => !!p.course.days?.includes(weekday) && !used.has(p.course.id);
   const left = goalOf(kid).perDay - doneOn(kid, today).length;
@@ -331,10 +424,13 @@ export interface RoomLesson {
  */
 export function classroomDay(doc: CurriculumDoc, kids: Kid[], today = M.dateStr(), extra: string[] = []) {
   const all = places(doc).filter(hasActivity).sort((a, b) => bandOrder(a) - bandOrder(b));
-  const known = new Set(doc.skills.map((s) => s.id));
   const weekday = M.parseDate(today).getDay();
+  // Each child follows their own curricula, and of alternatives, the area they take.
+  const own = new Map(kids.map((k) => [k.id, { known: new Set(kidPlaces(doc, k).map((p) => p.skill.id)), active: activeCourseIds(doc, k) }]));
 
   const task = (kid: Kid, course: CourseDoc): RoomKid | null => {
+    const { known, active } = own.get(kid.id)!;
+    if (!active.has(course.id)) return null;
     const mine = all.filter((p) => p.course === course);
     const did = (kid.done ?? []).filter((d) => d.date === today && d.areaId === course.id).at(-1);
     let place = mine.find((p) => p.skill.id === did?.skillId);
@@ -561,7 +657,12 @@ export function parseCurriculum(raw: unknown): CurriculumDoc {
   if (!d.courses.every((c: any) => c.subject === undefined || (typeof c.subject === "string" && SLUG.test(c.subject)))) bad("an area has an unreadable subject");
   if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6) && new Set(c.days).size === c.days.length))) bad("an area has unreadable lesson days");
   if (!d.chapters.every((c: any) => isStrings(c.lessons) && isLevel(c.level) && (c.step === undefined || (Number.isInteger(c.step) && c.step >= 0 && c.step <= 99)))) bad("a chapter is incomplete or has a level this app doesn't know");
+  if (!d.courses.every((c: any) => c.curricula === undefined || isStrings(c.curricula))) bad("an area has an unreadable list of curricula");
+  if (!d.courses.every((c: any) => c.choice === undefined || (isObj(c.choice) && typeof c.choice.group === "string" && typeof c.choice.title === "string"))) bad("an area has an unreadable choice group");
+  const curriculaOk = (s: any) => s.curricula === undefined || (Array.isArray(s.curricula) && s.curricula.every((c: any) => isObj(c) && typeof c.id === "string" && typeof c.title === "string"));
+  if (![d.subject, ...(d.subjects ?? [])].every((s: any) => s === undefined || curriculaOk(s))) bad("a subject has an unreadable list of curricula");
   if (!d.skills.every((s: any) => isStrings(s.requires))) bad("a skill has no prerequisite list");
+  if (!d.skills.every((s: any) => s.standards === undefined || isStrings(s.standards))) bad("a skill has an unreadable list of standards");
   const byId = new Map<string, string[]>(d.skills.map((s: any) => [s.id, s.requires]));
   const visit = new Map<string, number>();
   const hasCycle = (id: string): boolean => {

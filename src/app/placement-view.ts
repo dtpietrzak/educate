@@ -3,10 +3,10 @@
 import { h, type Child } from "../ui/dom.ts";
 import * as M from "../models.ts";
 import { EARLY_LEVELS, isLevel, LEVEL_LIST, LEVEL_TITLE, levelForAge, SCHOOL_LEVELS, type Level } from "./levels.ts";
-import { places, type CurriculumDoc, type Kid, type PlacementCheck } from "./model.ts";
+import { choiceGroups, chosenCourse, curriculaOf, curriculumFor, places, type CurriculumDoc, type Kid, type PlacementCheck } from "./model.ts";
 import {
   answerProbe, checkChoice, checkShortAnswer, latestCheck, levelsWithSkills, pendingProbes, probeQuestion, resolveSuggestion,
-  setSubjectLevel, setUpPlacement, startCheck, subjectsOf, suggestionFor, suggestions, type Suggestion,
+  setChoice, setCurriculum, setSubjectLevel, setUpPlacement, startCheck, subjectsOf, suggestionFor, suggestions, type Suggestion,
 } from "./placement.ts";
 import { actions, fail, field, modal, state, store, toast } from "./ui.ts";
 
@@ -60,6 +60,42 @@ function suggestionButtons(kidId: string, s: Suggestion, after: () => void): HTM
       : btn("OK", "accept")));
 }
 
+/**
+ * Which curriculum a child follows in a subject that has several (such as Math (traditional) or
+ * Math (integrated)), and which area they take where there are alternatives (the 4th-year course).
+ */
+function curriculumPicks(doc: CurriculumDoc, kidId: string, key: string, title: string): Child {
+  const kid = kidById(kidId);
+  if (!kid) return null;
+  const list = curriculaOf(doc, key);
+  const groups = choiceGroups(doc, kid).filter((g) => g.subject === key);
+  if (list.length < 2 && !groups.length) return null;
+  const change = (fn: (k: Kid) => void, note: string) => {
+    const k = kidById(kidId);
+    if (!k) return;
+    fn(k);
+    if (save(k)) { toast(note); openPlacement(kidId); }
+  };
+  const now = curriculumFor(doc, kid, key);
+  const rows: Child[] = [];
+  if (list.length >= 2 && now) {
+    const sel = h("select", { "aria-label": title + " curriculum", onchange: () => change((k) => setCurriculum(doc, k, key, sel.value), kid.name + " now follows " + (list.find((c) => c.id === sel.value)?.title ?? title)) },
+      list.map((c) => h("option", { value: c.id }, c.title + (c.default ? " (default)" : ""))));
+    sel.value = now.id;
+    rows.push(h("label", { class: "pick-row" }, h("span", null, "Curriculum"), sel), h("p", { class: "muted small" }, now.summary));
+  }
+  for (const g of groups) {
+    const picked = kid.placement?.[key]?.choices?.[g.group] ?? "";
+    const sel = h("select", { "aria-label": g.title, onchange: () => change((k) => setChoice(doc, k, g.group, sel.value || null), g.title + ": " + (g.courses.find((c) => c.id === sel.value)?.title ?? "whichever has most learned")) },
+      h("option", { value: "" }, picked ? "Auto (most learned)" : "Auto · " + chosenCourse(doc, kid, g).title),
+      g.courses.map((c) => h("option", { value: c.id }, c.title)));
+    sel.value = picked;
+    rows.push(h("label", { class: "pick-row" }, h("span", null, g.title), sel));
+  }
+  rows.push(h("p", { class: "muted small" }, "Learned skills carry over when you switch. Only the one picked counts toward the public-school floor."));
+  return h("div", { class: "pick-rows" }, rows);
+}
+
 /** The overview: each subject's starting level, its newest check and any suggestion. */
 export function openPlacement(kidId: string): void {
   const kid = kidById(kidId);
@@ -93,6 +129,7 @@ export function openPlacement(kidId: string): void {
       body.append(h("section", { class: "placement-subject" },
         h("div", { class: "grade-h" }, h("b", null, s.title),
           level ? levelPicker(level, (l) => { const k = kidById(kidId)!; setSubjectLevel(k, s.key, l); if (save(k)) { toast(s.title + " starts at " + LEVEL_TITLE[l]); reopen(); } }) : h("span", { class: "muted" }, "Not placed yet")),
+        curriculumPicks(doc, kidId, s.key, s.title),
         check ? [
           h("p", { class: "muted" }, (open ? "Checking " : "Last check: ") + LEVEL_TITLE[check.level] + " · " + shortDate(check.date)),
           nearestNote(check, s.title),

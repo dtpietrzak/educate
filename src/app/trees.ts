@@ -1,11 +1,11 @@
 // The teacher's trees: pick a subject, then an age level, then see the whole path with that level lit.
 import { h, s, type Child } from "../ui/dom.ts";
 import { bandOrder } from "./levels.ts";
-import { bandTitle, gradeLevelFor, hasActivity, layoutTree, LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, levelsOf, places, safeColor, statusOf, subjectKey, type CourseDoc, type CurriculumDoc, type Kid, type Level } from "./model.ts";
+import { activeCourseIds, bandTitle, choiceGroups, chosenCourse, curriculaOf, curriculumFor, gradeLevelFor, hasActivity, inCurriculum, kidPlaces, layoutTree, LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, levelsOf, places, safeColor, statusOf, subjectKey, type CourseDoc, type CurriculumDoc, type Kid, type Level } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
 import { href, linkClick, navigate } from "./router.ts";
-import { subjectStart } from "./subjects.ts";
+import { subjectTitle } from "./subjects.ts";
 
 const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12, GROUND = 64;
 /** Levels past the last one with skills in them. */
@@ -128,7 +128,8 @@ export function treesView(): Child[] {
     return [h("div", { class: "empty" }, kid ? `${kid.name} has no curriculum. Pick one under Children.` : "No curriculum yet. Add one in the Editor.")];
   }
 
-  const all = places(doc);
+  // A child sees the curricula they follow; without one, every curriculum is shown.
+  const all = kidPlaces(doc, kid);
   const got = (list: typeof all) => list.filter((p) => statusOf(kid, p.skill.id) === "mastered").length;
   const count = (list: typeof all) => kid ? `${got(list)}/${list.length}` : String(list.length);
   const course = doc.courses.find((c) => c.id === state.treeAreaId);
@@ -137,27 +138,54 @@ export function treesView(): Child[] {
 
   const percent = (list: typeof all) => (kid && list.length ? (got(list) / list.length) * 100 : 0);
 
+  const shown = doc.courses.filter((c) => inCurriculum(doc, kid, c));
+  const active = kid ? activeCourseIds(doc, kid) : null;
+  const curriculumTitles = (ids: string[], subject: string) => ids.map((id) => curriculaOf(doc, subject).find((c) => c.id === id)?.title ?? id).join(", ");
+  // Headings where a subject starts, where one curriculum's own areas start (without a child), and
+  // over a group of alternatives such as the 4th-year course.
+  const groupHeads = (c: CourseDoc, prev: CourseDoc | undefined): Child[] => {
+    const heads: Child[] = [];
+    if (c.subject && prev?.subject !== c.subject) heads.push(h("h3", { class: "subject-head" }, (kid && curriculumFor(doc, kid, c.subject)?.title) || subjectTitle(doc, c.subject)));
+    const tag = (x: CourseDoc | undefined) => (x?.curricula ?? []).join(",");
+    if (!kid && c.subject && tag(c) && tag(c) !== tag(prev)) heads.push(h("h4", { class: "area-group" }, "🔀 Only in " + curriculumTitles(c.curricula!, c.subject)));
+    if (c.choice && prev?.choice?.group !== c.choice.group) {
+      const g = choiceGroups(doc, kid).find((x) => x.group === c.choice!.group);
+      heads.push(h("h4", { class: "area-group" }, "🔀 " + c.choice.title + ": " + (kid && g ? "one counts, now " + chosenCourse(doc, kid, g).title + " (change it in 🧭 Placement)" : "pick one")));
+    } else if (!c.choice && !c.curricula && (prev?.curricula || prev?.choice) && c.subject === prev?.subject) heads.push(h("h4", { class: "area-group" }, "In every curriculum"));
+    return heads;
+  };
+
   if (!course) {
     out.push(h("div", { class: "deep galaxy" },
       h("h2", null, kid ? `🌌 ${kid.name}'s galaxy` : "🌌 The galaxy"),
       h("p", { class: "muted" }, kid ? `⭐ ${got(all)} of ${all.length} skills learned. Pick a planet to explore.` : "Pick a planet to explore."),
-      h("div", { class: "areas" }, doc.courses.flatMap((c, i) => {
+      h("div", { class: "areas" }, shown.flatMap((c, i) => {
         const mine = all.filter((p) => p.course.id === c.id);
         const done = !!kid && mine.length > 0 && got(mine) === mine.length;
         const target = treeRoute(c.id);
-        const head = subjectStart(doc, i);
-        return [head ? h("h3", { class: "subject-head" }, head) : null, h("a", { class: "area" + (done ? " done" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
+        const alt = !!active && !active.has(c.id);
+        return [...groupHeads(c, shown[i - 1]), h("a", { class: "area" + (done ? " done" : "") + (alt ? " alt" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
           // The ring round the planet fills as its skills are learned.
           h("span", { class: "orbit", style: `--p:${percent(mine)}%` }, h("span", { class: "area-icon" }, c.icon)),
           h("span", null, c.title),
-          h("span", { class: "muted" }, mine.some(hasActivity) ? (done ? "⭐ " : "") + count(mine) : "Coming soon"))];
+          h("span", { class: "muted" }, (mine.some(hasActivity) ? (done ? "⭐ " : "") + count(mine) : "Coming soon") + (alt ? " · other choice" : "")))];
       }),
         h("div", { class: "area soon" }, h("span", { class: "orbit" }, h("span", { class: "area-icon" }, "🚧")), h("span", null, "More subjects"), h("span", { class: "muted" }, "Coming soon")))));
     if (!doc.courses.length) out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area in the Editor."));
     return out;
   }
 
-  const mine = all.filter((p) => p.course.id === course.id);
+  const mine = places(doc).filter((p) => p.course.id === course.id);
+  if (course.curricula?.length && course.subject) {
+    const theirs = !kid || inCurriculum(doc, kid, course);
+    out.push(h("p", { class: "muted" }, "🔀 Part of " + curriculumTitles(course.curricula, course.subject) + (theirs ? "." : ", not the one " + kid!.name + " follows. Switch under 🧭 Placement.")));
+  }
+  if (course.choice) {
+    const g = choiceGroups(doc, kid).find((x) => x.group === course.choice!.group);
+    const on = kid && g ? chosenCourse(doc, kid, g) : null;
+    out.push(h("p", { class: "muted" }, "🔀 One of the " + course.choice.title + " options" + (g ? " (" + g.courses.map((c) => c.title).join(", ") + ")" : "") + ". " +
+      (on ? (on.id === course.id ? "This is the one that counts for " + kid!.name + "." : kid!.name + "'s counts " + on.title + "; change it under 🧭 Placement.") : "A child takes one.")));
+  }
   const allTarget = treeRoute();
   const areaTarget = treeRoute(course.id);
   out.push(h("nav", { class: "crumbs", "aria-label": "Where you are" },

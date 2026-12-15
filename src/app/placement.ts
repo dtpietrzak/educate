@@ -14,7 +14,7 @@
 import * as M from "../models.ts";
 import { LEVEL_TITLE, levelForAge, levelRank, type Level } from "./levels.ts";
 import {
-  mark, places, statusOf, subjectKey, type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type PlacementCheck, type Probe, type SkillPlace, type SubjectPlacement,
+  activeCourseIds, choiceGroups, curriculaOf, curriculumFor, kidPlaces, mark, places, statusOf, subjectKey, type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type PlacementCheck, type Probe, type SkillPlace, type SubjectPlacement,
 } from "./model.ts";
 import { subjectTitle } from "./subjects.ts";
 
@@ -34,14 +34,19 @@ export function subjectsOf(doc: CurriculumDoc): SubjectInfo[] {
   return [...out.values()];
 }
 
-/** Skills in a subject, in curriculum order. Areas that keep going (such as staying active) have nothing to place. */
-export function subjectPlaces(doc: CurriculumDoc, key: string): SkillPlace[] {
-  return places(doc).filter((p) => subjectKey(p.course) === key && !p.course.ongoing);
+/**
+ * Skills in a subject, in curriculum order. Areas that keep going (such as staying active) have
+ * nothing to place. With a child, only the curriculum they follow in it and, of alternatives such as
+ * the 4th-year courses, the one they take (see activeCourseIds).
+ */
+export function subjectPlaces(doc: CurriculumDoc, key: string, kid?: Kid | null): SkillPlace[] {
+  const active = kid ? activeCourseIds(doc, kid) : null;
+  return places(doc).filter((p) => subjectKey(p.course) === key && !p.course.ongoing && (!active || active.has(p.course.id)));
 }
 
-/** The levels that have skills in a subject, along the ladder. */
-export function levelsWithSkills(doc: CurriculumDoc, key: string): Level[] {
-  const have = new Set(subjectPlaces(doc, key).map((p) => p.level));
+/** The levels that have skills in a subject (for a child, in what they follow), along the ladder. */
+export function levelsWithSkills(doc: CurriculumDoc, key: string, kid?: Kid | null): Level[] {
+  const have = new Set(subjectPlaces(doc, key, kid).map((p) => p.level));
   return [...have].sort((a, b) => levelRank(a) - levelRank(b));
 }
 
@@ -87,7 +92,7 @@ export function dependents(doc: CurriculumDoc): Map<string, number> {
 export function pickProbes(doc: CurriculumDoc, kid: Kid, key: string, level: Level, n = PROBES_PER_CHECK): string[] {
   const asked = new Set((kid.placement?.[key]?.checks ?? []).flatMap((c) => c.probes.map((p) => p.skillId)));
   const deps = dependents(doc);
-  const here = subjectPlaces(doc, key).filter((p) => p.level === level && statusOf(kid, p.skill.id) !== "mastered");
+  const here = subjectPlaces(doc, key, kid).filter((p) => p.level === level && statusOf(kid, p.skill.id) !== "mastered");
   const order = (list: SkillPlace[]) => list.map((p, i) => ({ p, i })).sort((a, b) => (deps.get(b.p.skill.id) ?? 0) - (deps.get(a.p.skill.id) ?? 0) || a.i - b.i).map((x) => x.p);
   const ranked = [...order(here.filter((p) => !asked.has(p.skill.id))), ...order(here.filter((p) => asked.has(p.skill.id)))];
   const out: SkillPlace[] = [];
@@ -100,7 +105,7 @@ export function pickProbes(doc: CurriculumDoc, kid: Kid, key: string, level: Lev
 
 /** Starts a check of three questions in a subject at (or nearest to) a level. Null when the subject has no skills. */
 export function startCheck(doc: CurriculumDoc, kid: Kid, key: string, wanted: Level, today = M.dateStr()): PlacementCheck | null {
-  const level = nearestLevel(levelsWithSkills(doc, key), wanted);
+  const level = nearestLevel(levelsWithSkills(doc, key, kid), wanted);
   if (!level) return null;
   const placement = ((kid.placement ??= {})[key] ??= { level: wanted, checks: [] });
   const check: PlacementCheck = { id: M.uid(), date: today, wanted, level, probes: pickProbes(doc, kid, key, level).map((skillId) => ({ skillId })) };
@@ -117,12 +122,14 @@ export function setUpPlacement(doc: CurriculumDoc, kid: Kid, today = M.dateStr()
   const start = levelForAge(kid.birthdate, today);
   const made: PlacementCheck[] = [];
   for (const s of subjectsOf(doc)) {
-    if (!levelsWithSkills(doc, s.key).length) continue;
+    if (!levelsWithSkills(doc, s.key, kid).length) continue;
     const had = kid.placement?.[s.key];
     if (had && !fresh) continue;
     // Anything unanswered from before is set aside, not deleted.
     for (const c of had?.checks ?? []) if (!c.resolved) c.resolved = "dismissed";
-    (kid.placement ??= {})[s.key] = { level: start, checks: had?.checks ?? [] };
+    // The curriculum and choices stay; a subject with several curricula starts on its default.
+    const curriculum = had?.curriculum ?? curriculumFor(doc, kid, s.key)?.id;
+    (kid.placement ??= {})[s.key] = { level: start, checks: had?.checks ?? [], ...(curriculum ? { curriculum } : {}), ...(had?.choices ? { choices: had.choices } : {}) };
     const check = startCheck(doc, kid, s.key, start, today);
     if (check) made.push(check);
   }
@@ -194,7 +201,10 @@ export function checkShortAnswer(accept: string[] | null, answer: string): boole
 
 /** Marks a skill mastered along with everything it builds on, directly or further back. Returns the ids newly marked. */
 export function masterWithPrerequisites(doc: CurriculumDoc, kid: Kid, skillId: string, now = new Date()): string[] {
-  const byId = new Map(doc.skills.map((s) => [s.id, s]));
+  // Only within the child's curricula: a prerequisite in another curriculum (such as Algebra II for a
+  // child on Math (integrated)) isn't theirs to mark.
+  const own = new Set(kidPlaces(doc, kid).map((p) => p.skill.id));
+  const byId = new Map(doc.skills.filter((s) => own.has(s.id)).map((s) => [s.id, s]));
   const marked: string[] = [];
   const seen = new Set<string>();
   const stack = [skillId];
@@ -237,7 +247,7 @@ export function suggestionFor(doc: CurriculumDoc, kid: Kid, key: string): Sugges
   const placement = kid.placement?.[key];
   const check = placement?.checks.at(-1);
   if (!placement || !check || check.resolved || check.probes.some((p) => !p.result)) return null;
-  const have = levelsWithSkills(doc, key);
+  const have = levelsWithSkills(doc, key, kid);
   const at = check.level, current = placement.level;
   const above = levelRank(at) > levelRank(current);
   const right = check.probes.filter((p) => p.result === "right").length;
@@ -290,6 +300,34 @@ export function resolveSuggestion(doc: CurriculumDoc, kid: Kid, s: Suggestion, a
     check.resolved = "up";
     startCheck(doc, kid, s.key, s.to, today);
   }
+}
+
+/**
+ * Switches the curriculum a child follows in a subject (such as Math (integrated)). Progress is
+ * kept: the shared skills have the same ids in every curriculum. A check still open with questions
+ * from the old curriculum is set aside and a new one starts at the same level.
+ */
+export function setCurriculum(doc: CurriculumDoc, kid: Kid, key: string, curriculumId: string, today = M.dateStr()): void {
+  if (!curriculaOf(doc, key).some((c) => c.id === curriculumId)) return;
+  const placement = ((kid.placement ??= {})[key] ??= { level: levelForAge(kid.birthdate, today), checks: [] });
+  if (placement.curriculum === curriculumId) return;
+  placement.curriculum = curriculumId;
+  const open = placement.checks.at(-1);
+  const mine = new Set(subjectPlaces(doc, key, kid).map((p) => p.skill.id));
+  if (open && !open.resolved && open.probes.some((p) => !mine.has(p.skillId))) {
+    open.resolved = "dismissed";
+    startCheck(doc, kid, key, placement.level, today);
+  }
+}
+
+/** Picks an area from a group of alternatives (such as the 4th-year course), or clears the pick with null. */
+export function setChoice(doc: CurriculumDoc, kid: Kid, group: string, courseId: string | null, today = M.dateStr()): void {
+  const g = choiceGroups(doc, kid).find((x) => x.group === group);
+  if (!g || (courseId && !g.courses.some((c) => c.id === courseId))) return;
+  const placement = ((kid.placement ??= {})[g.subject] ??= { level: levelForAge(kid.birthdate, today), checks: [] });
+  const choices = { ...placement.choices };
+  if (courseId) choices[group] = courseId; else delete choices[group];
+  if (Object.keys(choices).length) placement.choices = choices; else delete placement.choices;
 }
 
 /** Sets a subject's level by hand, as the parent can at any time. */

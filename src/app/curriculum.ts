@@ -3,11 +3,12 @@ import { h, type Child } from "../ui/dom.ts";
 import { burst } from "../ui/fx.ts";
 import * as M from "../models.ts";
 import { createLlmRegistry } from "../ai/llm.ts";
-import { preK } from "./builtin.ts";
+import { builtinSubjects, preK } from "./builtin.ts";
+import { setCurriculum } from "./placement.ts";
 import { areaForecast } from "./forecast-view.ts";
 import { extractSubject, replaceSubject, subjectsIn, subjectStart } from "./subjects.ts";
 import {
-  addArea, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
+  addArea, curriculaOf, curriculumFor, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
   bandKey, bandOf, bandsOf, bandTitle, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, safeColor, saveSkill, statusOf,
   type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type Level, type SkillPlace, type Status,
 } from "./model.ts";
@@ -222,18 +223,56 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
 
 // ---- Curriculum files ----
 
-/** The subjects in a curriculum: take one out as a file, or put a subject file in (replacing that subject). */
+/**
+ * The subjects in a curriculum: take one out as a file, put a subject file in (replacing that
+ * subject), or bring in the built-in version. A subject can offer several curricula (such as
+ * Math (traditional) and Math (integrated)); each child follows one, picked here or in Placement.
+ */
 function subjectsModal(doc: CurriculumDoc): void {
   modal("Subjects", (body, close) => {
     const list = subjectsIn(doc);
-    body.append(h("p", { class: "muted" }, "Each subject is a file of its own. Export one to share or edit it, or add a subject file to replace that subject here. Skills you already marked are kept when a file keeps their ids."));
+    const builtin = builtinSubjects();
+    const kids = store.data().kids.filter((k) => k.curriculumId === doc.id);
+    const useBuiltin = (incoming: CurriculumDoc) => {
+      const had = list.find((s) => s.slug === incoming.subject!.slug);
+      if (!confirm(had ? "Replace " + had.title + " (" + had.skills + " skills) with the built-in " + incoming.subject!.title + " (" + incoming.skills.length + " skills)? Skills already marked keep their marks." : "Add the built-in " + incoming.subject!.title + " (" + incoming.skills.length + " skills)?")) return;
+      const next = structuredClone(doc);
+      replaceSubject(next, incoming);
+      parseCurriculum(next);
+      close();
+      save(next);
+      toast(incoming.subject!.title + " updated");
+    };
+    body.append(h("p", { class: "muted" }, "Each subject is a file of its own, and some offer more than one curriculum. Export one to share or edit it, or add a subject file to replace that subject here. Skills you already marked are kept when a file keeps their ids."));
     if (list.length) {
-      body.append(h("div", { class: "subject-list" }, list.map((s) => h("div", { class: "subject-row" },
-        h("span", null, h("b", null, s.title), h("span", { class: "muted" }, " · " + s.skills + " skills")),
-        h("button", { class: "btn sm ghost", onclick: () => download(s.slug + ".json", extractSubject(doc, s.slug)) }, "Export")))));
+      body.append(h("div", { class: "subject-list" }, list.map((s) => {
+        const options = curriculaOf(doc, s.slug);
+        const fresh = builtin.find((b) => b.subject?.slug === s.slug);
+        return h("div", null,
+          h("div", { class: "subject-row" },
+            h("span", null, h("b", null, s.title), h("span", { class: "muted" }, " · " + s.skills + " skills" + (options.length > 1 ? " · " + options.length + " curricula" : ""))),
+            h("span", { class: "mark-row" },
+              fresh ? h("button", { class: "btn sm ghost", title: "Replace with the built-in version", onclick: () => useBuiltin(fresh) }, "Use built-in") : null,
+              h("button", { class: "btn sm ghost", onclick: () => download(s.slug + ".json", extractSubject(doc, s.slug)) }, "Export"))),
+          options.length > 1 ? h("div", { class: "curricula" },
+            options.map((c) => h("div", { class: "muted small" }, h("b", null, c.title + (c.default ? " (default)" : "")), " · " + c.summary)),
+            kids.map((k) => {
+              const sel = h("select", { "aria-label": k.name + "'s " + s.title + " curriculum", onchange: () => {
+                const kid = store.data().kids.find((x) => x.id === k.id);
+                if (!kid) return;
+                setCurriculum(doc, kid, s.slug, sel.value);
+                try { store.saveKid(kid); } catch (e) { return fail(e); }
+                toast(kid.name + " now follows " + (options.find((c) => c.id === sel.value)?.title ?? s.title));
+              } }, options.map((c) => h("option", { value: c.id }, c.title)));
+              sel.value = curriculumFor(doc, k, s.slug)?.id ?? "";
+              return h("label", { class: "pick-row" }, h("span", null, k.avatar + " " + k.name), sel);
+            })) : null);
+      })));
     } else {
       body.append(h("div", { class: "empty" }, "This curriculum has no subjects of its own. You can still add a subject file."));
     }
+    const missing = builtin.filter((b) => b.subject && !list.some((s) => s.slug === b.subject!.slug));
+    if (missing.length && list.length) body.append(h("div", { class: "mark-row" }, missing.map((b) => h("button", { class: "btn sm ghost", onclick: () => useBuiltin(b) }, "+ Built-in " + b.subject!.title))));
     body.append(actions(
       h("button", { class: "btn", onclick: () => pickJson((raw) => {
         const incoming = parseCurriculum(raw);
@@ -241,8 +280,8 @@ function subjectsModal(doc: CurriculumDoc): void {
         if (!subject) throw new Error("That file is not a subject file. Use Import to add it as its own curriculum.");
         const had = subjectsIn(doc).find((s) => s.slug === subject.slug);
         const msg = had
-          ? `Replace ${had.title} (${had.skills} skills) with "${subject.title}" from the file (${incoming.skills.length} skills)?`
-          : `Add the subject "${subject.title}" (${incoming.skills.length} skills) to this curriculum?`;
+          ? "Replace " + had.title + " (" + had.skills + " skills) with \"" + subject.title + "\" from the file (" + incoming.skills.length + " skills)?"
+          : "Add the subject \"" + subject.title + "\" (" + incoming.skills.length + " skills) to this curriculum?";
         if (!confirm(msg)) return;
         const next = structuredClone(doc);
         replaceSubject(next, incoming);

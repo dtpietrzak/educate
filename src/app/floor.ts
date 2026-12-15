@@ -6,19 +6,27 @@
 // year a child turns 5 by the cutoff (August 15, Tennessee's, the stricter of Indiana's and
 // Tennessee's), and each school year ending June 1 (SCHOOL_YEAR_END in levels.ts).
 //
-// Floor skills: the curriculum has no marker for which skills a state requires yet, so every skill on
-// a grade's level counts as that grade's floor, and the floor for a grade includes all the grades
-// before it from K. The levels before K (Up to 3, Around 4, Around 5) are not part of the floor.
+// Floor skills: every skill on a grade's level counts as that grade's floor, and the floor for a grade
+// includes all the grades before it from K. The levels before K (Up to 3, Around 4, Around 5) are not
+// part of the floor. Skills sit at the earliest grade Indiana or Tennessee asks for them (the
+// "standards" on each skill name where from).
+//
+// Only what the child follows counts: the curriculum chosen for the subject (Math (traditional) or
+// Math (integrated)), and of alternatives such as the 4th-year course, the one picked or else the one
+// with most learned. So a split never asks for both sides.
 import * as M from "../models.ts";
 import { gradeOfLevel, gradeYear, LEVEL_TITLE, SCHOOL_LEVELS, type Level } from "./levels.ts";
-import { statusOf, type CurriculumDoc, type Kid } from "./model.ts";
+import { choiceGroups, chosenCourse, curriculumFor, statusOf, type CurriculumDoc, type Kid } from "./model.ts";
 import { subjectPlaces, subjectsOf } from "./placement.ts";
 
 export type FloorState = "none" | "done" | "ahead" | "on-track" | "behind";
 
 export interface SubjectFloor {
   key: string;
+  /** The subject, or the curriculum followed in it when it has several, such as "Math (traditional)". */
   title: string;
+  /** For each group of alternatives in the floor so far, the area that counts, such as "4th-year course: Precalculus". */
+  choices: string[];
   /** Floor skills up to and including the deadline's grade, and how many are mastered. */
   total: number;
   done: number;
@@ -64,8 +72,9 @@ export function floorReport(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): 
   // How far through the deadline's school year today is: 0 before it starts, 1 at its end.
   const through = Math.min(1, Math.max(0, days(year.start, today) / Math.max(1, days(year.start, year.end))));
 
+  const groups = choiceGroups(doc, kid);
   const subjects = subjectsOf(doc).map((s): SubjectFloor => {
-    const floor = subjectPlaces(doc, s.key).filter((p) => { const g = gradeOfLevel(p.level); return g != null && g <= grade; });
+    const floor = subjectPlaces(doc, s.key, kid).filter((p) => { const g = gradeOfLevel(p.level); return g != null && g <= grade; });
     const before = floor.filter((p) => gradeOfLevel(p.level)! < grade).length;
     const now = floor.length - before;
     const total = floor.length;
@@ -75,7 +84,9 @@ export function floorReport(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): 
     const behindBy = Math.max(0, Math.ceil(expected - done - 1e-9));
     const aheadBy = Math.max(0, Math.floor(done - expected + 1e-9));
     const state: FloorState = !total ? "none" : !left ? "done" : behindBy > 0 ? "behind" : aheadBy > 0 ? "ahead" : "on-track";
-    return { key: s.key, title: s.title, total, done, left, expected, state, behindBy, aheadBy, perWeek: left / Math.max(1, daysLeft) * 7 };
+    const choices = groups.filter((g) => g.subject === s.key).map((g) => ({ g, c: chosenCourse(doc, kid, g) }))
+      .filter(({ c }) => floor.some((p) => p.course.id === c.id)).map(({ g, c }) => g.title + ": " + c.title);
+    return { key: s.key, title: curriculumFor(doc, kid, s.key)?.title ?? s.title, choices, total, done, left, expected, state, behindBy, aheadBy, perWeek: left / Math.max(1, daysLeft) * 7 };
   });
   return { grade, level, start: year.start, deadline: year.end, passed, daysLeft, weeksLeft: daysLeft / 7, monthsLeft: daysLeft / 30.44, subjects };
 }

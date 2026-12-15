@@ -149,7 +149,7 @@ function floorCard(doc: CurriculumDoc, kid: Kid): HTMLElement {
       : h("p", { class: "muted" }, "No subject has school-level skills (K and up) yet, so there is nothing to track. Rows appear as K and later skills are added."),
     tracked.map((s) => h("div", { class: "floor-row" + (s.state === "behind" ? " behind" : "") },
       h("span", { class: "floor-mark", "aria-hidden": "true" }, FLOOR_MARK[s.state]),
-      h("span", null, h("b", null, s.title), h("span", { class: "muted" }, floorLine(r, s))))),
-    h("p", { class: "muted small" }, `Dates use the ${monthDay(SCHOOL_CUTOFF)} kindergarten cutoff (Tennessee's, the stricter of Indiana's and Tennessee's) and a school year ending ${monthDay(SCHOOL_YEAR_END)}. Until the curriculum marks state standards, every skill on a grade's level counts toward that grade's floor. Levels before K aren't part of it. Pace is measured against moving evenly through each school year.`),
+      h("span", null, h("b", null, s.title), s.choices.length ? h("span", { class: "muted" }, " · " + s.choices.join(" · ")) : null, h("span", { class: "muted" }, floorLine(r, s))))),
+    h("p", { class: "muted small" }, `Dates use the ${monthDay(SCHOOL_CUTOFF)} kindergarten cutoff (Tennessee's, the stricter of Indiana's and Tennessee's) and a school year ending ${monthDay(SCHOOL_YEAR_END)}. Each skill sits at the earliest grade Indiana or Tennessee asks for it, and only what ${kid.name} follows counts: the curriculum picked for a subject (such as Math (traditional) or Math (integrated)) and one course where there are alternatives, changed under 🧭 Placement. Levels before K aren't part of it. Pace is measured against moving evenly through each school year.`),
   );
 }

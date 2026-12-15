@@ -40,10 +40,23 @@ export interface Published<F extends string> extends DocHeader<F> {
 export interface Skill extends Published<"skill"> {
   /** By id, not hash: the skill graph is allowed to evolve. */
   requires: Id[];
+  /**
+   * Optional: the public standards the skill comes from, prefixed by state, such as "IN 3.NS.1"
+   * (Indiana) or "TN 3.NBT.A.1" (Tennessee). A code may name a whole cluster ("TN 1.OA.C").
+   */
+  standards?: string[];
 }
 
 export interface Course extends Published<"course"> {
   subject: string;
+  /**
+   * Optional: when a subject offers several curricula (such as Math (traditional) and Math
+   * (integrated)), the ones this course belongs to. Without it, the course is in all of them.
+   * Each student follows one curriculum per subject.
+   */
+  curricula?: Id[];
+  /** Optional: courses with the same group are alternatives, such as the 4th-year math courses; a student takes one. */
+  choice?: { group: string; title: string };
   chapters: Ref[];
   /** Weekdays it has a lesson, Sunday is 0. Without any, it takes turns with the other courses. */
   days?: number[];

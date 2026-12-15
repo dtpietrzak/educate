@@ -1,0 +1,894 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "math-integrated",
+  "title": "Math (integrated)",
+  "summary": "Kindergarten to 8th grade, then Integrated Math I, II and III, then a 4th-year course. Offered in Tennessee.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "math",
+    "title": "Math"
+  },
+  "variant": "integrated",
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "math-int1",
+      "title": "Integrated Math I",
+      "summary": "Linear and exponential functions, transformations, coordinate geometry and data.",
+      "icon": "1️⃣",
+      "color": "#3a6ea5",
+      "chapters": [
+        "math-int1-g9"
+      ]
+    },
+    {
+      "id": "math-int2",
+      "title": "Integrated Math II",
+      "summary": "Quadratics, congruence and similarity.",
+      "icon": "2️⃣",
+      "color": "#2f8f7a",
+      "chapters": [
+        "math-int2-g10"
+      ]
+    },
+    {
+      "id": "math-int3",
+      "title": "Integrated Math III",
+      "summary": "Polynomials, rational functions, trigonometry, circles and statistics.",
+      "icon": "3️⃣",
+      "color": "#7a4fb0",
+      "chapters": [
+        "math-int3-g11"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "math-int1-g9",
+      "title": "9th grade",
+      "level": "g9",
+      "lessons": [
+        "math-m1-units-l",
+        "math-m1-matrices-l",
+        "math-m1-expressions-l",
+        "math-m1-create-l",
+        "math-m1-solvelinear-l",
+        "math-m1-systems-l",
+        "math-m1-functions-l",
+        "math-m1-keyfeatures-l",
+        "math-m1-sequences-l",
+        "math-m1-linexp-l",
+        "math-m1-transform-l",
+        "math-m1-constructions-l",
+        "math-m1-coordgeo-l",
+        "math-m1-data-l",
+        "math-m1-fit-l"
+      ]
+    },
+    {
+      "id": "math-int2-g10",
+      "title": "10th grade",
+      "level": "g10",
+      "lessons": [
+        "math-m2-exponents-l",
+        "math-m2-polynomials-l",
+        "math-m2-factor-l",
+        "math-m2-quadratics-l",
+        "math-m2-nonlinsys-l",
+        "math-m2-functions-l",
+        "math-m2-graphs-l",
+        "math-m2-transform-l",
+        "math-m2-congruence-l",
+        "math-m2-theorems-l",
+        "math-m2-similar-l",
+        "math-m2-data-l"
+      ]
+    },
+    {
+      "id": "math-int3-g11",
+      "title": "11th grade",
+      "level": "g11",
+      "lessons": [
+        "math-m3-polynomials-l",
+        "math-m3-equations-l",
+        "math-m3-solve-l",
+        "math-m3-functions-l",
+        "math-m3-build-l",
+        "math-m3-exponential-l",
+        "math-m3-circles-l",
+        "math-m3-trig-l",
+        "math-m3-solids-l",
+        "math-m3-normal-l",
+        "math-m3-inference-l",
+        "math-m3-probability-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "math-m1-units-l",
+      "title": "Units and quantities in models",
+      "teaches": [
+        "math-m1-units"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-matrices-l",
+      "title": "Matrices to organize data",
+      "teaches": [
+        "math-m1-matrices"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-expressions-l",
+      "title": "Reads the parts of an expression",
+      "teaches": [
+        "math-m1-expressions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-create-l",
+      "title": "Writes equations and inequalities to model",
+      "teaches": [
+        "math-m1-create"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-solvelinear-l",
+      "title": "Linear and absolute value equations and inequalities",
+      "teaches": [
+        "math-m1-solvelinear"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-systems-l",
+      "title": "Systems of linear equations and inequalities",
+      "teaches": [
+        "math-m1-systems"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-functions-l",
+      "title": "Function notation, domain and range",
+      "teaches": [
+        "math-m1-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-keyfeatures-l",
+      "title": "Key features of graphs, and comparing functions",
+      "teaches": [
+        "math-m1-keyfeatures"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-sequences-l",
+      "title": "Builds functions and sequences",
+      "teaches": [
+        "math-m1-sequences"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-linexp-l",
+      "title": "Linear and exponential growth",
+      "teaches": [
+        "math-m1-linexp"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-transform-l",
+      "title": "Rigid transformations",
+      "teaches": [
+        "math-m1-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-constructions-l",
+      "title": "Constructions with compass and straightedge",
+      "teaches": [
+        "math-m1-constructions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-coordgeo-l",
+      "title": "Coordinates for slopes, perimeter and area",
+      "teaches": [
+        "math-m1-coordgeo"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-data-l",
+      "title": "Data with two variables",
+      "teaches": [
+        "math-m1-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m1-fit-l",
+      "title": "Rate of change, intercept and correlation in data",
+      "teaches": [
+        "math-m1-fit"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-exponents-l",
+      "title": "Rational exponents",
+      "teaches": [
+        "math-m2-exponents"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-polynomials-l",
+      "title": "Adds, subtracts and multiplies polynomials",
+      "teaches": [
+        "math-m2-polynomials"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-factor-l",
+      "title": "Factors, and the Factor Theorem",
+      "teaches": [
+        "math-m2-factor"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-quadratics-l",
+      "title": "Writes and solves quadratic equations",
+      "teaches": [
+        "math-m2-quadratics"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-nonlinsys-l",
+      "title": "A line and a quadratic together",
+      "teaches": [
+        "math-m2-nonlinsys"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-functions-l",
+      "title": "Function notation and key features",
+      "teaches": [
+        "math-m2-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-graphs-l",
+      "title": "Graphs quadratic, square root and piecewise functions",
+      "teaches": [
+        "math-m2-graphs"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-transform-l",
+      "title": "Builds and transforms functions",
+      "teaches": [
+        "math-m2-transform"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-congruence-l",
+      "title": "Transformations and congruence",
+      "teaches": [
+        "math-m2-congruence"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-theorems-l",
+      "title": "Theorems about lines, angles and triangles",
+      "teaches": [
+        "math-m2-theorems"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-similar-l",
+      "title": "Dilations and similarity",
+      "teaches": [
+        "math-m2-similar"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m2-data-l",
+      "title": "Fits functions to data",
+      "teaches": [
+        "math-m2-data"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-polynomials-l",
+      "title": "Zeros of polynomials and the Factor Theorem",
+      "teaches": [
+        "math-m3-polynomials"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-equations-l",
+      "title": "Writes polynomial, rational and exponential equations",
+      "teaches": [
+        "math-m3-equations"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-solve-l",
+      "title": "Rational and radical equations",
+      "teaches": [
+        "math-m3-solve"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-functions-l",
+      "title": "Graphs and key features of functions",
+      "teaches": [
+        "math-m3-functions"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-build-l",
+      "title": "Builds functions, and inverses",
+      "teaches": [
+        "math-m3-build"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-exponential-l",
+      "title": "Exponential models and logarithms",
+      "teaches": [
+        "math-m3-exponential"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-circles-l",
+      "title": "Circles and proportional relationships",
+      "teaches": [
+        "math-m3-circles"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-trig-l",
+      "title": "Right-triangle trigonometry",
+      "teaches": [
+        "math-m3-trig"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-solids-l",
+      "title": "Volume formulas and modeling with shapes",
+      "teaches": [
+        "math-m3-solids"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-normal-l",
+      "title": "Center, spread and the normal distribution",
+      "teaches": [
+        "math-m3-normal"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-inference-l",
+      "title": "Surveys, experiments and inference",
+      "teaches": [
+        "math-m3-inference"
+      ],
+      "blocks": []
+    },
+    {
+      "id": "math-m3-probability-l",
+      "title": "Sets, counting and conditional probability",
+      "teaches": [
+        "math-m3-probability"
+      ],
+      "blocks": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "math-m1-units",
+      "title": "Units and quantities in models",
+      "icon": "📏",
+      "requires": [
+        "math-g8-model"
+      ],
+      "standards": [
+        "TN M1.N.Q.A.1"
+      ]
+    },
+    {
+      "id": "math-m1-matrices",
+      "title": "Matrices to organize data",
+      "icon": "🔢",
+      "requires": [
+        "math-g8-systems"
+      ],
+      "standards": [
+        "TN M1.N.M.A"
+      ]
+    },
+    {
+      "id": "math-m1-expressions",
+      "title": "Reads the parts of an expression",
+      "icon": "🔍",
+      "requires": [
+        "math-g8-linear"
+      ],
+      "standards": [
+        "TN M1.A.SSE.A.1"
+      ]
+    },
+    {
+      "id": "math-m1-create",
+      "title": "Writes equations and inequalities to model",
+      "icon": "✍️",
+      "requires": [
+        "math-m1-expressions"
+      ],
+      "standards": [
+        "TN M1.A.CED.A"
+      ]
+    },
+    {
+      "id": "math-m1-solvelinear",
+      "title": "Linear and absolute value equations and inequalities",
+      "icon": "⚖️",
+      "requires": [
+        "math-m1-create"
+      ],
+      "standards": [
+        "TN M1.A.REI.A.1",
+        "TN M1.A.REI.B.2"
+      ]
+    },
+    {
+      "id": "math-m1-systems",
+      "title": "Systems of linear equations and inequalities",
+      "icon": "✖️",
+      "requires": [
+        "math-g8-systems",
+        "math-m1-solvelinear"
+      ],
+      "standards": [
+        "TN M1.A.REI.C.3",
+        "TN M1.A.REI.D"
+      ]
+    },
+    {
+      "id": "math-m1-functions",
+      "title": "Function notation, domain and range",
+      "icon": "🔁",
+      "requires": [
+        "math-g8-function"
+      ],
+      "standards": [
+        "TN M1.F.IF.A"
+      ]
+    },
+    {
+      "id": "math-m1-keyfeatures",
+      "title": "Key features of graphs, and comparing functions",
+      "icon": "📈",
+      "requires": [
+        "math-m1-functions"
+      ],
+      "standards": [
+        "TN M1.F.IF.B",
+        "TN M1.F.IF.C"
+      ]
+    },
+    {
+      "id": "math-m1-sequences",
+      "title": "Builds functions and sequences",
+      "icon": "🔢",
+      "requires": [
+        "math-m1-functions"
+      ],
+      "standards": [
+        "TN M1.F.BF.A"
+      ]
+    },
+    {
+      "id": "math-m1-linexp",
+      "title": "Linear and exponential growth",
+      "icon": "🚀",
+      "requires": [
+        "math-m1-functions"
+      ],
+      "standards": [
+        "TN M1.F.LE.A",
+        "TN M1.F.LE.B"
+      ]
+    },
+    {
+      "id": "math-m1-transform",
+      "title": "Rigid transformations",
+      "icon": "🔄",
+      "requires": [
+        "math-g8-congruent"
+      ],
+      "standards": [
+        "TN M1.G.CO.A",
+        "TN M1.G.CO.B"
+      ]
+    },
+    {
+      "id": "math-m1-constructions",
+      "title": "Constructions with compass and straightedge",
+      "icon": "✏️",
+      "requires": [
+        "math-m1-transform"
+      ],
+      "standards": [
+        "TN M1.G.CO.C"
+      ]
+    },
+    {
+      "id": "math-m1-coordgeo",
+      "title": "Coordinates for slopes, perimeter and area",
+      "icon": "📍",
+      "requires": [
+        "math-g8-distance",
+        "math-m1-keyfeatures"
+      ],
+      "standards": [
+        "TN M1.G.GPE.A"
+      ]
+    },
+    {
+      "id": "math-m1-data",
+      "title": "Data with two variables",
+      "icon": "📊",
+      "requires": [
+        "math-g8-scatter"
+      ],
+      "standards": [
+        "TN M1.S.ID.A.1"
+      ]
+    },
+    {
+      "id": "math-m1-fit",
+      "title": "Rate of change, intercept and correlation in data",
+      "icon": "📈",
+      "requires": [
+        "math-m1-data",
+        "math-m1-keyfeatures"
+      ],
+      "standards": [
+        "TN M1.S.ID.B"
+      ]
+    },
+    {
+      "id": "math-m2-exponents",
+      "title": "Rational exponents",
+      "icon": "²",
+      "requires": [
+        "math-m1-expressions",
+        "math-g8-irrational"
+      ],
+      "standards": [
+        "TN M2.N.RN.A.1"
+      ]
+    },
+    {
+      "id": "math-m2-polynomials",
+      "title": "Adds, subtracts and multiplies polynomials",
+      "icon": "➕",
+      "requires": [
+        "math-m1-expressions",
+        "math-g8-exponents"
+      ],
+      "standards": [
+        "TN M2.A.APR.A.1"
+      ]
+    },
+    {
+      "id": "math-m2-factor",
+      "title": "Factors, and the Factor Theorem",
+      "icon": "🧩",
+      "requires": [
+        "math-m2-polynomials"
+      ],
+      "standards": [
+        "TN M2.A.APR.B.2"
+      ]
+    },
+    {
+      "id": "math-m2-quadratics",
+      "title": "Writes and solves quadratic equations",
+      "icon": "🎢",
+      "requires": [
+        "math-m2-factor",
+        "math-m2-exponents"
+      ],
+      "standards": [
+        "TN M2.A.SSE.A.1",
+        "TN M2.A.CED.A",
+        "TN M2.A.REI.A.1",
+        "TN M2.A.REI.B"
+      ]
+    },
+    {
+      "id": "math-m2-nonlinsys",
+      "title": "A line and a quadratic together",
+      "icon": "✖️",
+      "requires": [
+        "math-m2-quadratics",
+        "math-m1-systems"
+      ],
+      "standards": [
+        "TN M2.A.REI.C.4",
+        "TN M2.A.REI.D.5"
+      ]
+    },
+    {
+      "id": "math-m2-functions",
+      "title": "Function notation and key features",
+      "icon": "🔁",
+      "requires": [
+        "math-m1-keyfeatures"
+      ],
+      "standards": [
+        "TN M2.F.IF.A",
+        "TN M2.F.IF.B"
+      ]
+    },
+    {
+      "id": "math-m2-graphs",
+      "title": "Graphs quadratic, square root and piecewise functions",
+      "icon": "〰️",
+      "requires": [
+        "math-m2-functions",
+        "math-m2-quadratics"
+      ],
+      "standards": [
+        "TN M2.F.IF.C"
+      ]
+    },
+    {
+      "id": "math-m2-transform",
+      "title": "Builds and transforms functions",
+      "icon": "↔️",
+      "requires": [
+        "math-m2-graphs"
+      ],
+      "standards": [
+        "TN M2.F.BF.A",
+        "TN M2.F.BF.B"
+      ]
+    },
+    {
+      "id": "math-m2-congruence",
+      "title": "Transformations and congruence",
+      "icon": "🔄",
+      "requires": [
+        "math-m1-transform"
+      ],
+      "standards": [
+        "TN M2.G.CO.A",
+        "TN M2.G.CO.B"
+      ]
+    },
+    {
+      "id": "math-m2-theorems",
+      "title": "Theorems about lines, angles and triangles",
+      "icon": "🔺",
+      "requires": [
+        "math-m2-congruence"
+      ],
+      "standards": [
+        "TN M2.G.CO.C"
+      ]
+    },
+    {
+      "id": "math-m2-similar",
+      "title": "Dilations and similarity",
+      "icon": "🔍",
+      "requires": [
+        "math-m2-theorems",
+        "math-g7-scale"
+      ],
+      "standards": [
+        "TN M2.G.SRT.A",
+        "TN M2.G.SRT.B"
+      ]
+    },
+    {
+      "id": "math-m2-data",
+      "title": "Fits functions to data",
+      "icon": "📊",
+      "requires": [
+        "math-m1-fit",
+        "math-m2-graphs"
+      ],
+      "standards": [
+        "TN M2.S.ID.A.1",
+        "TN M2.N.Q.A.1"
+      ]
+    },
+    {
+      "id": "math-m3-polynomials",
+      "title": "Zeros of polynomials and the Factor Theorem",
+      "icon": "🧩",
+      "requires": [
+        "math-m2-factor"
+      ],
+      "standards": [
+        "TN M3.A.APR.A"
+      ]
+    },
+    {
+      "id": "math-m3-equations",
+      "title": "Writes polynomial, rational and exponential equations",
+      "icon": "✍️",
+      "requires": [
+        "math-m3-polynomials"
+      ],
+      "standards": [
+        "TN M3.A.SSE.A.1",
+        "TN M3.A.CED.A",
+        "TN M3.N.Q.A.1"
+      ]
+    },
+    {
+      "id": "math-m3-solve",
+      "title": "Rational and radical equations",
+      "icon": "⚖️",
+      "requires": [
+        "math-m3-equations"
+      ],
+      "standards": [
+        "TN M3.A.REI.A"
+      ]
+    },
+    {
+      "id": "math-m3-functions",
+      "title": "Graphs and key features of functions",
+      "icon": "📈",
+      "requires": [
+        "math-m2-graphs",
+        "math-m3-polynomials"
+      ],
+      "standards": [
+        "TN M3.F.IF.A",
+        "TN M3.F.IF.B",
+        "TN M3.F.IF.C"
+      ]
+    },
+    {
+      "id": "math-m3-build",
+      "title": "Builds functions, and inverses",
+      "icon": "🔁",
+      "requires": [
+        "math-m3-functions",
+        "math-m2-transform"
+      ],
+      "standards": [
+        "TN M3.F.BF.A"
+      ]
+    },
+    {
+      "id": "math-m3-exponential",
+      "title": "Exponential models and logarithms",
+      "icon": "🚀",
+      "requires": [
+        "math-m1-linexp",
+        "math-m3-build"
+      ],
+      "standards": [
+        "TN M3.F.LE.A"
+      ]
+    },
+    {
+      "id": "math-m3-circles",
+      "title": "Circles and proportional relationships",
+      "icon": "⭕",
+      "requires": [
+        "math-m2-similar",
+        "math-g7-circles"
+      ],
+      "standards": [
+        "TN M3.G.C.A.1"
+      ]
+    },
+    {
+      "id": "math-m3-trig",
+      "title": "Right-triangle trigonometry",
+      "icon": "📐",
+      "requires": [
+        "math-m2-similar",
+        "math-g8-pythag"
+      ],
+      "standards": [
+        "TN M3.G.SRT.A"
+      ]
+    },
+    {
+      "id": "math-m3-solids",
+      "title": "Volume formulas and modeling with shapes",
+      "icon": "🧊",
+      "requires": [
+        "math-g8-surface"
+      ],
+      "standards": [
+        "TN M3.G.GMD.A",
+        "TN M3.G.MG.A.1"
+      ]
+    },
+    {
+      "id": "math-m3-normal",
+      "title": "Center, spread and the normal distribution",
+      "icon": "🔔",
+      "requires": [
+        "math-m1-data"
+      ],
+      "standards": [
+        "TN M3.S.ID.A",
+        "TN M3.S.ID.B"
+      ]
+    },
+    {
+      "id": "math-m3-inference",
+      "title": "Surveys, experiments and inference",
+      "icon": "🎯",
+      "requires": [
+        "math-m3-normal"
+      ],
+      "standards": [
+        "TN M3.S.IC.A"
+      ]
+    },
+    {
+      "id": "math-m3-probability",
+      "title": "Sets, counting and conditional probability",
+      "icon": "🎲",
+      "requires": [
+        "math-g8-compound"
+      ],
+      "standards": [
+        "TN M3.S.CP.A",
+        "TN M3.S.CP.B",
+        "TN M3.S.CP.C",
+        "TN M3.S.CP.D"
+      ]
+    }
+  ]
+}
