@@ -3,7 +3,7 @@ import { h, type Child } from "../ui/dom.ts";
 import { qrCanvas } from "../ui/qr.ts";
 import type { Backend } from "./backends/index.ts";
 import { agentPrompt } from "./agent-prompt.ts";
-import { makeConnectLink, parseConnectInput } from "./connect.ts";
+import { makeConnectLink, parseConnectInput, type ConnectPayload } from "./connect.ts";
 import { actions, backends, enter, fail, field, joinShared, leaveShared, modal, passwordField, setUnlocked, state, store, syncNow, syncState, toast } from "./ui.ts";
 import { isTeacherRoute, navigate } from "./router.ts";
 
@@ -76,66 +76,159 @@ const dropInvite = () => localStorage.removeItem(INVITE);
 
 let prefillIdentity = "";
 
-/** Applies a connect link (from the URL hash or pasted by the user). */
-async function applyConnectLink(raw: string): Promise<boolean> {
-  const link = parseConnectInput(raw);
-  if (!link) { toast("That doesn't look like a connection link"); return false; }
-  const backend = backends.list.find((b) => b.id === link.backend);
-  if (!backend?.setup) { toast("That link is for a kind of storage this app doesn't have"); return false; }
-  const values = Object.fromEntries(backend.setup.fields.map((f) => [f.key, String(link.values[f.key] ?? "")]));
-  if (Object.values(values).some((v) => !v)) { toast("That link is incomplete"); return false; }
-  const names = backend.setup.fields.map((f) => `${f.label}: ${values[f.key]}`).join("\n");
+interface PendingConnect {
+  backend: Backend;
+  values: Record<string, string>;
+  link: ConnectPayload;
+  fromHash: boolean;
+  error?: string;
+}
 
-  if (link.login) {
-    if (!backend.handoff) { toast("That storage doesn't support one-time login links"); return false; }
-    if (!confirm(`Sign in on this device with ${backend.name}?\n\n${names}\n\nThis is a one-time login link. Only continue if you made it on another of your own devices.`)) return false;
-    const prevValues = backend.setup.values();
-    backend.setup.save(values);
-    try {
-      await backend.handoff.redeem(link.login);
-    } catch (err) {
-      if (Object.values(prevValues).some(Boolean)) backend.setup.save(prevValues);
-      fail(err);
-      return false;
-    }
-    dropInvite();
-    prefillIdentity = "";
-    backends.choose(backend.id);
-    if (await enter(backend)) {
-      toast("Signed in");
-      if (isTeacherRoute(state.route)) state.render();
-      else navigate({ screen: "kids" }, { replace: true });
-      return true;
-    }
-    backend.forget?.();
+let pendingConnect: PendingConnect | null = null;
+
+export const hasPendingConnect = (): boolean => !!pendingConnect;
+
+function clearConnectHash(): void {
+  if (location.hash.startsWith("#connect=")) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+
+/** Validates a connect link and stages it for in-app confirmation (never native confirm() on load). */
+function stageConnectLink(raw: string, fromHash: boolean): boolean {
+  const link = parseConnectInput(raw);
+  if (!link) {
+    if (fromHash) clearConnectHash();
+    toast("That doesn't look like a connection link");
     return false;
   }
+  const backend = backends.list.find((b) => b.id === link.backend);
+  if (!backend?.setup) {
+    if (fromHash) clearConnectHash();
+    toast("That link is for a kind of storage this app doesn't have");
+    return false;
+  }
+  const values = Object.fromEntries(backend.setup.fields.map((f) => [f.key, String(link.values[f.key] ?? "")]));
+  if (Object.values(values).some((v) => !v)) {
+    if (fromHash) clearConnectHash();
+    toast("That link is incomplete");
+    return false;
+  }
+  if (link.login && !backend.handoff) {
+    if (fromHash) clearConnectHash();
+    toast("That storage doesn't support one-time login links");
+    return false;
+  }
+  pendingConnect = { backend, values, link, fromHash };
+  return true;
+}
 
-  const invite = backend.sharing && link.invite
-    ? { space: String(link.invite.space ?? ""), code: String(link.invite.code ?? "") } : null;
-  const warning = invite
-    ? "This is an invite to share another teacher's children and classrooms. Any children already on this device are added to theirs, so they can see and change them.\n\nOnly continue if you know who sent it."
-    : "Only continue if someone in your family sent you this link.";
-  if (!confirm(`Connect this device to ${backend.name}?\n\n${names}\n\n${warning}`)) return false;
-  if (backend.setup.fields.some((f) => backend.setup!.values()[f.key] !== values[f.key])) backend.forget?.();
-  backend.setup.save(values);
+function finishSetupConnect(pc: PendingConnect, asInvite: boolean): void {
+  const { backend, values, link, fromHash } = pc;
+  const invite = asInvite && backend.sharing && link.invite
+    ? { space: String(link.invite.space ?? ""), code: String(link.invite.code ?? "") }
+    : null;
+  if (backend.setup!.fields.some((f) => backend.setup!.values()[f.key] !== values[f.key])) backend.forget?.();
+  backend.setup!.save(values);
   if (invite) localStorage.setItem(INVITE, JSON.stringify({ backend: backend.id, invite }));
   else dropInvite();
   prefillIdentity = invite ? "" : (link.email ?? "");
   // Someone invited usually has no account yet.
   wantsSignIn = !invite;
+  pendingConnect = null;
+  if (fromHash) clearConnectHash();
   choose(backend);
-  return true;
+}
+
+/** In-app confirmation screen for QR codes and pasted connect links. */
+export function pendingConnectView(): Child[] {
+  const pc = pendingConnect!;
+  const { backend, values, link, fromHash, error } = pc;
+  const isLogin = !!link.login;
+  const isInvite = !isLogin && !!(backend.sharing && link.invite);
+
+  const title = isLogin ? "Sign in on this device" : isInvite ? "Join another teacher" : "Connect this device";
+  const summary = isLogin
+    ? `This one-time login link connects this device to ${backend.name} and signs you in without typing your password.`
+    : isInvite
+      ? `You've been invited to share another teacher's children, classrooms, and curriculums on ${backend.name}.`
+      : `This link connects this device to ${backend.name} so you can sign in with your password.`;
+  const warning = isLogin
+    ? "Only continue if you made this link on another of your own devices."
+    : isInvite
+      ? "Any children already on this device will be added to theirs, so they can see and change them. Only continue if you know who sent it."
+      : "Only continue if someone in your family sent you this link.";
+
+  const confirmBtn = h("button", { class: "btn", onclick: async () => {
+    if (!isLogin) {
+      finishSetupConnect(pc, isInvite);
+      return;
+    }
+    confirmBtn.disabled = true;
+    const prevValues = backend.setup!.values();
+    backend.setup!.save(values);
+    try {
+      await backend.handoff!.redeem(link.login!);
+    } catch (err) {
+      if (Object.values(prevValues).some(Boolean)) backend.setup!.save(prevValues);
+      pc.error = err instanceof Error ? err.message : "Something went wrong";
+      confirmBtn.disabled = false;
+      state.render();
+      return;
+    }
+    dropInvite();
+    prefillIdentity = "";
+    backends.choose(backend.id);
+    if (await enter(backend)) {
+      pendingConnect = null;
+      if (fromHash) clearConnectHash();
+      toast("Signed in");
+      if (isTeacherRoute(state.route)) state.render();
+      else navigate({ screen: "kids" }, { replace: true });
+      return;
+    }
+    backend.forget?.();
+    confirmBtn.disabled = false;
+  } }, isLogin ? "Sign in on this device" : isInvite ? "Accept invite" : "Connect this device");
+
+  const cancelBtn = h("button", { class: "btn ghost", onclick: () => {
+    pendingConnect = null;
+    if (fromHash) clearConnectHash();
+    state.render();
+  } }, "Cancel");
+
+  const fallbackBtn = isLogin && error
+    ? h("button", { class: "btn ghost", onclick: () => finishSetupConnect(pc, false) }, "Sign in with password instead")
+    : null;
+
+  const details = h("details", null,
+    h("summary", null, "Connection details"),
+    h("div", { class: "stack" }, backend.setup!.fields.map((f) =>
+      h("div", { class: "muted" }, h("b", null, `${f.label}: `), values[f.key]),
+    )),
+  );
+
+  return [
+    welcome(`${backend.icon} ${title}`),
+    h("section", { class: "card" }, h("div", { class: "stack" },
+      h("p", null, summary),
+      h("p", { class: "muted" }, warning),
+      error ? h("div", { class: "banner warnbox" }, error) : null,
+      details,
+      actions(confirmBtn, fallbackBtn, cancelBtn),
+    )),
+  ];
 }
 
 /** Sets this device up from a link made on another one. */
-export function openConnectLink(): void {
+export function openConnectLink(renderNow = true): void {
   if (!location.hash.startsWith("#connect=")) return;
-  const raw = location.hash;
-  history.replaceState(null, "", location.pathname + location.search);
   // A child's locked screen never changes where data goes.
-  if (store.kidMode()) return;
-  void applyConnectLink(raw);
+  if (store.kidMode()) {
+    clearConnectHash();
+    return;
+  }
+  if (stageConnectLink(location.hash, true) && renderNow) state.render();
 }
 
 function copyLink(box: HTMLInputElement): void {
@@ -286,11 +379,10 @@ function connectView(): Child[] {
   const go = h("button", { class: "btn", type: "submit" }, "Continue");
   return [
     welcome("🔗 Sign in on this device"),
-    h("section", { class: "card" }, h("form", { class: "stack", onsubmit: async (e: Event) => {
+    h("section", { class: "card" }, h("form", { class: "stack", onsubmit: (e: Event) => {
       e.preventDefault();
       if (!input.value.trim()) return toast("Paste the link from your other device");
-      go.disabled = true;
-      try { await applyConnectLink(input.value); } finally { go.disabled = false; }
+      if (stageConnectLink(input.value, false)) state.render();
     } },
       h("h2", null, "Connect from another device"),
       h("ol", null,

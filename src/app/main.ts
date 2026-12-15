@@ -19,7 +19,7 @@ import { kidView } from "./kid.ts";
 import { openPlacement, placementSummary } from "./placement-view.ts";
 import { setUpPlacement } from "./placement.ts";
 import { classroomView } from "./classroom.ts";
-import { accountCards, authView, chooseView, openConnectLink, syncBadge } from "./auth.ts";
+import { accountCards, authView, chooseView, hasPendingConnect, openConnectLink, pendingConnectView, syncBadge } from "./auth.ts";
 import { currentRoute, href, initRouter, linkClick, navigate, routeTitle, type Route } from "./router.ts";
 
 const app = document.getElementById("app")!;
@@ -392,6 +392,7 @@ function render(): void {
   let teacher = false;
   // A locked child screen stays locked whatever else changes.
   if (kid && backend && account) [screen, view] = ["kid", kidView(kid)];
+  else if (hasPendingConnect()) [screen, view] = ["connect", pendingConnectView()];
   else if (!backend || state.choosing) [screen, view] = ["choose", chooseView()];
   else if (!account || !owned || !unlocked()) [screen, view] = ["auth", authView(backend)];
   else { teacher = true; [screen, view] = [state.view, teacherView()]; }
@@ -419,15 +420,15 @@ window.addEventListener("storage", (e) => { if (e.key === "educate:t1:kid" || e.
 window.addEventListener("online", () => void syncNow());
 // Redraw on return, so yesterday's stars don't linger.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { state.refresh(); void syncNow(); } });
-window.addEventListener("hashchange", openConnectLink);
+window.addEventListener("hashchange", () => openConnectLink(true));
 applyRoute(currentRoute());
 initRouter((route, { fromPop }) => {
   applyRoute(route);
   if (fromPop && !("skillId" in route && route.skillId)) closeModal(true);
   render();
 });
+openConnectLink(false);
 render();
-openConnectLink();
 void syncNow();
 
 if ((import.meta as any).env?.PROD && "serviceWorker" in navigator) {
