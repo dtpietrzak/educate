@@ -16,7 +16,8 @@ devices through storage you own.
   grown-up sees the steps, and the teacher password is needed to get back.
 - **Classrooms.** Do activities with several children together, and record each one separately.
 - **Week, Trees and Forecast.** See what is planned, how skills build on each other, and about when
-  each level is likely to be finished.
+  each level (Pre-K, K, 1st to 12th grade, undergrad, grad, PhD) is likely to be finished. Levels order a
+  path; they never lock it.
 - **Editor.** Change any area, skill or activity. Create, duplicate, import and export curriculums, and
   give an area set lesson days.
 - **Built-in Pre-K curriculum.** 102 skills across seven subjects (math, reading & writing, science, social
@@ -74,13 +75,13 @@ prompt to give a coding agent.
 ## Curriculum files
 
 A curriculum is a JSON file with `"format": "educate/curriculum"`: **courses** (the areas) contain
-**chapters** (one per age level), which list **lessons**. Each lesson teaches a **skill**, and skills
+**chapters** (one per level, from Pre-K up to PhD), which list **lessons**. Each lesson teaches a **skill**, and skills
 can require other skills. The types are in [`src/app/model.ts`](src/app/model.ts).
 
 To make one, export an existing curriculum from the Editor, change it and import it.
 
 The built-in curriculum is one such file per subject in [`curriculum/`](curriculum/README.md): swap, edit
-or add a single subject without touching the others. That README covers the format, stages, how
+or add a single subject without touching the others. That README covers the format, levels, how
 prerequisites work across subjects, and how to contribute.
 
 ## Project layout

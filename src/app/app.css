@@ -287,3 +287,15 @@ label.f .pw-wrap input.pw-input { width: 100%; padding-right: 46px; }
 .pw-toggle:hover { color: var(--ink); }
 .pw-toggle[aria-pressed="true"] { color: var(--ink); }
 .pw-toggle .ico { width: 22px; height: 22px; }
+
+/* A row of level chips that scrolls sideways, so a long ladder fits on a phone. */
+.level-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px; margin: 8px 0; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.level-chips .chip { flex: 0 0 auto; }
+.add-level { margin: 10px 0; }
+.more-levels { margin-top: 8px; }
+.more-levels > summary { cursor: pointer; padding: 6px 2px; color: var(--muted); }
+/* On a long ladder, the cards get shorter so the whole climb is easy to scroll. */
+.levels.many .level { padding: 10px 14px; }
+.levels.many .level + .level { margin-top: 20px; }
+.levels.many .level + .level::before { height: 20px; }
+.levels.many .level-icons { display: none; }

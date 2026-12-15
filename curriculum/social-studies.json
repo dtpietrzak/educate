@@ -43,7 +43,8 @@
     {
       "id": "prek-heart-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-heart-feel-l",
         "prek-heart-comfort-l",
@@ -54,7 +55,8 @@
     {
       "id": "prek-heart-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-heart-calm-l",
         "prek-heart-share-l",
@@ -64,7 +66,8 @@
     {
       "id": "prek-heart-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-heart-empathy-l",
         "prek-heart-rules-l",
@@ -74,7 +77,8 @@
     {
       "id": "prek-self-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-self-cup-l",
         "prek-self-wash-l",
@@ -85,7 +89,8 @@
     {
       "id": "prek-self-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-self-toilet-l",
         "prek-self-dress-l",
@@ -95,7 +100,8 @@
     {
       "id": "prek-self-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-self-fasten-l",
         "prek-self-contact-l",

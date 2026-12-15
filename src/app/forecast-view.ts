@@ -3,13 +3,28 @@ import { h, type Child } from "../ui/dom.ts";
 import * as M from "../models.ts";
 import { trajectoryChart, weeksChart } from "./charts.ts";
 import { forecast, lessonsByWeek, LESSONS_PER_SKILL, trajectory, type GradeForecast } from "./forecast.ts";
-import { goalOf, safeColor, STAGE_PLANET, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
+import { bandTitle, goalOf, LEVEL_ICON, safeColor, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
 import { currentKid, store } from "./ui.ts";
 
 function dateIn(weeks: number): Date {
   const d = M.parseDate(M.dateStr());
   d.setDate(d.getDate() + Math.round(weeks * 7));
   return d;
+}
+
+/** Long ladders stay readable: what is done is folded into one line and only the next few are listed. */
+const NEXT_UP = 4;
+function ahead<G extends GradeForecast>(list: G[]): { shown: G[]; done: number; more: number } {
+  const open = list.filter((g) => g.weeks !== 0);
+  return { shown: open.slice(0, NEXT_UP), done: list.length - open.length, more: Math.max(0, open.length - NEXT_UP) };
+}
+function aheadLine(list: GradeForecast[], icon = false): string {
+  const { shown, done, more } = ahead(list);
+  return [
+    done ? `${done} ${done === 1 ? "level" : "levels"} done ✓` : "",
+    ...shown.map((g) => `${icon ? LEVEL_ICON[g.band.level] + " " : ""}${bandTitle(g.band)}: ${when(g)}`),
+    more ? `+ ${more} more` : "",
+  ].filter(Boolean).join(" · ");
 }
 
 function when(g: GradeForecast): string {
@@ -27,7 +42,7 @@ export function areaForecast(doc: CurriculumDoc, course: CourseDoc): Child {
   const who: Kid = kid ?? { id: "", name: "", birthdate: "", avatar: "", color: "", curriculumId: doc.id, progress: {}, log: [] };
   const f = forecast(doc, who);
   const area = f.areas.find((a) => a.course.id === course.id)!;
-  const line = (list: GradeForecast[]) => list.map((g) => `${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ");
+  const line = (list: GradeForecast[]) => aheadLine(list);
   return h("div", { class: "forecast-short" },
     h("p", null, h("b", null, `Forecast ${kid ? "for " + kid.name : "for a child starting today"}`), ` · about ${aWeek(area.perWeek)} here`),
     h("p", null, course.ongoing ? "This area keeps going, so it has no finish date." : area.grades.length ? line(area.grades) : "Add a skill with an activity to see a date."),
@@ -58,19 +73,25 @@ export function forecastView(): Child[] {
     h("span", { class: "dest" }, to));
   const path = trajectory(doc, kid, f);
   const next = f.grades.find((g) => g.weeks !== 0);
+  const gradeRow = (g: GradeForecast & { slowest: CourseDoc | null }) => h("div", { class: "grade" },
+    h("div", { class: "grade-h" }, h("b", null, bandTitle(g.band)), h("b", null, when(g))),
+    flight(g.done, g.total, LEVEL_ICON[g.band.level]),
+    h("div", { class: "muted" }, `${g.done} of ${g.total} skills${age(g)}`, g.slowest ? ` · last to finish: ${g.slowest.title}` : ""),
+  );
 
   return [
     h("section", { class: "card space" },
       h("h2", null, `🚀 ${kid.name}'s flight plan`),
       next
-        ? h("p", { class: "next-stop" }, h("span", { class: "big" }, STAGE_PLANET[next.stage]),
-          h("span", null, h("span", { class: "muted" }, "Next stop"), h("b", null, STAGE_TITLE[next.stage]), h("span", { class: "muted" }, when(next))))
+        ? h("p", { class: "next-stop" }, h("span", { class: "big" }, LEVEL_ICON[next.band.level]),
+          h("span", null, h("span", { class: "muted" }, "Next stop"), h("b", null, bandTitle(next.band)), h("span", { class: "muted" }, when(next))))
         : null,
-      f.grades.length ? f.grades.map((g) => h("div", { class: "grade" },
-        h("div", { class: "grade-h" }, h("b", null, STAGE_TITLE[g.stage]), h("b", null, when(g))),
-        flight(g.done, g.total, STAGE_PLANET[g.stage]),
-        h("div", { class: "muted" }, `${g.done} of ${g.total} skills${age(g)}`, g.slowest ? ` · last to finish: ${g.slowest.title}` : ""),
-      )) : h("p", { class: "muted" }, "No areas here work toward a grade."),
+      f.grades.length ? [
+        ahead(f.grades).done ? h("p", { class: "muted" }, `${ahead(f.grades).done} ${ahead(f.grades).done === 1 ? "level" : "levels"} done ✓`) : null,
+        ahead(f.grades).shown.map(gradeRow),
+        ahead(f.grades).more ? h("details", { class: "more-levels" }, h("summary", null, `+ ${ahead(f.grades).more} more levels`),
+          f.grades.filter((g) => g.weeks !== 0).slice(NEXT_UP).map(gradeRow)) : null,
+      ] : h("p", { class: "muted" }, "No areas here work toward a level."),
     ),
     path.total ? h("section", { class: "card" },
       h("h2", null, "🛰️ Trajectory"),
@@ -91,7 +112,7 @@ export function forecastView(): Child[] {
           last ? h("div", { class: "meter", role: "img", "aria-label": `${last.done} of ${last.total} skills` },
             h("div", { class: "lane" }, h("i", { style: `width:${share(last.done, last.total)}%` })),
             h("span", null, `${last.done}/${last.total}`)) : null,
-          h("div", { class: "muted" }, a.course.ongoing ? "In orbit: keeps going, with no finish date" : a.grades.map((g) => `${STAGE_PLANET[g.stage]} ${STAGE_TITLE[g.stage]}: ${when(g)}`).join(" · ") || "No skills with an activity yet"),
+          h("div", { class: "muted" }, a.course.ongoing ? "In orbit: keeps going, with no finish date" : aheadLine(a.grades, true) || "No skills with an activity yet"),
         );
       }),
     ),

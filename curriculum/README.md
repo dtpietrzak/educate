@@ -51,7 +51,7 @@ A subject file is an ordinary Educate curriculum (the same JSON the app exports 
 | `subject` | The envelope. `slug` is lowercase words joined by hyphens and **must match the file name** (`math.json` has slug `math`). `title` is the name shown in the app. A file without `subject` is just a curriculum, not a subject file. |
 | `generated` | Who drafted it. `reviewedByHuman: false` makes the app show the not-reviewed note. |
 | `courses` | The subject's **areas**, in the order shown. Each lists its chapters. |
-| `chapters` | One per area and age level (see below). Each lists its lessons. |
+| `chapters` | One per area and level, and step (see Levels below). Each lists its lessons. |
 | `lessons` | One per skill: the activity. A lesson has `teaches` (its skill) and `blocks` (today one `offlineTask` with `instructions`, `materials` and a `checklist` of "they've got it when"). |
 | `skills` | What can be learned: an `id`, `title`, `icon` and `requires` (other skill ids). |
 
@@ -61,24 +61,48 @@ notes of its own.
 ```
 Subject file (math.json)
 └─ course (area)    Numbers & counting
-   └─ chapter       Around 4          one per age level
+   └─ chapter       Pre-K · Around 4  one per level (and step)
       └─ lesson     Counts out up to 5 things
          └─ block   the activity      (lesson → teaches → skill)
 ```
 
-### Stages and levels
+### Levels
 
-Every chapter has a `stage`, the age it is usually done at. **Today the only stages are 3, 4 and 5**
-("Around 3", "Around 4", "Ready for K"). Every area has all three chapters, even if one is empty
-(an empty chapter shows as "Coming soon"). Stages only advise: a child can work on any skill whose
-prerequisites are done. The app has no levels past age 5 yet. Taking a subject on up to the end of
-school and beyond needs more levels, which is an open design question (the list is `STAGE_LIST` in
-`src/app/model.ts`).
+Every chapter sits on a **level** of one ladder, from before school to a doctorate:
+
+| `level` | Title |
+|---|---|
+| `prek` | Pre-K |
+| `k` | Kindergarten |
+| `g1` … `g12` | 1st grade … 12th grade |
+| `undergrad` | Undergrad |
+| `grad` | Grad |
+| `phd` | PhD |
+
+A chapter may also carry a `step`: a whole number that orders chapters **inside** one level. Pre-K uses
+3, 4 and 5 ("Around 3", "Around 4", "Ready for K"), so Pre-K reads in the same order as before. Other
+levels need no step. For example:
+
+```json
+{ "id": "prek-math-ch4", "title": "Around 4", "level": "prek", "step": 4, "lessons": ["…"] }
+{ "id": "g3-math-fractions", "title": "Fractions", "level": "g3", "lessons": ["…"] }
+```
+
+**Levels order a path; they never lock it.** The app is competency-based. A child can work on any skill
+at any level once its prerequisites are mastered, and no level is an age limit. Levels decide the order
+skills are listed in (Trees, the Editor, the forecast) and what is offered first: skills at or before
+the level a child usually is at come before later ones. That level is a suggestion worked out from the
+birthday the usual US way (kindergarten at 5 by August 1, then a grade a year), and it is used for nothing else.
+
+Add a chapter only for a level that has skills in it. A level with no skills in a subject is simply not
+shown, so a subject can start at any level and grow upward one file at a time.
+
+Older files that name each chapter's `stage` as 3, 4 or 5 still load. They become Pre-K, with the number
+kept as `step`. The migration is `migrateStages` in `src/app/model.ts`.
 
 ### Skill ids must stay put
 
-Children's progress is saved against **skill ids** (and lessons, areas and chapters are saved in
-activity records). So:
+Children's progress is saved against **skill ids** (and activity records name the area). So:
 
 - Never rename or reuse a skill id once children may have progress on it. Change the `title` instead.
 - Ids must be **unique across all the files**, not just inside one. The built-in ids start with

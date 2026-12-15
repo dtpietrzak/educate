@@ -25,8 +25,20 @@ The built-in curriculum is split into one file per subject, in [`curriculum/`](h
 A subject file is a normal curriculum document with a `subject` (`slug` and `title`), so it can be
 uploaded, edited, replaced or shared by itself. Prerequisites may name a skill in another subject by its
 skill id; a file on its own ignores a prerequisite it can't find. The app joins the files into one
-curriculum and tags each course with its subject. The format, stages, ids and how to contribute are in
+curriculum and tags each course with its subject. The format, levels, ids and how to contribute are in
 [curriculum/README.md](https://github.com/dtpietrzak/educate/blob/master/curriculum/README.md).
+
+## Levels
+
+Every chapter sits on a **level** of one ladder: Pre-K, K, 1st to 12th grade, Undergrad, Grad, PhD
+(`prek`, `k`, `g1` … `g12`, `undergrad`, `grad`, `phd`). A chapter may also have a `step`, a number that orders
+chapters inside a level; Pre-K uses 3, 4 and 5.
+
+Levels only put a path in order, for the Trees screen, the forecast and what is offered first. They are
+**not gates and not age limits**. A student can work on any skill, at any level, once its
+prerequisites are mastered. Levels with no skills in a subject are simply not shown.
+
+Older files that name a chapter's `stage` as 3, 4 or 5 still load: they become Pre-K with that number as the step.
 
 ## Blocks
 

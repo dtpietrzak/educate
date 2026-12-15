@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import "./setup.ts";
 import { preK } from "../src/app/builtin.ts";
 import { forecast, trajectory, lessonsByWeek } from "../src/app/forecast.ts";
+import { bandOrder } from "../src/app/levels.ts";
 import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";
 import { createBackends } from "../src/app/backends/index.ts";
@@ -24,16 +25,16 @@ test("built-in pre-K is complete and consistent", () => {
   const doc = parseCurriculum(JSON.parse(JSON.stringify(preK())));
   const all = places(doc);
   assert.equal(all.length, doc.skills.length, "every skill is placed");
-  const stage = new Map(all.map((p) => [p.skill.id, p.stage]));
+  const stage = new Map(all.map((p) => [p.skill.id, bandOrder(p)]));
   for (const p of all) {
     assert.ok(p.lesson.blocks[0].data.instructions && p.lesson.blocks[0].data.checklist.length, p.skill.id);
     for (const r of p.skill.requires) {
       assert.ok(stage.has(r), `${p.skill.id} needs missing ${r}`);
-      assert.ok(stage.get(r)! <= p.stage, `${p.skill.id} needs a later skill ${r}`);
+      assert.ok(stage.get(r)! <= bandOrder(p), `${p.skill.id} needs a later skill ${r}`);
       assert.ok(!makesLoop(doc, p.skill.id, r), `loop at ${p.skill.id}`);
     }
   }
-  for (const c of doc.courses) for (const s of [3, 4, 5]) assert.ok(all.some((p) => p.course.id === c.id && p.stage === s), `${c.title} ${s}`);
+  for (const c of doc.courses) for (const s of [3, 4, 5]) assert.ok(all.some((p) => p.course.id === c.id && p.level === "prek" && p.step === s), `${c.title} ${s}`);
 });
 
 test("a day splits into what must be done and what can be chosen", () => {
@@ -128,7 +129,7 @@ test("a forecast starts from assumptions and follows the record", () => {
   k.goal = { perDay: 3, daysPerWeek: 5 };
   const today = "2026-12-14";
   const start = forecast(doc, k, today);
-  assert.deepEqual(start.grades.map((g) => g.stage), [3, 4, 5]);
+  assert.deepEqual(start.grades.map((g) => g.band), [{ level: "prek", step: 3 }, { level: "prek", step: 4 }, { level: "prek", step: 5 }]);
   assert.ok(start.grades[0].weeks! > 0 && start.grades[0].weeks! < start.grades[1].weeks! && start.grades[1].weeks! < start.grades[2].weeks!);
   const move = start.areas.find((a) => a.course.id === "prek-move")!;
   assert.deepEqual([move.grades.length, move.perWeek > 0], [0, true], "keeping active has no finish date");
@@ -142,7 +143,7 @@ test("a forecast starts from assumptions and follows the record", () => {
   delete math.days;
 
   // Two weeks of learning a skill in one lesson, on the goal every school day.
-  const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.stage === 3);
+  const skills = places(doc).filter((p) => p.course.id !== "prek-move" && p.step === 3);
   let i = 0;
   for (const date of [30, 31, 32, 33, 34, 37, 38, 39, 40, 41]) {
     for (let n = 0; n < 3; n++, i++) {
@@ -168,11 +169,11 @@ test("a forecast starts from assumptions and follows the record", () => {
 
 test("skills can be added, moved and removed", () => {
   const doc = preK(), a = doc.courses[0].id, b = doc.courses[1].id;
-  const edit = { title: "New", icon: "x", requires: [], courseId: a, stage: 3 as const, blocks: [newActivity({ instructions: "do" })] };
+  const edit = { title: "New", icon: "x", requires: [], courseId: a, level: "prek" as const, step: 3, blocks: [newActivity({ instructions: "do" })] };
   const id = saveSkill(doc, null, edit);
-  saveSkill(doc, id, { ...edit, courseId: b, stage: 5 });
+  saveSkill(doc, id, { ...edit, courseId: b, level: "prek", step: 5 });
   const hits = places(doc).filter((p) => p.skill.id === id);
-  assert.deepEqual([hits.length, hits[0].course.id, hits[0].stage], [1, b, 5]);
+  assert.deepEqual([hits.length, hits[0].course.id, hits[0].step], [1, b, 5]);
   removeSkill(doc, id);
   assert.ok(!places(doc).some((p) => p.skill.id === id));
 });
@@ -185,7 +186,7 @@ test("a tree runs from young to old, left to right, without overlaps", () => {
     assert.equal(new Set(nodes.map((n) => `${n.col},${n.row}`)).size, nodes.length);
     const at = new Map(nodes.map((n) => [n.skill.id, n]));
     for (const n of nodes) {
-      const band = bands.find((b) => b.stage === n.stage)!;
+      const band = bands.find((b) => b.level === n.level && b.step === n.step)!;
       assert.ok(n.col >= band.start && n.col < band.start + band.span);
       for (const r of n.skill.requires) if (at.has(r)) assert.ok(at.get(r)!.col < n.col, `${r} before ${n.skill.id}`);
     }
@@ -422,7 +423,7 @@ test("sync recovers from a damaged remote document instead of crashing", async (
 test("forecast ignores empty areas when allocating weekly slots", () => {
   const doc = emptyCurriculum("Test");
   const real = addArea(doc, "Real", "📘", "#2563eb");
-  saveSkill(doc, null, { title: "Skill 1", icon: "1️⃣", requires: [], courseId: real.id, stage: 3, blocks: [newActivity({ instructions: "Do it" })] });
+  saveSkill(doc, null, { title: "Skill 1", icon: "1️⃣", requires: [], courseId: real.id, level: "prek", step: 3, blocks: [newActivity({ instructions: "Do it" })] });
   const emptySet = addArea(doc, "Empty Set", "⏳", "#999999");
   emptySet.days = [1, 2, 3, 4, 5];
   const emptyOngoing = addArea(doc, "Empty Ongoing", "🎵", "#999999");

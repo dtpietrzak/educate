@@ -1,7 +1,7 @@
 // When a child is likely to finish each grade: pure estimates from the curriculum, the plan and
 // what has been recorded. No DOM, storage or network.
 import * as M from "../models.ts";
-import { goalOf, hasActivity, places, schoolDays, statusOf, STAGE_LIST, type CourseDoc, type CurriculumDoc, type Kid, type Stage } from "./model.ts";
+import { bandsOf, compareBands, goalOf, hasActivity, places, sameBand, schoolDays, statusOf, type Band, type CourseDoc, type CurriculumDoc, type Kid } from "./model.ts";
 
 /** Lessons it takes to learn a skill, assumed until the child's own record says otherwise. */
 export const LESSONS_PER_SKILL = 4;
@@ -12,9 +12,9 @@ const PACE_WEIGHT = 2;
 /** Recent weeks that set the pace. */
 const PACE_WINDOW = 8;
 
-/** One grade: everything up to and including a stage. */
+/** One milestone: everything up to and including a place on the level ladder (a level, or a step of one). */
 export interface GradeForecast {
-  stage: Stage;
+  band: Band;
   done: number;
   total: number;
   /** Weeks from today: 0 is finished, null is never, as the week has no room for it. */
@@ -88,14 +88,15 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
     const mine = all.filter((p) => p.course.id === course.id && (hasActivity(p) || statusOf(kid, p.skill.id) === "mastered"));
     let total = 0, done = 0, skills = 0;
     const grades: (GradeForecast & { need: number })[] = [];
-    for (const stage of course.ongoing ? [] : STAGE_LIST) {
-      for (const p of mine.filter((p) => p.stage === stage)) {
+    // Only the levels this area has skills on.
+    for (const band of course.ongoing ? [] : bandsOf(mine)) {
+      for (const p of mine.filter((p) => sameBand(p, band))) {
         skills++;
         if (statusOf(kid, p.skill.id) === "mastered") { done++; continue; }
         const half = statusOf(kid, p.skill.id) === "practicing" ? per / 2 : 0;
         total += Math.max(1, per - Math.max(had.get(p.skill.id) ?? 0, half));
       }
-      if (skills) grades.push({ stage, done, total: skills, need: total, weeks: total ? null : 0 });
+      if (skills) grades.push({ band, done, total: skills, need: total, weeks: total ? null : 0 });
     }
     return { course, playable, total, grades, at: 0, perWeek: 0 };
   });
@@ -129,16 +130,16 @@ export function forecast(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): For
   }
 
   const areas = plans.map((p) => ({ course: p.course, perWeek: p.perWeek, grades: p.grades.map(({ need, ...g }) => g) }));
-  const grades = STAGE_LIST.flatMap((stage) => {
-    // An area with nothing new at this stage holds at its last one.
+  const grades = bandsOf(areas.flatMap((a) => a.grades.map((g) => ({ ...g.band })))).flatMap((band) => {
+    // An area with nothing new at this level holds at its last one.
     const each = areas.flatMap((a) => {
-      const g = a.grades.filter((g) => g.stage <= stage).at(-1);
+      const g = a.grades.filter((g) => compareBands(g.band, band) <= 0).at(-1);
       return g ? [{ course: a.course, ...g }] : [];
     });
     if (!each.length) return [];
     const last = each.reduce((a, b) => ((b.weeks ?? Infinity) > (a.weeks ?? Infinity) ? b : a));
     return [{
-      stage,
+      band,
       done: each.reduce((n, g) => n + g.done, 0),
       total: each.reduce((n, g) => n + g.total, 0),
       weeks: last.weeks,
@@ -195,7 +196,7 @@ export function trajectory(doc: CurriculumDoc, kid: Kid, f: Forecast = forecast(
   const ahead: Point[] = times.map((week) => ({ week, skills: climbs.reduce((n, c) => n + valueAt(c, week), 0) }));
 
   const milestones = f.grades.flatMap((g) => g.weeks && g.weeks <= HORIZON_WEEKS
-    ? [{ stage: g.stage, week: g.weeks, skills: climbs.reduce((n, c) => n + valueAt(c, g.weeks!), 0) }]
+    ? [{ band: g.band, week: g.weeks, skills: climbs.reduce((n, c) => n + valueAt(c, g.weeks!), 0) }]
     : []);
 
   return { past, ahead, milestones, total, done };

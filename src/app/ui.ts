@@ -4,7 +4,7 @@ import { createStore, emptyData } from "./store.ts";
 import { createBackends, type Backend } from "./backends/index.ts";
 import { adopt, sync } from "./sync.ts";
 import { preK } from "./builtin.ts";
-import { safeColor, type Kid, type Stage } from "./model.ts";
+import { safeColor, type Kid, type Level } from "./model.ts";
 import type { Route } from "./router.ts";
 
 export const store = createStore(localStorage);
@@ -74,7 +74,7 @@ export const state = {
   trackKidId: "",
   roomId: "",
   treeAreaId: "",
-  treeStage: null as Stage | null,
+  treeLevel: null as Level | null,
   weekDay: "",
   kidSkillId: "",
   storageMode: null as "choose" | "custom" | "setup" | "connect" | null,

@@ -32,7 +32,8 @@
     {
       "id": "prek-move-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-move-run-l",
         "prek-move-jump-l",
@@ -42,7 +43,8 @@
     {
       "id": "prek-move-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-move-stairs-l",
         "prek-move-balance-l",
@@ -52,7 +54,8 @@
     {
       "id": "prek-move-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-move-hop-l",
         "prek-move-skills-l"

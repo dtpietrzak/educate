@@ -1,10 +1,10 @@
 // Clean-URL History API router: pure parse/format functions plus browser navigation helpers.
-import type { Stage } from "./model.ts";
+import { isLevel, type Level } from "./levels.ts";
 
 export type Route =
   | { screen: "kids"; kidId?: string; skillId?: string; docId?: string }
   | { screen: "week"; kidId?: string; day?: string; skillId?: string; docId?: string }
-  | { screen: "trees"; kidId?: string; areaId?: string; stage?: Stage; skillId?: string; docId?: string }
+  | { screen: "trees"; kidId?: string; areaId?: string; level?: Level; skillId?: string; docId?: string }
   | { screen: "forecast"; kidId?: string }
   | { screen: "editor"; kidId?: string; curriculumId?: string; areaId?: string; skillId?: string; docId?: string }
   | { screen: "settings" }
@@ -24,11 +24,10 @@ function decode(segment: string): string {
   try { return decodeURIComponent(segment); } catch { return segment; }
 }
 
-function parseStage(raw: string | undefined): Stage | undefined {
-  if (raw === "3") return 3;
-  if (raw === "4") return 4;
-  if (raw === "5") return 5;
-  return undefined;
+/** A level id such as "prek" or "g3". Links made when levels were ages (3, 4 or 5) open Pre-K. */
+function parseLevel(raw: string | undefined): Level | undefined {
+  if (raw === "3" || raw === "4" || raw === "5") return "prek";
+  return isLevel(raw) ? raw : undefined;
 }
 
 function nonEmpty(value: string | null): string | undefined {
@@ -56,12 +55,12 @@ export function parseRoute(pathname: string, search = ""): Route {
     }
     case "trees": {
       const areaId = segs[1];
-      const stage = areaId ? parseStage(segs[2]) : undefined;
+      const level = areaId ? parseLevel(segs[2]) : undefined;
       return {
         screen: "trees",
         ...(kidId ? { kidId } : {}),
         ...(areaId ? { areaId } : {}),
-        ...(stage ? { stage } : {}),
+        ...(level ? { level } : {}),
         ...(skillId ? { skillId } : {}),
         ...(docId ? { docId } : {}),
       };
@@ -121,7 +120,7 @@ export function formatRoute(route: Route): string {
       path = "/trees";
       if (route.areaId) {
         path += "/" + encodeURIComponent(route.areaId);
-        if (route.stage) path += "/" + route.stage;
+        if (route.level) path += "/" + route.level;
       }
       if (route.kidId) q.set("kid", route.kidId);
       if (route.skillId) q.set("skill", route.skillId);

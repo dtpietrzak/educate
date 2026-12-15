@@ -3,7 +3,7 @@
 import { h, s } from "../ui/dom.ts";
 import * as M from "../models.ts";
 import type { Point } from "./forecast.ts";
-import { STAGE_PLANET, STAGE_TITLE, type Stage } from "./model.ts";
+import { bandTitle, LEVEL_ICON, type Band } from "./model.ts";
 
 const dayIn = (weeks: number): Date => {
   const d = M.parseDate(M.dateStr());
@@ -21,7 +21,7 @@ function numbers(heads: [string, string], rows: [string, string | number][]): HT
 }
 
 /** Skills learned over time: solid so far, dashed as forecast, with a planet at each grade. */
-export function trajectoryChart(data: { past: Point[]; ahead: Point[]; milestones: (Point & { stage: Stage })[]; total: number; done: number }): HTMLElement {
+export function trajectoryChart(data: { past: Point[]; ahead: Point[]; milestones: (Point & { band: Band })[]; total: number; done: number }): HTMLElement {
   const { past, ahead, milestones, total, done } = data;
   const from = past[0].week;
   const to = Math.max(ahead.at(-1)!.week, from + 4);
@@ -57,7 +57,7 @@ export function trajectoryChart(data: { past: Point[]; ahead: Point[]; milestone
       s("path", { class: "flown", d: line(past) }),
       s("path", { class: "planned", d: line(ahead) })),
     hair,
-    milestones.map((m) => h("span", { class: "mark-planet", style: at(m.week, m.skills), title: `${STAGE_TITLE[m.stage]}: ${monthOf(m.week)}` }, STAGE_PLANET[m.stage])),
+    milestones.map((m) => h("span", { class: "mark-planet", style: at(m.week, m.skills), title: `${bandTitle(m.band)}: ${monthOf(m.week)}` }, LEVEL_ICON[m.band.level])),
     h("span", { class: "mark-rocket", style: at(0, done), title: "Today" }, "🚀"),
   );
 
@@ -70,11 +70,11 @@ export function trajectoryChart(data: { past: Point[]; ahead: Point[]; milestone
     h("div", { class: "keys" },
       h("span", null, h("i", { class: "key flown" }), "Flown so far"),
       h("span", null, h("i", { class: "key planned" }), "Forecast"),
-      milestones.map((m) => h("span", null, `${STAGE_PLANET[m.stage]} ${STAGE_TITLE[m.stage]}`))),
+      milestones.map((m) => h("span", null, `${LEVEL_ICON[m.band.level]} ${bandTitle(m.band)}`))),
     readout,
     numbers(["When", "Skills learned"], [
       ["Today", `${done} of ${total}`],
-      ...milestones.map((m): [string, string] => [`${monthOf(m.week)} · ${STAGE_TITLE[m.stage]}`, `${Math.round(m.skills)} of ${total}`]),
+      ...milestones.map((m): [string, string] => [`${monthOf(m.week)} · ${bandTitle(m.band)}`, `${Math.round(m.skills)} of ${total}`]),
     ]),
   );
 }

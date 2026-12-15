@@ -1,20 +1,21 @@
 // Pure data and rules for the teacher app: no DOM, storage or network.
 // Shapes follow docs/schema.ts drafts (child ids, not hashed refs). Nothing is published or signed yet.
 import * as M from "../models.ts";
+import { bandKey, bandOrder, bandTitle, compareBands, fromOldStage, isLevel, LEVEL_LIST, LEVEL_TITLE, positionFor, stepTitle, type Band, type Level } from "./levels.ts";
 
-/** Typical age for a skill. Advice only, never a lock. */
-export type Stage = 3 | 4 | 5;
-export const STAGE_TITLE: Record<Stage, string> = { 3: "Around 3", 4: "Around 4", 5: "Ready for K" };
-export const STAGE_LIST: Stage[] = [3, 4, 5];
-/** Each level is somewhere further out: the moon, then a planet, then a star. */
-export const STAGE_PLANET: Record<Stage, string> = { 3: "🌙", 4: "🪐", 5: "🌟" };
+export { LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, PREK_STEPS, bandKey, bandTitle, compareBands, type Band, type Level } from "./levels.ts";
 
 export interface SkillDoc { id: string; title: string; icon: string; requires: string[] }
 export interface ActivityData { instructions: string; materials: string; checklist: string[] }
 /** Unknown block types are kept as they are. */
 export interface BlockDoc { id: string; type: string; typeVersion: number; required: boolean; points: number; data: any }
 export interface LessonDoc { id: string; title: string; teaches: string[]; blocks: BlockDoc[] }
-export interface ChapterDoc { id: string; title: string; stage: Stage; lessons: string[] }
+/**
+ * A chapter sits on one level of the ladder (Pre-K, K, 1st to 12th grade, undergrad, grad, PhD).
+ * `step` optionally orders chapters inside a level: Pre-K uses 3, 4 and 5. Levels only order a path.
+ * They never lock anything.
+ */
+export interface ChapterDoc { id: string; title: string; level: Level; step?: number; lessons: string[] }
 export interface CourseDoc {
   id: string; title: string; summary: string; icon: string; color: string; chapters: string[];
   /** Weekdays it has a lesson, Sunday is 0. Without any, it takes turns with the other areas. */
@@ -83,7 +84,20 @@ export const membersOf = (room: Classroom, kids: Kid[]): Kid[] => kids.filter((k
 
 export const safeColor = (c: unknown): string => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : "#5c6b73");
 
-export interface SkillPlace { skill: SkillDoc; lesson: LessonDoc; course: CourseDoc; chapter: ChapterDoc; stage: Stage }
+export interface SkillPlace { skill: SkillDoc; lesson: LessonDoc; course: CourseDoc; chapter: ChapterDoc; level: Level; step: number }
+
+/** The band of the ladder a skill sits in. */
+export const bandOf = (p: { level: Level; step: number }): Band => ({ level: p.level, step: p.step });
+export const sameBand = (a: Band, b: Band): boolean => a.level === b.level && a.step === b.step;
+
+/** The bands that have skills in them, along the ladder. Levels with no skills are left out. */
+export function bandsOf(list: { level: Level; step: number }[]): Band[] {
+  const seen = new Map(list.map((p) => [bandKey(p), bandOf(p)]));
+  return [...seen.values()].sort(compareBands);
+}
+
+/** The levels that have skills in them, along the ladder. */
+export const levelsOf = (list: { level: Level }[]): Level[] => LEVEL_LIST.filter((l) => list.some((p) => p.level === l));
 
 /** Every skill with where it sits, in curriculum order. */
 export function places(doc: CurriculumDoc): SkillPlace[] {
@@ -101,7 +115,7 @@ export function places(doc: CurriculumDoc): SkillPlace[] {
         const skill = lesson && skills.get(lesson.teaches[0]);
         if (!lesson || !skill || seen.has(skill.id)) continue;
         seen.add(skill.id);
-        out.push({ skill, lesson, course, chapter, stage: chapter.stage });
+        out.push({ skill, lesson, course, chapter, level: chapter.level, step: chapter.step ?? 0 });
       }
     }
   }
@@ -160,11 +174,14 @@ export interface Choice extends SkillPlace {
 export const hasActivity = (p: SkillPlace): boolean =>
   p.lesson.blocks.some((b) => b.type === "offlineTask" && !!b.data.instructions.trim());
 
-/** The level usual for a child's age. */
-export function stageFor(kid: Kid | null | undefined, today = M.dateStr()): Stage {
-  const age = kid ? M.ageDecimal({ birthdate: kid.birthdate }, today) : null;
-  return age == null || age < 4 ? 3 : age < 5 ? 4 : 5;
-}
+/**
+ * Where a child usually is on the ladder, from their birthday and the US school year (see
+ * `gradeFor` in levels.ts). Advice only: skills further along are offered later, never locked.
+ */
+export const levelFor = (kid: Kid | null | undefined, today = M.dateStr()): Band => positionFor(kid?.birthdate, today);
+
+/** The level a child usually is on, without the step. */
+export const gradeLevelFor = (kid: Kid | null | undefined, today = M.dateStr()): Level => levelFor(kid, today).level;
 
 export interface TreeNode extends SkillPlace { col: number; row: number }
 
@@ -183,7 +200,7 @@ export function layoutTree(doc: CurriculumDoc, courseId: string) {
     d = 0;
     for (const id of p.skill.requires) {
       const q = byId.get(id);
-      if (q && q.stage === p.stage) d = Math.max(d, depth(q) + 1);
+      if (q && sameBand(q, p)) d = Math.max(d, depth(q) + 1);
     }
     depths.set(p.skill.id, d);
     return d;
@@ -191,12 +208,13 @@ export function layoutTree(doc: CurriculumDoc, courseId: string) {
 
   const nodes: TreeNode[] = [];
   const rows = new Map<string, number>();
-  const bands: { stage: Stage; start: number; span: number }[] = [];
+  const bands: (Band & { start: number; span: number })[] = [];
   let col = 0;
-  for (const stage of STAGE_LIST) {
-    const here = mine.filter((p) => p.stage === stage);
+  // Only the bands that have skills here: a level with nothing in it is not drawn.
+  for (const band of bandsOf(mine)) {
+    const here = mine.filter((p) => sameBand(p, band));
     const span = Math.max(1, ...here.map((p) => depth(p) + 1));
-    bands.push({ stage, start: col, span });
+    bands.push({ ...band, start: col, span });
     for (let d = 0; d < span; d++, col++) {
       // Each skill aims level with what it builds on, then moves down until there is room.
       const column = here.filter((p) => depth(p) === d).map((p, i) => {
@@ -217,7 +235,7 @@ export function layoutTree(doc: CurriculumDoc, courseId: string) {
 
 /**
  * What there is to pick from: one activity for each area. It is one not yet learned with its
- * prerequisites met, preferring younger stages and whatever was done longest ago.
+ * prerequisites met, preferring earlier levels and whatever was done longest ago.
  * An area with set days is only there on those days. One with set days, or that keeps going, is
  * never used up: once all is learned it goes round again. Until the day's goal is reached, each activity has to come from a
  * different area, and the last places are kept for the areas set for today.
@@ -225,7 +243,7 @@ export function layoutTree(doc: CurriculumDoc, courseId: string) {
 export function choices(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Choice[] {
   const all = places(doc);
   const known = new Set(all.map((p) => p.skill.id));
-  const top = stageFor(kid, today);
+  const top = bandOrder(levelFor(kid, today));
   const weekday = M.parseDate(today).getDay();
   const open = all.filter((p) =>
     hasActivity(p) &&
@@ -233,9 +251,9 @@ export function choices(doc: CurriculumDoc, kid: Kid, today = M.dateStr()): Choi
   const last = new Map<string, string>();
   for (const d of kid.done ?? []) if (d.date > (last.get(d.skillId) ?? "")) last.set(d.skillId, d.date);
   const order = (a: SkillPlace, b: SkillPlace) =>
-    Number(a.stage > top) - Number(b.stage > top) ||
+    Number(bandOrder(a) > top) - Number(bandOrder(b) > top) ||
     (last.get(a.skill.id) ?? "").localeCompare(last.get(b.skill.id) ?? "") ||
-    a.stage - b.stage ||
+    bandOrder(a) - bandOrder(b) ||
     Number(statusOf(kid, b.skill.id) === "practicing") - Number(statusOf(kid, a.skill.id) === "practicing");
 
   const pick = (course: CourseDoc) => {
@@ -272,7 +290,7 @@ export interface RoomLesson {
  * longest, then any added or already done today. `more` is what else could be added.
  */
 export function classroomDay(doc: CurriculumDoc, kids: Kid[], today = M.dateStr(), extra: string[] = []) {
-  const all = places(doc).filter(hasActivity).sort((a, b) => a.stage - b.stage);
+  const all = places(doc).filter(hasActivity).sort((a, b) => bandOrder(a) - bandOrder(b));
   const known = new Set(doc.skills.map((s) => s.id));
   const weekday = M.parseDate(today).getDay();
 
@@ -383,9 +401,8 @@ export function emptyCurriculum(title: string): CurriculumDoc {
 }
 
 export function addArea(doc: CurriculumDoc, title: string, icon: string, color: string): CourseDoc {
-  const chapters: ChapterDoc[] = STAGE_LIST.map((stage) => ({ id: M.uid(), title: STAGE_TITLE[stage], stage, lessons: [] }));
-  const course: CourseDoc = { id: M.uid(), title, summary: "", icon, color, chapters: chapters.map((c) => c.id) };
-  doc.chapters.push(...chapters);
+  // Chapters are made as skills are added to a level.
+  const course: CourseDoc = { id: M.uid(), title, summary: "", icon, color, chapters: [] };
   doc.courses.push(course);
   return course;
 }
@@ -397,18 +414,18 @@ export function newActivity(data: Partial<ActivityData> = {}): BlockDoc {
   };
 }
 
-function chapterFor(doc: CurriculumDoc, courseId: string, stage: Stage): ChapterDoc {
+function chapterFor(doc: CurriculumDoc, courseId: string, band: Band): ChapterDoc {
   const course = doc.courses.find((c) => c.id === courseId)!;
-  let chapter = doc.chapters.find((c) => course.chapters.includes(c.id) && c.stage === stage);
+  let chapter = doc.chapters.find((c) => course.chapters.includes(c.id) && c.level === band.level && (c.step ?? 0) === band.step);
   if (!chapter) {
-    chapter = { id: M.uid(), title: STAGE_TITLE[stage], stage, lessons: [] };
+    chapter = { id: M.uid(), title: stepTitle(band.level, band.step) || LEVEL_TITLE[band.level], level: band.level, ...(band.step ? { step: band.step } : {}), lessons: [] };
     doc.chapters.push(chapter);
     course.chapters.push(chapter.id);
   }
   return chapter;
 }
 
-export interface SkillEdit { title: string; icon: string; requires: string[]; courseId: string; stage: Stage; blocks: BlockDoc[] }
+export interface SkillEdit { title: string; icon: string; requires: string[]; courseId: string; level: Level; step?: number; blocks: BlockDoc[] }
 
 /** Create (no id) or update a skill and its lesson. Returns the skill id. */
 export function saveSkill(doc: CurriculumDoc, skillId: string | null, edit: SkillEdit): string {
@@ -420,7 +437,7 @@ export function saveSkill(doc: CurriculumDoc, skillId: string | null, edit: Skil
   Object.assign(skill, { title: edit.title, icon: edit.icon, requires: edit.requires.filter((r) => r !== id) });
   lesson.title = edit.title;
   lesson.blocks = edit.blocks;
-  const target = chapterFor(doc, edit.courseId, edit.stage);
+  const target = chapterFor(doc, edit.courseId, { level: edit.level, step: edit.step ?? 0 });
   if (!target.lessons.includes(lesson.id)) {
     for (const c of doc.chapters) c.lessons = c.lessons.filter((l) => l !== lesson.id);
     target.lessons.push(lesson.id);
@@ -455,10 +472,29 @@ const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === "obj
 const isStrings = (x: unknown) => Array.isArray(x) && x.every((v) => typeof v === "string");
 
 /** Checks an untrusted document. Returns it unchanged, so unknown fields survive. */
+/**
+ * Files and saved copies made before levels had a ladder give each chapter a number 3, 4 or 5 as
+ * `stage`. Those become Pre-K, keeping the number as the step so the order is the same. Anything
+ * already on the ladder is left alone. Returns the same object when there is nothing to change.
+ */
+export function migrateStages<T>(raw: T): T {
+  const d = raw as any;
+  if (!isObj(d) || !Array.isArray(d.chapters) || !d.chapters.some((c: any) => isObj(c) && c.level === undefined && "stage" in c)) return raw;
+  return {
+    ...d,
+    chapters: d.chapters.map((c: any) => {
+      if (!isObj(c) || c.level !== undefined || !("stage" in c)) return c;
+      const { stage, ...rest } = c;
+      const band = fromOldStage(stage);
+      return band ? { ...rest, level: band.level, step: band.step } : c;
+    }),
+  } as T;
+}
+
 export function parseCurriculum(raw: unknown): CurriculumDoc {
   const bad = (why: string): never => { throw new Error("Not a usable curriculum file: " + why); };
   if (!isObj(raw) || raw.format !== "educate/curriculum") bad('expected "format": "educate/curriculum"');
-  const d = raw as Record<string, any>;
+  const d = migrateStages(raw) as Record<string, any>;
   if (d.specVersion !== 1) bad("made by a different version");
   if (typeof d.id !== "string" || typeof d.title !== "string") bad("missing id or title");
   for (const key of ["courses", "chapters", "lessons", "skills"]) {
@@ -476,7 +512,7 @@ export function parseCurriculum(raw: unknown): CurriculumDoc {
   if (!d.courses.every((c: any) => isStrings(c.chapters))) bad("an area has no chapter list");
   if (!d.courses.every((c: any) => c.subject === undefined || (typeof c.subject === "string" && SLUG.test(c.subject)))) bad("an area has an unreadable subject");
   if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6) && new Set(c.days).size === c.days.length))) bad("an area has unreadable lesson days");
-  if (!d.chapters.every((c: any) => isStrings(c.lessons) && STAGE_LIST.includes(c.stage))) bad("a chapter is incomplete");
+  if (!d.chapters.every((c: any) => isStrings(c.lessons) && isLevel(c.level) && (c.step === undefined || (Number.isInteger(c.step) && c.step >= 0 && c.step <= 99)))) bad("a chapter is incomplete or has a level this app doesn't know");
   if (!d.skills.every((s: any) => isStrings(s.requires))) bad("a skill has no prerequisite list");
   const byId = new Map<string, string[]>(d.skills.map((s: any) => [s.id, s.requires]));
   const visit = new Map<string, number>();

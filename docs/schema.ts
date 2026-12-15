@@ -52,7 +52,19 @@ export interface Course extends Published<"course"> {
   completion: CompletionRule;
 }
 
+/**
+ * Where a chapter sits on the ladder, from before school to a doctorate. Levels only put a path in
+ * order. They never lock a skill: a student can work at any level once its prerequisites are met.
+ */
+export type Level =
+  | "prek" | "k"
+  | "g1" | "g2" | "g3" | "g4" | "g5" | "g6" | "g7" | "g8" | "g9" | "g10" | "g11" | "g12"
+  | "undergrad" | "grad" | "phd";
+
 export interface Chapter extends Published<"chapter"> {
+  level: Level;
+  /** Orders chapters inside one level. Pre-K uses 3, 4 and 5, the ages it was first written for. */
+  step?: number;
   lessons: Ref[];
   completion: CompletionRule;
 }

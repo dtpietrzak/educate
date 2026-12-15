@@ -1,7 +1,7 @@
 // The local copy of children and curriculums. Storage plug-ins sync it; screens read only this.
 import * as M from "../models.ts";
 import type { StorageLike } from "../types.ts";
-import { parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
+import { migrateStages, parseCurriculum, type Classroom, type CurriculumDoc, type Kid } from "./model.ts";
 
 const DATA = "educate:t1:data";
 const KID = "educate:t1:kid";
@@ -47,7 +47,11 @@ export function createStore(storage: StorageLike) {
     try {
       const raw = storage.getItem(DATA);
       const parsed = raw ? JSON.parse(raw) : null;
-      return parsed && typeof parsed === "object" ? { ...emptyData(), ...parsed } : emptyData();
+      if (!parsed || typeof parsed !== "object") return emptyData();
+      const out = { ...emptyData(), ...parsed };
+      // Copies saved before the level ladder name chapters by age; read them as Pre-K.
+      if (Array.isArray(out.curriculums)) out.curriculums = out.curriculums.map(migrateStages);
+      return out;
     } catch { return emptyData(); }
   };
   const write = (d: Data) => storage.setItem(DATA, JSON.stringify(d));

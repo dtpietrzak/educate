@@ -31,7 +31,8 @@
     {
       "id": "prek-art-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-create-paint-l",
         "prek-create-pretend-l"
@@ -40,7 +41,8 @@
     {
       "id": "prek-art-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-create-build-l",
         "prek-create-role-l"
@@ -49,7 +51,8 @@
     {
       "id": "prek-art-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-create-create-l"
       ]

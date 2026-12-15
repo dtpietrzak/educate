@@ -8,9 +8,10 @@ import { areaForecast } from "./forecast-view.ts";
 import { extractSubject, replaceSubject, subjectsIn, subjectStart } from "./subjects.ts";
 import {
   addArea, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
-  safeColor, saveSkill, statusOf, STAGE_LIST, STAGE_TITLE,
-  type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type SkillPlace, type Stage, type Status,
+  bandKey, bandOf, bandsOf, bandTitle, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, PREK_STEPS, safeColor, saveSkill, statusOf,
+  type BlockDoc, type CourseDoc, type CurriculumDoc, type Kid, type Level, type SkillPlace, type Status,
 } from "./model.ts";
+import { approxAge, PREK_STEP_TITLE, type Band } from "./levels.ts";
 import { actions, currentKid, currentModalKey, download, fail, field, modal, pickJson, state, store, toast } from "./ui.ts";
 import { href, linkClick, navigate, withSkill } from "./router.ts";
 
@@ -53,7 +54,7 @@ export function showSkillModal(docId: string, skillId: string, kidId: string): v
   const key = `skill:${doc.id}:${skillId}:${kidId}`;
   if (currentModalKey() === key) return;
   const kid = data.kids.find((k) => k.id === kidId) ?? null;
-  const { skill, lesson, course, stage } = place;
+  const { skill, lesson, course } = place;
   const byId = new Map(doc.skills.map((s) => [s.id, s]));
   const clearSkillParam = () => {
     if ("skillId" in state.route && state.route.skillId) {
@@ -62,7 +63,7 @@ export function showSkillModal(docId: string, skillId: string, kidId: string): v
   };
 
   modal(`${skill.icon} ${skill.title}`, (body, close) => {
-    body.append(h("div", { class: "muted" }, `${course.icon} ${course.title} · ${STAGE_TITLE[stage]}`));
+    body.append(h("div", { class: "muted" }, `${course.icon} ${course.title} · ${bandTitle(place)}`));
     const needs = skill.requires.map((r) => byId.get(r)).filter((s) => !!s);
     if (needs.length) {
       body.append(h("div", { class: "muted" }, "Builds on: " + needs.map((s) => (kid && statusOf(kid, s.id) === "mastered" ? "✓ " : "") + s.title).join(" · ")));
@@ -96,7 +97,7 @@ export function showSkillModal(docId: string, skillId: string, kidId: string): v
       ));
     }
     body.append(actions(
-      h("button", { class: "btn ghost", onclick: () => editSkill(doc, place, undefined, 3, clearSkillParam) }, "✎ Edit"),
+      h("button", { class: "btn ghost", onclick: () => editSkill(doc, place, undefined, undefined, clearSkillParam) }, "✎ Edit"),
       h("button", { class: "btn ghost", onclick: close }, "Close"),
     ));
   }, { key, onClose: clearSkillParam });
@@ -114,7 +115,17 @@ function activityCard(block: BlockDoc) {
 
 // ---- Editing a skill ----
 
-function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, stage: Stage = 3, onClose?: () => void): void {
+/** The ladder as a pick list, grouped so sixteen levels stay easy to scroll on a phone. */
+function levelOptions(): HTMLElement[] {
+  const group = (label: string, ids: Level[]) => h("optgroup", { label }, ids.map((id) => h("option", { value: id }, LEVEL_TITLE[id])));
+  return [
+    group("Before school", ["prek"]),
+    group("School", LEVEL_LIST.filter((l) => l === "k" || /^g\d+$/.test(l))),
+    group("After school", ["undergrad", "grad", "phd"]),
+  ];
+}
+
+function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: string, band: Band = { level: "prek", step: 3 }, onClose?: () => void): void {
   if (!doc.courses.length) return toast("Add an area first");
   const skill = place?.skill;
   const blocks: BlockDoc[] = structuredClone(place?.lesson.blocks ?? [newActivity()]);
@@ -124,7 +135,15 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
     const title = h("input", { value: skill?.title ?? "", maxlength: 120, placeholder: "e.g. Knows left and right" });
     const icon = h("input", { value: skill?.icon ?? "⭐", maxlength: 8, class: "icon-input" });
     const area = h("select", { value: place?.course.id ?? courseId ?? doc.courses[0].id }, doc.courses.map((c) => h("option", { value: c.id }, c.title)));
-    const age = h("select", { value: String(place?.stage ?? stage) }, STAGE_LIST.map((s) => h("option", { value: String(s) }, STAGE_TITLE[s])));
+    const level = h("select", { value: place?.level ?? band.level }, levelOptions());
+    // Pre-K keeps its three steps; other levels have none until a file gives them.
+    const step = h("select", { value: String(place?.level === "prek" ? place.step || 3 : band.level === "prek" ? band.step || 3 : 3) },
+      PREK_STEPS.map((s) => h("option", { value: String(s) }, PREK_STEP_TITLE[s])));
+    const stepField = field("Step in Pre-K", step);
+    const syncStep = () => { stepField.hidden = level.value !== "prek"; };
+    level.addEventListener("change", syncStep);
+    syncStep();
+    const chosen = (): Band => ({ level: level.value as Level, step: level.value === "prek" ? Number(step.value) : level.value === place?.level ? place.step : 0 });
 
     const list = h("div", { class: "editor-blocks" });
     const draw = () => list.replaceChildren(...blocks.map((b, i) => {
@@ -151,10 +170,10 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
         const course = doc.courses.find((c) => c.id === area.value)!;
         // No child's name or details are sent, only an approximate age.
         const draft = await llm.personalize({
-          person: M.createPerson({ name: "the child", ageYears: Number(age.value) }),
+          person: M.createPerson({ name: "the child", ageYears: approxAge(chosen()) }),
           subject: { id: course.id, name: course.title, color: course.color, description: course.summary, nodes: [] },
           node: { id: skill?.id ?? "new", title: name, description: blocks.map((b) => b.data?.instructions ?? "").join("\n"), prerequisites: [], branch: "", publicFloor: null },
-          prompt: "Suggest one new, short, playful activity for this pre-kindergarten skill, done with a parent at home with everyday things. Different from the description given. Add a safety note if anything could choke, cut or drown.",
+          prompt: `Suggest one new, short, playful activity for this ${bandTitle(chosen())} skill, done with a parent at home with everyday things. Different from the description given. Add a safety note if anything could choke, cut or drown.`,
         });
         blocks.push(newActivity({
           instructions: draft.activities.join("\n") || draft.notes,
@@ -177,8 +196,9 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
 
     body.append(
       field("Title", title),
-      h("div", { class: "pair" }, field("Picture (emoji)", icon), field("Age", age)),
+      field("Picture (emoji)", icon),
       field("Area", area),
+      h("div", { class: "pair" }, field("Level", level), stepField),
       list,
       actions(h("button", { class: "btn ghost", onclick: () => { blocks.push(newActivity()); draw(); } }, "+ Activity"), ask),
       h("details", null, h("summary", null, "Builds on other skills"), needs),
@@ -187,7 +207,7 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
           if (!title.value.trim()) { title.focus(); return toast("Give the skill a title"); }
           saveSkill(doc, skill?.id ?? null, {
             title: title.value.trim(), icon: icon.value.trim() || "⭐", requires: [...requires],
-            courseId: area.value, stage: Number(age.value) as Stage,
+            courseId: area.value, level: chosen().level, step: chosen().step || undefined,
             blocks: blocks.filter((b) => b.type !== "offlineTask" || b.data.instructions.trim()),
           });
           close();
@@ -387,6 +407,7 @@ export function curriculumView(): Child[] {
 
   const results = h("div", { class: "results", hidden: true });
   const columns = h("div", { class: "stages" });
+  const chips = h("div", { class: "level-chips", role: "group", "aria-label": "Jump to a level" });
   const tile = (p: SkillPlace) => {
     const st = statusOf(kid, p.skill.id);
     return h("button", { class: "skill " + (st ?? ""), style: "--area:" + safeColor(p.course.color), onclick: () => openSkill(doc.id, p.skill.id, kid?.id ?? "") },
@@ -426,12 +447,25 @@ export function curriculumView(): Child[] {
   out.push(h("div", { class: "search" }, search), results, areas);
 
   if (course) {
-    columns.append(...STAGE_LIST.map((stage) => h("section", { class: "stage" },
-      h("h3", null, STAGE_TITLE[stage]),
-      all.filter((p) => p.course.id === course.id && p.stage === stage).map(tile),
-      h("button", { class: "skill add", onclick: () => editSkill(doc, null, course.id, stage) }, "+ Skill"),
-    )));
-    out.push(summary, days, columns);
+    // Only the levels this area has skills on; a level with none is not shown.
+    const mine = all.filter((p) => p.course.id === course.id);
+    const sections = new Map<string, HTMLElement>();
+    const bands = bandsOf(mine);
+    for (const band of bands) {
+      const section = h("section", { class: "stage" },
+        h("h3", null, bandTitle(band)),
+        mine.filter((p) => bandKey(bandOf(p)) === bandKey(band)).map(tile),
+        h("button", { class: "skill add", onclick: () => editSkill(doc, null, course.id, band) }, "+ Skill"));
+      sections.set(bandKey(band), section);
+      columns.append(section);
+    }
+    if (!bands.length) columns.append(h("div", { class: "empty" }, "No skills in this area yet."));
+    const levels = LEVEL_LIST.filter((l) => bands.some((b) => b.level === l));
+    if (levels.length > 2) {
+      chips.append(...levels.map((l) => h("button", { class: "chip", onclick: () => sections.get(bandKey(bands.find((b) => b.level === l)!))?.scrollIntoView({ behavior: "smooth", block: "start" }) }, LEVEL_SHORT[l])));
+    }
+    out.push(summary, days, levels.length > 2 ? chips : null, columns,
+      h("button", { class: "btn ghost sm add-level", onclick: () => editSkill(doc, null, course.id, bands.at(-1) ?? { level: "prek", step: 3 }) }, "+ Skill at another level"));
   } else {
     out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area to begin."));
   }

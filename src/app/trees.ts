@@ -1,36 +1,37 @@
 // The teacher's trees: pick a subject, then an age level, then see the whole path with that level lit.
 import { h, s, type Child } from "../ui/dom.ts";
-import { hasActivity, layoutTree, places, safeColor, stageFor, statusOf, STAGE_LIST, STAGE_PLANET, STAGE_TITLE, type CourseDoc, type CurriculumDoc, type Kid, type Stage } from "./model.ts";
+import { bandOrder } from "./levels.ts";
+import { bandTitle, gradeLevelFor, hasActivity, layoutTree, LEVEL_ICON, LEVEL_LIST, LEVEL_SHORT, LEVEL_TITLE, levelsOf, places, safeColor, statusOf, type CourseDoc, type CurriculumDoc, type Kid, type Level } from "./model.ts";
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
 import { href, linkClick, navigate } from "./router.ts";
 import { subjectStart } from "./subjects.ts";
 
 const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12, GROUND = 64;
-/** The app has no levels past age 5 yet. */
-const LATER = "K and up";
+/** Levels past the last one with skills in them. */
+const LATER = "More levels";
 
 /** Where the tree was scrolled, so marking a skill doesn't jump it. */
 let scrolled: { key: string; x: number; y: number } | null = null;
 
-function treeRoute(areaId?: string, stage?: Stage | null) {
+function treeRoute(areaId?: string, level?: Level | null) {
   return {
     screen: "trees" as const,
     ...(state.trackKidId ? { kidId: state.trackKidId } : {}),
     ...(areaId ? { areaId } : {}),
-    ...(areaId && stage ? { stage } : {}),
+    ...(areaId && level ? { level } : {}),
   };
 }
 
-function go(areaId: string, stage: Stage | null = null): void {
+function go(areaId: string, level: Level | null = null): void {
   scrolled = null;
-  navigate(treeRoute(areaId || undefined, stage));
+  navigate(treeRoute(areaId || undefined, level));
 }
 
 const launchPad = () => h("div", { class: "launch-pad", style: `height:${GROUND}px` }, h("span", { "aria-hidden": "true" }, "🌍"), " Launch pad");
 
 /** Drawn like a tree: the youngest skills at the bottom, climbing with age. */
-function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage: Stage): HTMLElement {
+function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, level: Level): HTMLElement {
   const { nodes, bands } = layoutTree(doc, course.id);
   const byId = new Map(nodes.map((n) => [n.skill.id, n]));
   const titles = new Map(doc.skills.map((sk) => [sk.id, sk.title]));
@@ -44,7 +45,7 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     const top = height;
     height += LABEL;
     for (let col = b.start + b.span - 1; col >= b.start; col--, height += H + GAP_Y) colY.set(col, height);
-    return { ...b, top, bottom: height, empty: !nodes.some((n) => n.stage === b.stage) };
+    return { ...b, top, bottom: height };
   });
 
   // Each line of skills is centered over the one below.
@@ -64,7 +65,7 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     if (!from) return null;
     const x1 = x(from) + W / 2, y1 = y(from), x2 = x(n) + W / 2, y2 = y(n) + H, mid = (y1 + y2) / 2;
     const flown = statusOf(kid, id) === "mastered" && statusOf(kid, n.skill.id) === "mastered";
-    return s("path", { class: (n.stage === stage ? "lit" : "") + (flown ? " flown" : ""), d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}` });
+    return s("path", { class: (n.level === level ? "lit" : "") + (flown ? " flown" : ""), d: `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}` });
   }));
 
   const soonBox = (top: number) =>
@@ -76,23 +77,21 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     launchPad(),
     band(0, h("span", null, "🌌 " + LATER)),
     soonBox(LABEL),
-    zones.map((z) => [
-      band(z.top, h("button", {
-        class: z.stage === stage ? "on" : "",
-        "aria-pressed": String(z.stage === stage),
-        onclick: () => go(course.id, z.stage),
-      }, `${STAGE_PLANET[z.stage]} ${STAGE_TITLE[z.stage]}`)),
-      z.empty ? soonBox(z.top + LABEL) : null,
-    ]),
+    // Only levels with skills are drawn; the rest are left out.
+    zones.map((z) => band(z.top, h("button", {
+      class: z.level === level ? "on" : "",
+      "aria-pressed": String(z.level === level),
+      onclick: () => go(course.id, z.level),
+    }, `${LEVEL_ICON[z.level]} ${bandTitle(z)}`))),
     nodes.map((n) => {
       const status = statusOf(kid, n.skill.id);
       // Lines only join skills in this subject, so name what comes from elsewhere.
       const outside = n.skill.requires.filter((id) => !byId.has(id)).map((id) => titles.get(id)).filter(Boolean);
       return h("button", {
-        class: "tree-node " + (status ?? "") + (n.stage === stage ? "" : " faded") + (hasActivity(n) ? "" : " soon") + (n === next ? " next" : ""),
+        class: "tree-node " + (status ?? "") + (n.level === level ? "" : " faded") + (hasActivity(n) ? "" : " soon") + (n === next ? " next" : ""),
         style: `left:${x(n)}px;top:${y(n)}px;width:${W}px;height:${H}px`,
         title: outside.length ? "Also builds on: " + outside.join(", ") : null,
-        "aria-label": `${n.skill.title}, ${STAGE_TITLE[n.stage]}${status === "mastered" ? ", got it" : status ? ", practicing" : ""}${hasActivity(n) ? "" : ", coming soon"}${n === next ? ", up next" : ""}`,
+        "aria-label": `${n.skill.title}, ${bandTitle(n)}${status === "mastered" ? ", got it" : status ? ", practicing" : ""}${hasActivity(n) ? "" : ", coming soon"}${n === next ? ", up next" : ""}`,
         onclick: () => openSkill(doc.id, n.skill.id, kid?.id ?? ""),
       },
         n === next ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
@@ -102,16 +101,18 @@ function skillTree(doc: CurriculumDoc, course: CourseDoc, kid: Kid | null, stage
     }),
   );
 
-  const key = `${doc.id}|${course.id}|${stage}|${kid?.id}`;
+  const key = `${doc.id}|${course.id}|${level}|${kid?.id}`;
   const frame = h("div", { class: "tree", style: "--area:" + safeColor(course.color), role: "group", "aria-label": course.title + " tree", onscroll: () => { scrolled = { key, x: frame.scrollLeft, y: frame.scrollTop }; } }, inner);
   // Only once it is on the page can it be scrolled.
   requestAnimationFrame(() => {
     if (scrolled?.key === key) return frame.scrollTo(scrolled.x, scrolled.y);
-    const z = zones.find((z) => z.stage === stage)!;
-    // Show the chosen age from its foot, or from its heading if it is too tall.
-    // The youngest age takes the launch pad with it.
-    const foot = z.bottom + (z.stage === STAGE_LIST[0] ? GROUND : 0);
-    frame.scrollTo((width - frame.clientWidth) / 2, Math.min(z.top, foot - frame.clientHeight));
+    const mine = zones.filter((z) => z.level === level);
+    if (!mine.length) return;
+    const top = Math.min(...mine.map((z) => z.top)), bottom = Math.max(...mine.map((z) => z.bottom));
+    // Show the chosen level from its foot, or from its heading if it is too tall.
+    // The first level takes the launch pad with it.
+    const foot = bottom + (zones.at(-1)!.level === level ? GROUND : 0);
+    frame.scrollTo((width - frame.clientWidth) / 2, Math.min(top, foot - frame.clientHeight));
   });
   return frame;
 }
@@ -131,7 +132,7 @@ export function treesView(): Child[] {
   const got = (list: typeof all) => list.filter((p) => statusOf(kid, p.skill.id) === "mastered").length;
   const count = (list: typeof all) => kid ? `${got(list)}/${list.length}` : String(list.length);
   const course = doc.courses.find((c) => c.id === state.treeAreaId);
-  const stageNow = state.treeStage;
+  const levelNow = state.treeLevel;
   const out: Child[] = [h("p", { class: "muted" }, doc.title)];
 
   const percent = (list: typeof all) => (kid && list.length ? (got(list) / list.length) * 100 : 0);
@@ -161,26 +162,37 @@ export function treesView(): Child[] {
   const areaTarget = treeRoute(course.id);
   out.push(h("nav", { class: "crumbs", "aria-label": "Where you are" },
     h("a", { class: "btn ghost sm", href: href(allTarget), onclick: (e: MouseEvent) => { scrolled = null; linkClick(allTarget)(e); } }, "All subjects"), "›",
-    stageNow
-      ? [h("a", { class: "btn ghost sm", href: href(areaTarget), onclick: (e: MouseEvent) => { scrolled = null; linkClick(areaTarget)(e); } }, `${course.icon} ${course.title}`), "›", h("b", null, STAGE_TITLE[stageNow])]
+    levelNow
+      ? [h("a", { class: "btn ghost sm", href: href(areaTarget), onclick: (e: MouseEvent) => { scrolled = null; linkClick(areaTarget)(e); } }, `${course.icon} ${course.title}`), "›", h("b", null, LEVEL_TITLE[levelNow])]
       : h("b", null, `${course.icon} ${course.title}`)));
 
-  if (stageNow) {
-    out.push(skillTree(doc, course, kid, stageNow));
+  if (levelNow) {
+    const have = levelsOf(mine);
+    // A quick way along a long ladder, on a phone too: one chip for each level this area has.
+    if (have.length > 2) {
+      out.push(h("div", { class: "level-chips", role: "group", "aria-label": "Levels" },
+        have.map((l) => h("button", { class: "chip" + (l === levelNow ? " on" : ""), "aria-pressed": String(l === levelNow), onclick: () => go(course.id, l) }, LEVEL_SHORT[l]))));
+    }
+    out.push(skillTree(doc, course, kid, levelNow));
   } else {
+    // Only the levels with skills in this area; the others are not listed.
+    const have = levelsOf(mine);
+    // A child's marker sits on their level, or on the latest one before it that has skills.
+    const usual = kid ? bandOrder({ level: gradeLevelFor(kid), step: 0 }) : -1;
+    const hereLevel = kid ? [...have].reverse().find((l) => bandOrder({ level: l, step: 0 }) <= usual) ?? have[0] : undefined;
     out.push(h("div", { class: "deep", style: "--area:" + safeColor(course.color) },
-      h("div", { class: "levels" },
+      h("div", { class: "levels" + (have.length > 6 ? " many" : "") },
         h("div", { class: "level soon" }, h("b", null, "🌌 " + LATER), h("div", { class: "muted" }, "🚧 Coming soon")),
-        [...STAGE_LIST].reverse().map((stage) => {
-          const level = mine.filter((p) => p.stage === stage);
-          const here = !!kid && stageFor(kid) === stage;
+        [...have].reverse().map((lv) => {
+          const level = mine.filter((p) => p.level === lv);
+          const here = !!kid && hereLevel === lv;
           const done = !!kid && level.length > 0 && got(level) === level.length;
-          const target = treeRoute(course.id, stage);
+          const target = treeRoute(course.id, lv);
           return h("a", { class: "level" + (done ? " done" : "") + (here ? " current" : ""), href: href(target), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
             here ? h("span", { class: "ship", "aria-hidden": "true" }, "🚀") : null,
-            h("b", null, `${STAGE_PLANET[stage]} ${STAGE_TITLE[stage]}`),
+            h("b", null, `${LEVEL_ICON[lv]} ${LEVEL_TITLE[lv]}`),
             h("div", { class: "muted" }, (level.some(hasActivity) ? count(level) + (kid ? " learned" : " skills") : "Coming soon") +
-              (here ? ` · ${kid!.name}'s age` : "")),
+              (here ? ` · ${kid!.name}'s usual level` : "")),
             kid && level.length ? h("div", { class: "lane", "aria-hidden": "true" }, h("i", { style: `width:${percent(level)}%` })) : null,
             h("div", { class: "level-icons", "aria-hidden": "true" },
               level.map((p) => h("span", { class: statusOf(kid, p.skill.id) === "mastered" ? "on" : "" }, p.skill.icon))));

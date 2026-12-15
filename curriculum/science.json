@@ -31,7 +31,8 @@
     {
       "id": "prek-world-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-world-senses-l",
         "prek-world-animals-l",
@@ -41,7 +42,8 @@
     {
       "id": "prek-world-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-world-weather-l",
         "prek-world-daynight-l",
@@ -51,7 +53,8 @@
     {
       "id": "prek-world-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-world-living-l",
         "prek-world-predict-l",

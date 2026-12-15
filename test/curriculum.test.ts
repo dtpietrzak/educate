@@ -84,8 +84,9 @@ test("the skill count and every skill are unchanged by the split", () => {
     assert.deepEqual(p.skill.requires, old.requires);
     assert.equal(p.lesson.id, old.lessonId);
     assert.deepEqual(p.lesson.blocks, old.blocks);
-    assert.equal(p.stage, old.stage);
-    assert.equal(p.chapter.stage, old.stage);
+    // The old age stage 3, 4 or 5 is now Pre-K with the same number as its step.
+    assert.deepEqual([p.level, p.step], ["prek", old.stage]);
+    assert.deepEqual([p.chapter.level, p.chapter.step], ["prek", old.stage]);
   }
 });
 

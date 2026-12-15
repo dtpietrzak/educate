@@ -43,7 +43,8 @@
     {
       "id": "prek-math-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-math-onetwo-l",
         "prek-math-more-l",
@@ -53,7 +54,8 @@
     {
       "id": "prek-math-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-math-give3-l",
         "prek-math-count10rote-l",
@@ -64,7 +66,8 @@
     {
       "id": "prek-math-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-math-count10obj-l",
         "prek-math-numerals10-l",
@@ -76,7 +79,8 @@
     {
       "id": "prek-shapes-ch3",
       "title": "Around 3",
-      "stage": 3,
+      "level": "prek",
+      "step": 3,
       "lessons": [
         "prek-shapes-match-l",
         "prek-shapes-colors-l",
@@ -87,7 +91,8 @@
     {
       "id": "prek-shapes-ch4",
       "title": "Around 4",
-      "stage": 4,
+      "level": "prek",
+      "step": 4,
       "lessons": [
         "prek-shapes-shapes3-l",
         "prek-shapes-pattern-l",
@@ -98,7 +103,8 @@
     {
       "id": "prek-shapes-ch5",
       "title": "Ready for K",
-      "stage": 5,
+      "level": "prek",
+      "step": 5,
       "lessons": [
         "prek-shapes-shapes5-l",
         "prek-shapes-sort2-l",

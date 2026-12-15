@@ -265,7 +265,7 @@ function childPicker(): HTMLElement {
         screen: "trees",
         kidId: k.id,
         ...(sameCurriculum && state.treeAreaId ? { areaId: state.treeAreaId } : {}),
-        ...(sameCurriculum && state.treeAreaId && state.treeStage ? { stage: state.treeStage } : {}),
+        ...(sameCurriculum && state.treeAreaId && state.treeLevel ? { level: state.treeLevel } : {}),
       };
     } else if (state.view === "forecast") {
       next = { screen: "forecast", kidId: k.id };
@@ -350,7 +350,7 @@ function applyRoute(route: Route): void {
   if (route.screen === "classroom") state.roomId = route.roomId;
   if (route.screen === "trees") {
     state.treeAreaId = route.areaId ?? "";
-    state.treeStage = route.stage ?? null;
+    state.treeLevel = route.level ?? null;
   }
   if (route.screen === "week") state.weekDay = route.day ?? "";
   if (route.screen === "editor") {
