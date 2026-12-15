@@ -21,7 +21,13 @@ export interface CourseDoc {
   days?: number[];
   /** Nothing to finish, such as keeping active: no forecast, and its skills come round again. */
   ongoing?: boolean;
+  /** Which subject the area belongs to (a slug such as "math"). Set when subject files are joined; see curriculum/README.md. */
+  subject?: string;
 }
+
+/** A subject's slug (lowercase words joined by hyphens) and its name. */
+export interface SubjectInfo { slug: string; title: string }
+export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export interface CurriculumDoc {
   format: "educate/curriculum";
@@ -30,6 +36,10 @@ export interface CurriculumDoc {
   title: string;
   summary: string;
   license: string;
+  /** Set on a subject file (curriculum/*.json): this document is one subject, to join with the others. */
+  subject?: SubjectInfo;
+  /** Set on a curriculum made by joining subject files: the subjects in it, in order. */
+  subjects?: SubjectInfo[];
   generated?: { model: string; reviewedByHuman: boolean };
   courses: CourseDoc[];
   chapters: ChapterDoc[];
@@ -460,7 +470,11 @@ export function parseCurriculum(raw: unknown): CurriculumDoc {
       ids.add(item.id);
     }
   }
+  const subjectOk = (s: any) => isObj(s) && typeof s.slug === "string" && SLUG.test(s.slug) && typeof s.title === "string" && !!s.title.trim();
+  if (d.subject !== undefined && !subjectOk(d.subject)) bad('"subject" needs a slug like "math" and a title');
+  if (d.subjects !== undefined && !(Array.isArray(d.subjects) && d.subjects.every(subjectOk))) bad('"subjects" needs a slug and title each');
   if (!d.courses.every((c: any) => isStrings(c.chapters))) bad("an area has no chapter list");
+  if (!d.courses.every((c: any) => c.subject === undefined || (typeof c.subject === "string" && SLUG.test(c.subject)))) bad("an area has an unreadable subject");
   if (!d.courses.every((c: any) => c.days === undefined || (Array.isArray(c.days) && c.days.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 6) && new Set(c.days).size === c.days.length))) bad("an area has unreadable lesson days");
   if (!d.chapters.every((c: any) => isStrings(c.lessons) && STAGE_LIST.includes(c.stage))) bad("a chapter is incomplete");
   if (!d.skills.every((s: any) => isStrings(s.requires))) bad("a skill has no prerequisite list");

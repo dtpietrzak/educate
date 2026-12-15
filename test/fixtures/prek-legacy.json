@@ -1,0 +1,2892 @@
+{
+ "courses": [
+  "prek-talk",
+  "prek-read",
+  "prek-hands",
+  "prek-math",
+  "prek-shapes",
+  "prek-world",
+  "prek-heart",
+  "prek-self",
+  "prek-move",
+  "prek-create"
+ ],
+ "skills": [
+  {
+   "id": "prek-talk-name",
+   "title": "Says their name and age",
+   "icon": "🙋",
+   "requires": [],
+   "lessonId": "prek-talk-name-l",
+   "chapterId": "prek-talk-ch3",
+   "stage": 3,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-name-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Play 'Who is here?' with stuffed animals. Each one says its name and age, then your child takes a turn.",
+      "materials": "Stuffed animals",
+      "checklist": [
+       "Says first name when asked",
+       "Says or shows their age"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-step1",
+   "title": "Follows a one-step direction",
+   "icon": "👂",
+   "requires": [],
+   "lessonId": "prek-talk-step1-l",
+   "chapterId": "prek-talk-ch3",
+   "stage": 3,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-step1-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make a silly helper game: 'Bring me a sock.' 'Put the bear on the chair.' Cheer each one.",
+      "materials": "Everyday objects",
+      "checklist": [
+       "Does it without you pointing",
+       "Succeeds most of the time"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-objects",
+   "title": "Names everyday things",
+   "icon": "🧸",
+   "requires": [],
+   "lessonId": "prek-talk-objects-l",
+   "chapterId": "prek-talk-ch3",
+   "stage": 3,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-objects-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Fill a bag with familiar objects. Pull one out together and ask 'What is it? What do we do with it?'",
+      "materials": "A bag and 8-10 household objects",
+      "checklist": [
+       "Names most objects",
+       "Says what some are for"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-sentences",
+   "title": "Speaks in short sentences",
+   "icon": "💬",
+   "requires": [],
+   "lessonId": "prek-talk-sentences-l",
+   "chapterId": "prek-talk-ch3",
+   "stage": 3,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-sentences-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Narrate play together and add one word to what they say: 'Truck go' becomes 'Yes, the red truck goes fast.'",
+      "materials": "Any favorite toys",
+      "checklist": [
+       "Uses 3-4 words together",
+       "Familiar adults understand most of it"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-questions",
+   "title": "Asks and answers who, what, where",
+   "icon": "❓",
+   "requires": [
+    "prek-talk-sentences"
+   ],
+   "lessonId": "prek-talk-questions-l",
+   "chapterId": "prek-talk-ch4",
+   "stage": 4,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-questions-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "At a meal or on a walk, take turns asking 'Who...?', 'What...?' and 'Where...?' questions.",
+      "materials": "Nothing",
+      "checklist": [
+       "Answers who, what and where sensibly",
+       "Asks questions of their own"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-step2",
+   "title": "Follows two-step directions",
+   "icon": "✌️",
+   "requires": [
+    "prek-talk-step1"
+   ],
+   "lessonId": "prek-talk-step2-l",
+   "chapterId": "prek-talk-ch4",
+   "stage": 4,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-step2-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "'Get your shoes, then sit by the door.' Make it an obstacle game with two actions in order.",
+      "materials": "Everyday objects",
+      "checklist": [
+       "Does both steps",
+       "Keeps the order"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-position",
+   "title": "Uses in, on, under, behind",
+   "icon": "📦",
+   "requires": [
+    "prek-talk-step1"
+   ],
+   "lessonId": "prek-talk-position-l",
+   "chapterId": "prek-talk-ch4",
+   "stage": 4,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-position-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Hide a toy in a box game. Ask them to put it under, behind, next to and on top. Then they hide it and tell you where.",
+      "materials": "A box and a toy",
+      "checklist": [
+       "Puts the toy in the right place",
+       "Uses the words themselves"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-story",
+   "title": "Tells what happened in order",
+   "icon": "📖",
+   "requires": [
+    "prek-talk-questions"
+   ],
+   "lessonId": "prek-talk-story-l",
+   "chapterId": "prek-talk-ch5",
+   "stage": 5,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-story-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "After an outing, draw three quick pictures: first, next, last. Ask them to tell it to someone who wasn't there.",
+      "materials": "Paper and crayons",
+      "checklist": [
+       "Tells events in a sensible order",
+       "Includes who and what"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-step3",
+   "title": "Follows three-step directions",
+   "icon": "🧩",
+   "requires": [
+    "prek-talk-step2"
+   ],
+   "lessonId": "prek-talk-step3-l",
+   "chapterId": "prek-talk-ch5",
+   "stage": 5,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-step3-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Cook or tidy together with three steps: 'Wash the apple, put it on the plate, and tell me when done.'",
+      "materials": "A simple chore",
+      "checklist": [
+       "Completes all three",
+       "Needs no more than one reminder"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-talk-converse",
+   "title": "Holds a back-and-forth conversation",
+   "icon": "🔁",
+   "requires": [
+    "prek-talk-questions"
+   ],
+   "lessonId": "prek-talk-converse-l",
+   "chapterId": "prek-talk-ch5",
+   "stage": 5,
+   "course": "prek-talk",
+   "blocks": [
+    {
+     "id": "prek-talk-converse-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Pass a ball while chatting. Whoever holds it talks, then passes. Stay on one topic for several turns.",
+      "materials": "A soft ball",
+      "checklist": [
+       "Takes turns without interrupting much",
+       "Stays on topic for 4 or more turns"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-books",
+   "title": "Enjoys being read to",
+   "icon": "📘",
+   "requires": [],
+   "lessonId": "prek-read-books-l",
+   "chapterId": "prek-read-ch3",
+   "stage": 3,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-books-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Read one short picture book every day, in the same cozy spot. Let them pick it, and reread favorites as often as they like.",
+      "materials": "Picture books",
+      "checklist": [
+       "Stays for a short book",
+       "Asks for books"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-handle",
+   "title": "Holds a book and turns pages",
+   "icon": "📗",
+   "requires": [
+    "prek-read-books"
+   ],
+   "lessonId": "prek-read-handle-l",
+   "chapterId": "prek-read-ch3",
+   "stage": 3,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-handle-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Hand them the book upside down and see if they fix it. Let them turn each page. Point to the front and back.",
+      "materials": "A sturdy book",
+      "checklist": [
+       "Holds it the right way up",
+       "Turns pages front to back"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-rhymehear",
+   "title": "Joins in songs and rhymes",
+   "icon": "🎵",
+   "requires": [],
+   "lessonId": "prek-read-rhymehear-l",
+   "chapterId": "prek-read-ch3",
+   "stage": 3,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-rhymehear-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sing nursery rhymes with actions. Pause before the last word and let them shout it.",
+      "materials": "Nothing",
+      "checklist": [
+       "Fills in missing words",
+       "Does the actions"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-myname",
+   "title": "Recognizes their own name",
+   "icon": "🏷️",
+   "requires": [
+    "prek-read-handle"
+   ],
+   "lessonId": "prek-read-myname-l",
+   "chapterId": "prek-read-ch4",
+   "stage": 4,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-myname-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Write their name large on a card. Put it on their chair, cup and door. Play 'Find your name' among two other names.",
+      "materials": "Paper, marker, tape",
+      "checklist": [
+       "Picks their name out from others",
+       "Spots its first letter"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-print",
+   "title": "Knows that print carries words",
+   "icon": "🔤",
+   "requires": [
+    "prek-read-handle"
+   ],
+   "lessonId": "prek-read-print-l",
+   "chapterId": "prek-read-ch4",
+   "stage": 4,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-print-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Run your finger under words as you read. Hunt for signs out and about: 'That says STOP.'",
+      "materials": "Books and signs",
+      "checklist": [
+       "Points to words, not pictures, when asked where it says it",
+       "Notices print around them"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-rhyme",
+   "title": "Hears and makes rhymes",
+   "icon": "🐱",
+   "requires": [
+    "prek-read-rhymehear"
+   ],
+   "lessonId": "prek-read-rhyme-l",
+   "chapterId": "prek-read-ch4",
+   "stage": 4,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-rhyme-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Say 'cat, hat, dog' and ask which one doesn't belong. Make up silly rhymes with their name.",
+      "materials": "Nothing",
+      "checklist": [
+       "Picks rhyming pairs",
+       "Offers a rhyme, even a nonsense word"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-syllables",
+   "title": "Claps the beats in words",
+   "icon": "👏",
+   "requires": [
+    "prek-read-rhymehear"
+   ],
+   "lessonId": "prek-read-syllables-l",
+   "chapterId": "prek-read-ch4",
+   "stage": 4,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-syllables-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Clap family names and foods: ba-na-na. Count the claps together.",
+      "materials": "Nothing",
+      "checklist": [
+       "Claps 1, 2 and 3 beat words correctly",
+       "Does it without copying you"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-letters1",
+   "title": "Knows the letters in their name",
+   "icon": "🅰️",
+   "requires": [
+    "prek-read-myname"
+   ],
+   "lessonId": "prek-read-letters1-l",
+   "chapterId": "prek-read-ch4",
+   "stage": 4,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-letters1-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Build their name with magnet or paper letters. Mix it up and rebuild it, saying each letter.",
+      "materials": "Magnet or paper letters",
+      "checklist": [
+       "Names most letters in their name",
+       "Puts them in order"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-sounds1",
+   "title": "Hears the first sound in a word",
+   "icon": "🐍",
+   "requires": [
+    "prek-read-syllables",
+    "prek-read-rhyme"
+   ],
+   "lessonId": "prek-read-sounds1-l",
+   "chapterId": "prek-read-ch5",
+   "stage": 5,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-sounds1-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sound basket: collect things that start with 'sss' or 'mmm'. Stretch the first sound as you say each one.",
+      "materials": "A basket and small objects",
+      "checklist": [
+       "Says the first sound of a familiar word",
+       "Sorts two sounds apart"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-letters",
+   "title": "Names many letters",
+   "icon": "🔠",
+   "requires": [
+    "prek-read-letters1"
+   ],
+   "lessonId": "prek-read-letters-l",
+   "chapterId": "prek-read-ch5",
+   "stage": 5,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-letters-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Introduce 2-3 letters a week. Go on letter hunts, trace them in salt or sand, and revisit old ones.",
+      "materials": "Letter cards, a tray of salt or sand",
+      "checklist": [
+       "Names at least 15 letters, capitals are fine",
+       "Finds a named letter"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-lettersound",
+   "title": "Links some letters to sounds",
+   "icon": "🔊",
+   "requires": [
+    "prek-read-letters",
+    "prek-read-sounds1"
+   ],
+   "lessonId": "prek-read-lettersound-l",
+   "chapterId": "prek-read-ch5",
+   "stage": 5,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-lettersound-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Say a sound and have them jump to the right letter card on the floor. Start with m, s, a, t, p.",
+      "materials": "Letter cards",
+      "checklist": [
+       "Gives the sound for at least 10 letters"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-read-retell",
+   "title": "Retells a familiar story",
+   "icon": "🎭",
+   "requires": [
+    "prek-read-books"
+   ],
+   "lessonId": "prek-read-retell-l",
+   "chapterId": "prek-read-ch5",
+   "stage": 5,
+   "course": "prek-read",
+   "blocks": [
+    {
+     "id": "prek-read-retell-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "After a well-loved book, act it out with toys. Ask 'What happened first? Then what? How did it end?'",
+      "materials": "A favorite book and toys",
+      "checklist": [
+       "Tells beginning, middle and end",
+       "Names the main characters"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-scribble",
+   "title": "Scribbles with purpose",
+   "icon": "🖍️",
+   "requires": [],
+   "lessonId": "prek-hands-scribble-l",
+   "chapterId": "prek-hands-ch3",
+   "stage": 3,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-scribble-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Tape big paper to the floor or wall and draw together with chunky crayons. Ask about the picture.",
+      "materials": "Large paper, chunky crayons, tape",
+      "checklist": [
+       "Makes marks on purpose",
+       "Tells you what it is"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-squeeze",
+   "title": "Squeezes, rolls and pinches",
+   "icon": "💪",
+   "requires": [],
+   "lessonId": "prek-hands-squeeze-l",
+   "chapterId": "prek-hands-ch3",
+   "stage": 3,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-squeeze-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Play dough: roll snakes, make balls, hide beads of dough and pinch them out. Or squeeze sponges in the bath.",
+      "materials": "Play dough or sponges",
+      "checklist": [
+       "Rolls a snake",
+       "Pinches with thumb and finger"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-thread",
+   "title": "Threads large beads or pasta",
+   "icon": "📿",
+   "requires": [
+    "prek-hands-squeeze"
+   ],
+   "lessonId": "prek-hands-thread-l",
+   "chapterId": "prek-hands-ch3",
+   "stage": 3,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-thread-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make a necklace by threading big pasta onto a shoelace.\nSafety: stay with them; small pieces and cords are choking and strangling risks.",
+      "materials": "Large tube pasta, a shoelace",
+      "checklist": [
+       "Threads 4 or more",
+       "Uses both hands together"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-lines",
+   "title": "Copies lines and circles",
+   "icon": "➖",
+   "requires": [
+    "prek-hands-scribble"
+   ],
+   "lessonId": "prek-hands-lines-l",
+   "chapterId": "prek-hands-ch3",
+   "stage": 3,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-lines-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Drive a toy car along a chalk road, then draw the road: down, across, round and round.",
+      "materials": "Chalk or crayons, a toy car",
+      "checklist": [
+       "Copies a down line, a flat line and a circle"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-grip",
+   "title": "Holds a crayon with fingers",
+   "icon": "✍️",
+   "requires": [
+    "prek-hands-squeeze"
+   ],
+   "lessonId": "prek-hands-grip-l",
+   "chapterId": "prek-hands-ch4",
+   "stage": 4,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-grip-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Use short broken crayons, which invite a pinch grip. Draw on paper taped upright on a wall.",
+      "materials": "Broken crayon pieces, paper",
+      "checklist": [
+       "Holds with thumb and fingers, not a fist",
+       "Keeps it up for a whole picture"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-snip",
+   "title": "Snips with scissors",
+   "icon": "✂️",
+   "requires": [
+    "prek-hands-squeeze"
+   ],
+   "lessonId": "prek-hands-snip-l",
+   "chapterId": "prek-hands-ch4",
+   "stage": 4,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-snip-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Cut play dough snakes first, then snip fringe into paper strips. 'Thumbs up' to hold the scissors.\nSafety: child scissors, always supervised.",
+      "materials": "Child safety scissors, play dough, paper",
+      "checklist": [
+       "Opens and closes the scissors",
+       "Snips a strip in one cut"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-cross",
+   "title": "Draws a cross and a square",
+   "icon": "➕",
+   "requires": [
+    "prek-hands-lines"
+   ],
+   "lessonId": "prek-hands-cross-l",
+   "chapterId": "prek-hands-ch4",
+   "stage": 4,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-cross-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make crosses with sticks first, then draw them. Draw a square as four lines to make a window.",
+      "materials": "Sticks, crayons",
+      "checklist": [
+       "Copies a cross",
+       "Copies a square with corners"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-person",
+   "title": "Draws a person",
+   "icon": "🧍",
+   "requires": [
+    "prek-hands-lines"
+   ],
+   "lessonId": "prek-hands-person-l",
+   "chapterId": "prek-hands-ch4",
+   "stage": 4,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-person-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Look in a mirror and name parts. Draw each other. Don't correct, just ask 'Where do your ears go?'",
+      "materials": "Mirror, paper, crayons",
+      "checklist": [
+       "Draws a head plus 3 or more parts"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-cutline",
+   "title": "Cuts along a line",
+   "icon": "🌀",
+   "requires": [
+    "prek-hands-snip"
+   ],
+   "lessonId": "prek-hands-cutline-l",
+   "chapterId": "prek-hands-ch5",
+   "stage": 5,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-cutline-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Draw thick straight, then curved lines for them to cut. Make a paper crown together.\nSafety: child scissors, supervised.",
+      "materials": "Child scissors, paper, thick marker",
+      "checklist": [
+       "Stays close to a straight line",
+       "Turns the paper for curves"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-hands-writename",
+   "title": "Writes their first name",
+   "icon": "📝",
+   "requires": [
+    "prek-hands-grip",
+    "prek-hands-cross",
+    "prek-read-letters1"
+   ],
+   "lessonId": "prek-hands-writename-l",
+   "chapterId": "prek-hands-ch5",
+   "stage": 5,
+   "course": "prek-hands",
+   "blocks": [
+    {
+     "id": "prek-hands-writename-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Build each letter with sticks or dough, then write it. Start at the top. Reversed letters are normal.",
+      "materials": "Dough, paper, crayons",
+      "checklist": [
+       "Writes most letters in order, readable to you"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-onetwo",
+   "title": "Understands one and two",
+   "icon": "✌️",
+   "requires": [],
+   "lessonId": "prek-math-onetwo-l",
+   "chapterId": "prek-math-ch3",
+   "stage": 3,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-onetwo-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "At snack, ask for 'one cracker', then 'two'. Hand out one spoon to each person.",
+      "materials": "Snacks, spoons",
+      "checklist": [
+       "Gives exactly 1 or 2 when asked"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-more",
+   "title": "Picks which has more",
+   "icon": "🍇",
+   "requires": [],
+   "lessonId": "prek-math-more-l",
+   "chapterId": "prek-math-ch3",
+   "stage": 3,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-more-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make two piles, one much bigger. 'Which has more?' Then even them out: 'Now they're the same.'",
+      "materials": "Blocks or snacks",
+      "checklist": [
+       "Picks the bigger pile",
+       "Understands 'all gone' and 'more'"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-count5rote",
+   "title": "Counts aloud to 5",
+   "icon": "🖐️",
+   "requires": [],
+   "lessonId": "prek-math-count5rote-l",
+   "chapterId": "prek-math-ch3",
+   "stage": 3,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-count5rote-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Count stairs, jumps and buttons together every day. Sing counting songs.",
+      "materials": "Nothing",
+      "checklist": [
+       "Says 1 to 5 in order on their own"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-give3",
+   "title": "Counts out up to 5 things",
+   "icon": "🫐",
+   "requires": [
+    "prek-math-count5rote",
+    "prek-math-onetwo"
+   ],
+   "lessonId": "prek-math-give3-l",
+   "chapterId": "prek-math-ch4",
+   "stage": 4,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-give3-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Toy restaurant: 'I'd like three berries, please.' Touch and move each one while counting.",
+      "materials": "Small toys or food",
+      "checklist": [
+       "Touches each once while counting",
+       "Stops at the number asked",
+       "Says how many there are"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-count10rote",
+   "title": "Counts aloud to 10",
+   "icon": "🔟",
+   "requires": [
+    "prek-math-count5rote"
+   ],
+   "lessonId": "prek-math-count10rote-l",
+   "chapterId": "prek-math-ch4",
+   "stage": 4,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-count10rote-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Count down to a rocket launch, and up while waiting: swings, brushing teeth.",
+      "materials": "Nothing",
+      "checklist": [
+       "Says 1 to 10 in order"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-subitize",
+   "title": "Sees 1 to 3 without counting",
+   "icon": "🎲",
+   "requires": [
+    "prek-math-give3"
+   ],
+   "lessonId": "prek-math-subitize-l",
+   "chapterId": "prek-math-ch4",
+   "stage": 4,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-subitize-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Flash a few dots or fingers briefly: 'How many did you see?' Play a dice game.",
+      "materials": "A die or dot cards",
+      "checklist": [
+       "Names 1, 2 or 3 at a glance"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-numerals5",
+   "title": "Recognizes numerals 1 to 5",
+   "icon": "5️⃣",
+   "requires": [
+    "prek-math-give3"
+   ],
+   "lessonId": "prek-math-numerals5-l",
+   "chapterId": "prek-math-ch4",
+   "stage": 4,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-numerals5-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Label five cups 1-5 and put that many pom-poms or pasta in each. Hunt for numbers on doors.\nSafety: watch small items.",
+      "materials": "Cups, pasta or large pom-poms",
+      "checklist": [
+       "Names numerals 1-5 out of order",
+       "Matches numeral to amount"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-count10obj",
+   "title": "Counts 10 things",
+   "icon": "🧮",
+   "requires": [
+    "prek-math-give3",
+    "prek-math-count10rote"
+   ],
+   "lessonId": "prek-math-count10obj-l",
+   "chapterId": "prek-math-ch5",
+   "stage": 5,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-count10obj-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Set the table or line up cars. Count, then spread them out and ask 'How many now?'",
+      "materials": "10 small objects",
+      "checklist": [
+       "Counts 10 accurately",
+       "Knows the last number is the total",
+       "Knows spreading them doesn't change it"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-numerals10",
+   "title": "Recognizes numerals 0 to 10",
+   "icon": "🔢",
+   "requires": [
+    "prek-math-numerals5",
+    "prek-math-count10obj"
+   ],
+   "lessonId": "prek-math-numerals10-l",
+   "chapterId": "prek-math-ch5",
+   "stage": 5,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-numerals10-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Number cards on the floor: call one and hop to it. Put them in order to make a number road.",
+      "materials": "Cards numbered 0-10",
+      "checklist": [
+       "Names 0-10 out of order",
+       "Puts them mostly in order"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-compare",
+   "title": "Compares two groups",
+   "icon": "⚖️",
+   "requires": [
+    "prek-math-more",
+    "prek-math-count10obj"
+   ],
+   "lessonId": "prek-math-compare-l",
+   "chapterId": "prek-math-ch5",
+   "stage": 5,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-compare-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Deal cards or blocks into two piles. Match them up one to one to see which has more, less or the same.",
+      "materials": "Blocks or picture cards",
+      "checklist": [
+       "Says more, fewer or same correctly up to 10"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-addaway",
+   "title": "Adds and takes away with objects",
+   "icon": "🚌",
+   "requires": [
+    "prek-math-give3",
+    "prek-math-count10obj"
+   ],
+   "lessonId": "prek-math-addaway-l",
+   "chapterId": "prek-math-ch5",
+   "stage": 5,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-addaway-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Bus game: 2 toys ride, 1 more gets on. How many now? Someone gets off.",
+      "materials": "Toys and a box",
+      "checklist": [
+       "Solves adding and taking away within 5 using toys"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-math-count20",
+   "title": "Counts aloud to 20",
+   "icon": "🚀",
+   "requires": [
+    "prek-math-count10rote"
+   ],
+   "lessonId": "prek-math-count20-l",
+   "chapterId": "prek-math-ch5",
+   "stage": 5,
+   "course": "prek-math",
+   "blocks": [
+    {
+     "id": "prek-math-count20-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Count while bouncing a ball. The teens are odd words, so say them often and playfully.",
+      "materials": "A ball",
+      "checklist": [
+       "Says 1 to 20, small slips are fine"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-match",
+   "title": "Matches things that are the same",
+   "icon": "🧦",
+   "requires": [],
+   "lessonId": "prek-shapes-match-l",
+   "chapterId": "prek-shapes-ch3",
+   "stage": 3,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-match-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sort laundry together: find the sock's partner.",
+      "materials": "Socks or picture pairs",
+      "checklist": [
+       "Matches pairs without help"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-colors",
+   "title": "Names basic colors",
+   "icon": "🌈",
+   "requires": [],
+   "lessonId": "prek-shapes-colors-l",
+   "chapterId": "prek-shapes-ch3",
+   "stage": 3,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-colors-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Color hunt: 'Find something red.' Do one color a day, then ask 'What color is this?'",
+      "materials": "Things around the house",
+      "checklist": [
+       "Names red, blue, yellow and green",
+       "Then most common colors"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-bigsmall",
+   "title": "Knows big and small",
+   "icon": "🐘",
+   "requires": [],
+   "lessonId": "prek-shapes-bigsmall-l",
+   "chapterId": "prek-shapes-ch3",
+   "stage": 3,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-bigsmall-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Line up a big and a small spoon, shoe and bear. Make yourself big and small.",
+      "materials": "Pairs of objects",
+      "checklist": [
+       "Points to big and small correctly"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-sort1",
+   "title": "Sorts by one thing",
+   "icon": "🗂️",
+   "requires": [
+    "prek-shapes-match"
+   ],
+   "lessonId": "prek-shapes-sort1-l",
+   "chapterId": "prek-shapes-ch3",
+   "stage": 3,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-sort1-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sort toys into bowls by color, then another day by kind.",
+      "materials": "Bowls and mixed toys",
+      "checklist": [
+       "Keeps sorting by the same rule"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-shapes3",
+   "title": "Names circle, square, triangle",
+   "icon": "⭕",
+   "requires": [
+    "prek-shapes-match"
+   ],
+   "lessonId": "prek-shapes-shapes3-l",
+   "chapterId": "prek-shapes-ch4",
+   "stage": 4,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-shapes3-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Cut big shapes and hide them. Find shapes in the house: plates, windows, roof.\nSafety: adult does the cutting.",
+      "materials": "Paper shapes",
+      "checklist": [
+       "Names all three",
+       "Finds them in real things"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-pattern",
+   "title": "Copies and continues a pattern",
+   "icon": "🔴",
+   "requires": [
+    "prek-shapes-sort1",
+    "prek-shapes-colors"
+   ],
+   "lessonId": "prek-shapes-pattern-l",
+   "chapterId": "prek-shapes-ch4",
+   "stage": 4,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-pattern-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make red-blue-red-blue with blocks, or clap-stomp. Ask 'What comes next?'",
+      "materials": "Two colors of blocks",
+      "checklist": [
+       "Copies an AB pattern",
+       "Says what comes next"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-longer",
+   "title": "Compares long, tall and heavy",
+   "icon": "📏",
+   "requires": [
+    "prek-shapes-bigsmall"
+   ],
+   "lessonId": "prek-shapes-longer-l",
+   "chapterId": "prek-shapes-ch4",
+   "stage": 4,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-longer-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Build two towers. Line up sticks. Hold a can in one hand and a feather in the other.",
+      "materials": "Blocks, sticks, objects",
+      "checklist": [
+       "Uses longer, shorter, taller, heavier correctly"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-puzzle",
+   "title": "Finishes a simple puzzle",
+   "icon": "🧩",
+   "requires": [
+    "prek-shapes-match"
+   ],
+   "lessonId": "prek-shapes-puzzle-l",
+   "chapterId": "prek-shapes-ch4",
+   "stage": 4,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-puzzle-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Do a 6-12 piece puzzle together. Talk about edges and turning pieces.",
+      "materials": "A floor or wooden puzzle",
+      "checklist": [
+       "Finishes it, turning pieces to fit"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-shapes5",
+   "title": "Describes more shapes",
+   "icon": "🔷",
+   "requires": [
+    "prek-shapes-shapes3"
+   ],
+   "lessonId": "prek-shapes-shapes5-l",
+   "chapterId": "prek-shapes-ch5",
+   "stage": 5,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-shapes5-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Feel shapes in a mystery bag. Count sides and corners. Add rectangle and diamond.",
+      "materials": "Bag and shape pieces",
+      "checklist": [
+       "Names 5 shapes",
+       "Counts sides and corners"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-sort2",
+   "title": "Sorts two different ways",
+   "icon": "🔀",
+   "requires": [
+    "prek-shapes-sort1"
+   ],
+   "lessonId": "prek-shapes-sort2-l",
+   "chapterId": "prek-shapes-ch5",
+   "stage": 5,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-sort2-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sort buttons or toys by color, then say 'Can you sort them another way?'\nSafety: buttons are a choking risk.",
+      "materials": "Large mixed objects",
+      "checklist": [
+       "Re-sorts by a new rule",
+       "Explains the rule"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-pattern2",
+   "title": "Makes their own pattern",
+   "icon": "🎨",
+   "requires": [
+    "prek-shapes-pattern"
+   ],
+   "lessonId": "prek-shapes-pattern2-l",
+   "chapterId": "prek-shapes-ch5",
+   "stage": 5,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-pattern2-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make bead or sticker patterns and let them invent one for you to finish.",
+      "materials": "Stickers, blocks or large beads",
+      "checklist": [
+       "Creates and explains a repeating pattern, such as AAB or ABC"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-shapes-order",
+   "title": "Puts things in size order",
+   "icon": "📶",
+   "requires": [
+    "prek-shapes-longer"
+   ],
+   "lessonId": "prek-shapes-order-l",
+   "chapterId": "prek-shapes-ch5",
+   "stage": 5,
+   "course": "prek-shapes",
+   "blocks": [
+    {
+     "id": "prek-shapes-order-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Line up three to five cups or bears from smallest to biggest.",
+      "materials": "Nesting cups",
+      "checklist": [
+       "Orders 5 items by size"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-senses",
+   "title": "Explores with their senses",
+   "icon": "👃",
+   "requires": [],
+   "lessonId": "prek-world-senses-l",
+   "chapterId": "prek-world-ch3",
+   "stage": 3,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-senses-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Smell, touch and listen on a walk. 'Is it rough or smooth? Loud or quiet?'\nSafety: no tasting unless you say so.",
+      "materials": "Outdoors or a tray of textures",
+      "checklist": [
+       "Describes something using a sense word"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-animals",
+   "title": "Knows common animals",
+   "icon": "🐄",
+   "requires": [],
+   "lessonId": "prek-world-animals-l",
+   "chapterId": "prek-world-ch3",
+   "stage": 3,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-animals-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make animal sounds and moves. Match babies to grown-ups: puppy and dog, calf and cow.",
+      "materials": "Animal toys or pictures",
+      "checklist": [
+       "Names 10 animals",
+       "Knows some sounds"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-body",
+   "title": "Names parts of the body",
+   "icon": "🦵",
+   "requires": [],
+   "lessonId": "prek-world-body-l",
+   "chapterId": "prek-world-ch3",
+   "stage": 3,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-body-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sing 'Head, shoulders, knees and toes', then stick a sticker on a named part.",
+      "materials": "Stickers",
+      "checklist": [
+       "Points to and names 8 or more parts"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-weather",
+   "title": "Talks about weather",
+   "icon": "⛅",
+   "requires": [
+    "prek-world-senses"
+   ],
+   "lessonId": "prek-world-weather-l",
+   "chapterId": "prek-world-ch4",
+   "stage": 4,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-weather-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Look out each morning, draw the weather on a calendar and choose clothes to match.",
+      "materials": "Paper calendar, crayons",
+      "checklist": [
+       "Describes today's weather",
+       "Picks suitable clothes"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-daynight",
+   "title": "Knows day and night routines",
+   "icon": "🌙",
+   "requires": [
+    "prek-world-senses"
+   ],
+   "lessonId": "prek-world-daynight-l",
+   "chapterId": "prek-world-ch4",
+   "stage": 4,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-daynight-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Draw the day in pictures: wake, eat, play, sleep. Watch for the moon.",
+      "materials": "Picture cards",
+      "checklist": [
+       "Puts morning, afternoon and night activities in order"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-grow",
+   "title": "Watches something grow",
+   "icon": "🌱",
+   "requires": [
+    "prek-world-senses"
+   ],
+   "lessonId": "prek-world-grow-l",
+   "chapterId": "prek-world-ch4",
+   "stage": 4,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-grow-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Plant beans in a clear cup with damp paper towel. Look every day and draw changes.\nSafety: dry beans are a choking risk.",
+      "materials": "Beans, clear cup, paper towel",
+      "checklist": [
+       "Says plants need water and light",
+       "Notices changes"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-living",
+   "title": "Sorts living and not living",
+   "icon": "🐛",
+   "requires": [
+    "prek-world-grow",
+    "prek-world-animals"
+   ],
+   "lessonId": "prek-world-living-l",
+   "chapterId": "prek-world-ch5",
+   "stage": 5,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-living-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Collect or photograph things on a walk and sort them. 'Does it grow? Does it eat or drink?'",
+      "materials": "A basket or camera",
+      "checklist": [
+       "Sorts most correctly and says why"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-predict",
+   "title": "Guesses, then tests",
+   "icon": "🛁",
+   "requires": [
+    "prek-world-senses"
+   ],
+   "lessonId": "prek-world-predict-l",
+   "chapterId": "prek-world-ch5",
+   "stage": 5,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-predict-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sink or float: guess first, then try each thing. Ask 'Were you right? What happened?'\nSafety: never leave water unattended.",
+      "materials": "Tub of water, household things",
+      "checklist": [
+       "Makes a guess before testing",
+       "Says what actually happened"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-seasons",
+   "title": "Notices seasons changing",
+   "icon": "🍂",
+   "requires": [
+    "prek-world-weather"
+   ],
+   "lessonId": "prek-world-seasons-l",
+   "chapterId": "prek-world-ch5",
+   "stage": 5,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-seasons-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Adopt a tree. Visit monthly, draw it and compare the drawings.",
+      "materials": "Paper, crayons",
+      "checklist": [
+       "Names the seasons",
+       "Describes one change for each"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-world-home",
+   "title": "Knows their place and people",
+   "icon": "🗺️",
+   "requires": [
+    "prek-world-daynight"
+   ],
+   "lessonId": "prek-world-home-l",
+   "chapterId": "prek-world-ch5",
+   "stage": 5,
+   "course": "prek-world",
+   "blocks": [
+    {
+     "id": "prek-world-home-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Draw a map of your home, then your street. Talk about who helps: doctors, firefighters, mail carriers.",
+      "materials": "Paper, crayons",
+      "checklist": [
+       "Names their town",
+       "Says what some helpers do"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-feel",
+   "title": "Names happy, sad and mad",
+   "icon": "😊",
+   "requires": [],
+   "lessonId": "prek-heart-feel-l",
+   "chapterId": "prek-heart-ch3",
+   "stage": 3,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-feel-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make faces in a mirror. Name feelings as they happen: 'You look mad that we stopped.'",
+      "materials": "Mirror",
+      "checklist": [
+       "Labels happy, sad and mad in self or others"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-comfort",
+   "title": "Accepts comfort when upset",
+   "icon": "🤗",
+   "requires": [],
+   "lessonId": "prek-heart-comfort-l",
+   "chapterId": "prek-heart-ch3",
+   "stage": 3,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-comfort-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make a calm corner together with a soft toy and blanket. Sit with them; don't send them there as punishment.",
+      "materials": "Cushion, soft toy",
+      "checklist": [
+       "Lets you help them settle",
+       "Uses a comfort item"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-separate",
+   "title": "Says goodbye and copes",
+   "icon": "👋",
+   "requires": [],
+   "lessonId": "prek-heart-separate-l",
+   "chapterId": "prek-heart-ch3",
+   "stage": 3,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-separate-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Practice short, cheerful goodbyes with a promise you keep: 'Back after your snack.'",
+      "materials": "Nothing",
+      "checklist": [
+       "Settles within a few minutes",
+       "Trusts you'll return"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-turns",
+   "title": "Takes short turns",
+   "icon": "🔄",
+   "requires": [],
+   "lessonId": "prek-heart-turns-l",
+   "chapterId": "prek-heart-ch3",
+   "stage": 3,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-turns-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Roll a ball: 'My turn, your turn.' Then add a second child or toy.",
+      "materials": "A ball",
+      "checklist": [
+       "Waits for one turn without grabbing"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-calm",
+   "title": "Uses a way to calm down",
+   "icon": "🎈",
+   "requires": [
+    "prek-heart-comfort",
+    "prek-heart-feel"
+   ],
+   "lessonId": "prek-heart-calm-l",
+   "chapterId": "prek-heart-ch4",
+   "stage": 4,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-calm-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Practice 'balloon breaths' when calm: smell the flower, blow the candle. Use it together when upset.",
+      "materials": "Nothing",
+      "checklist": [
+       "Takes calming breaths with a reminder",
+       "Comes back to play"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-share",
+   "title": "Shares and waits",
+   "icon": "🤝",
+   "requires": [
+    "prek-heart-turns"
+   ],
+   "lessonId": "prek-heart-share-l",
+   "chapterId": "prek-heart-ch4",
+   "stage": 4,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-share-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Use a sand timer for popular toys. Bake and hand out pieces.",
+      "materials": "A sand timer",
+      "checklist": [
+       "Hands over a toy when the time is up",
+       "Offers to share sometimes"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-words",
+   "title": "Uses words instead of hitting",
+   "icon": "🛑",
+   "requires": [
+    "prek-heart-feel",
+    "prek-heart-turns"
+   ],
+   "lessonId": "prek-heart-words-l",
+   "chapterId": "prek-heart-ch4",
+   "stage": 4,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-words-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Act out with toys: two bears want one car. Practice 'Stop, I'm using it' and 'Can I have a turn?'",
+      "materials": "Two soft toys",
+      "checklist": [
+       "Uses words in a real disagreement",
+       "Asks an adult for help"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-empathy",
+   "title": "Notices how others feel",
+   "icon": "🫂",
+   "requires": [
+    "prek-heart-feel"
+   ],
+   "lessonId": "prek-heart-empathy-l",
+   "chapterId": "prek-heart-ch5",
+   "stage": 5,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-empathy-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "While reading, ask 'How do they feel? What could help?' Make a get-well card for someone.",
+      "materials": "Books, paper",
+      "checklist": [
+       "Guesses another's feeling",
+       "Offers help or comfort"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-rules",
+   "title": "Follows group rules",
+   "icon": "📋",
+   "requires": [
+    "prek-heart-share"
+   ],
+   "lessonId": "prek-heart-rules-l",
+   "chapterId": "prek-heart-ch5",
+   "stage": 5,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-rules-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Make 3 family rules with pictures together. Play a simple board game that has rules.",
+      "materials": "Paper, a simple game",
+      "checklist": [
+       "Follows the rules with few reminders",
+       "Copes with losing"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-heart-solve",
+   "title": "Solves small problems with friends",
+   "icon": "💡",
+   "requires": [
+    "prek-heart-words",
+    "prek-heart-share"
+   ],
+   "lessonId": "prek-heart-solve-l",
+   "chapterId": "prek-heart-ch5",
+   "stage": 5,
+   "course": "prek-heart",
+   "blocks": [
+    {
+     "id": "prek-heart-solve-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "When a squabble happens: name the problem, think of two ideas, pick one and try it.",
+      "materials": "Nothing",
+      "checklist": [
+       "Suggests a fair idea",
+       "Tries it"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-cup",
+   "title": "Drinks from a cup and uses a spoon",
+   "icon": "🥤",
+   "requires": [],
+   "lessonId": "prek-self-cup-l",
+   "chapterId": "prek-self-ch3",
+   "stage": 3,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-cup-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Let them pour from a tiny jug and scoop at meals. Expect spills and have a cloth ready.",
+      "materials": "Small cup, spoon, cloth",
+      "checklist": [
+       "Drinks and scoops with little spilling"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-wash",
+   "title": "Washes and dries hands",
+   "icon": "🧼",
+   "requires": [],
+   "lessonId": "prek-self-wash-l",
+   "chapterId": "prek-self-ch3",
+   "stage": 3,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-wash-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sing while soaping: backs, between fingers, thumbs. Put a step stool at the sink.\nSafety: check water temperature.",
+      "materials": "Soap, stool, towel",
+      "checklist": [
+       "Washes all over and dries without much help"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-undress",
+   "title": "Takes off clothes and shoes",
+   "icon": "👕",
+   "requires": [],
+   "lessonId": "prek-self-undress-l",
+   "chapterId": "prek-self-ch3",
+   "stage": 3,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-undress-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Race to take off socks and coat. Show one step at a time.",
+      "materials": "Loose clothes",
+      "checklist": [
+       "Removes shoes, socks and coat"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-tidy",
+   "title": "Helps tidy up",
+   "icon": "🧺",
+   "requires": [],
+   "lessonId": "prek-self-tidy-l",
+   "chapterId": "prek-self-ch3",
+   "stage": 3,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-tidy-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Picture labels on bins. Sing a clean-up song and do it together.",
+      "materials": "Bins and labels",
+      "checklist": [
+       "Puts several things where they belong when asked"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-toilet",
+   "title": "Uses the toilet",
+   "icon": "🚽",
+   "requires": [
+    "prek-self-wash"
+   ],
+   "lessonId": "prek-self-toilet-l",
+   "chapterId": "prek-self-ch4",
+   "stage": 4,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-toilet-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Follow your child's readiness, keep it calm and never shame accidents. Teach wiping and washing after. Some children are ready earlier or later.",
+      "materials": "Child seat or potty",
+      "checklist": [
+       "Goes in time during the day",
+       "Wipes and washes with reminders"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-dress",
+   "title": "Dresses with little help",
+   "icon": "👖",
+   "requires": [
+    "prek-self-undress"
+   ],
+   "lessonId": "prek-self-dress-l",
+   "chapterId": "prek-self-ch4",
+   "stage": 4,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-dress-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Lay clothes out the right way round. Offer two choices. Flip-the-coat trick for jackets.",
+      "materials": "Easy clothes",
+      "checklist": [
+       "Puts on shirt, pants and shoes"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-teeth",
+   "title": "Brushes teeth with help",
+   "icon": "🪥",
+   "requires": [
+    "prek-self-wash"
+   ],
+   "lessonId": "prek-self-teeth-l",
+   "chapterId": "prek-self-ch4",
+   "stage": 4,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-teeth-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Brush together for two minutes with a song. They go first, you finish.",
+      "materials": "Toothbrush, toothpaste",
+      "checklist": [
+       "Brushes all areas with coaching"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-fasten",
+   "title": "Manages zippers and buttons",
+   "icon": "🤐",
+   "requires": [
+    "prek-self-dress"
+   ],
+   "lessonId": "prek-self-fasten-l",
+   "chapterId": "prek-self-ch5",
+   "stage": 5,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-fasten-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Practice on a coat laid on the table, big buttons first.",
+      "materials": "Coat, shirt with large buttons",
+      "checklist": [
+       "Zips a coat once started",
+       "Does large buttons"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-contact",
+   "title": "Knows names and how to get help",
+   "icon": "📞",
+   "requires": [
+    "prek-world-home"
+   ],
+   "lessonId": "prek-self-contact-l",
+   "chapterId": "prek-self-ch5",
+   "stage": 5,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-contact-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Sing your phone number. Practice full name, parents' names and calling emergency services on a toy phone.",
+      "materials": "Toy phone",
+      "checklist": [
+       "Says full name and a parent's name",
+       "Knows when to call for help",
+       "Says your number"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-self-safety",
+   "title": "Follows basic safety rules",
+   "icon": "🚸",
+   "requires": [],
+   "lessonId": "prek-self-safety-l",
+   "chapterId": "prek-self-ch5",
+   "stage": 5,
+   "course": "prek-self",
+   "blocks": [
+    {
+     "id": "prek-self-safety-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Practice at real places: stop at the curb, hold hands in parking lots. Talk about safe and unsafe touch, and that their body is theirs to say no about.",
+      "materials": "Walks outside",
+      "checklist": [
+       "Stops at the curb",
+       "Knows to tell a trusted adult if something feels wrong"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-run",
+   "title": "Runs and stops",
+   "icon": "🏃",
+   "requires": [],
+   "lessonId": "prek-move-run-l",
+   "chapterId": "prek-move-ch3",
+   "stage": 3,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-run-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Play red light, green light.",
+      "materials": "Open space",
+      "checklist": [
+       "Runs without falling often",
+       "Stops on the signal"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-jump",
+   "title": "Jumps with both feet",
+   "icon": "🐸",
+   "requires": [],
+   "lessonId": "prek-move-jump-l",
+   "chapterId": "prek-move-ch3",
+   "stage": 3,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-jump-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Jump over a line of tape and off a low step like a frog.\nSafety: soft landing, low height.",
+      "materials": "Tape, low step",
+      "checklist": [
+       "Takes off and lands with both feet"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-kick",
+   "title": "Throws and kicks a ball",
+   "icon": "⚽",
+   "requires": [],
+   "lessonId": "prek-move-kick-l",
+   "chapterId": "prek-move-ch3",
+   "stage": 3,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-kick-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Roll, throw and kick a big soft ball to you or into a basket.",
+      "materials": "Soft ball, basket",
+      "checklist": [
+       "Throws overhand",
+       "Kicks a still ball"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-stairs",
+   "title": "Climbs stairs and playgrounds",
+   "icon": "🪜",
+   "requires": [
+    "prek-move-jump"
+   ],
+   "lessonId": "prek-move-stairs-l",
+   "chapterId": "prek-move-ch4",
+   "stage": 4,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-stairs-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Visit a playground often. Count steps as you climb.\nSafety: stay within reach.",
+      "materials": "Stairs, playground",
+      "checklist": [
+       "Climbs stairs alternating feet",
+       "Climbs a small ladder"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-balance",
+   "title": "Balances on one foot",
+   "icon": "🦩",
+   "requires": [
+    "prek-move-run"
+   ],
+   "lessonId": "prek-move-balance-l",
+   "chapterId": "prek-move-ch4",
+   "stage": 4,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-balance-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Be flamingos. Walk a line of tape heel to toe.",
+      "materials": "Tape",
+      "checklist": [
+       "Stands on one foot for 5 seconds"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-catch",
+   "title": "Catches a big ball",
+   "icon": "🏐",
+   "requires": [
+    "prek-move-kick"
+   ],
+   "lessonId": "prek-move-catch-l",
+   "chapterId": "prek-move-ch4",
+   "stage": 4,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-catch-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Stand close and throw gently to their chest, then step back bit by bit.",
+      "materials": "Large soft ball",
+      "checklist": [
+       "Catches with arms or hands most times"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-hop",
+   "title": "Hops and gallops",
+   "icon": "🐇",
+   "requires": [
+    "prek-move-balance"
+   ],
+   "lessonId": "prek-move-hop-l",
+   "chapterId": "prek-move-ch5",
+   "stage": 5,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-hop-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Hopscotch with chalk. Gallop like horses.",
+      "materials": "Chalk",
+      "checklist": [
+       "Hops 5 times on one foot",
+       "Gallops smoothly"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-move-skills",
+   "title": "Pedals or pumps a swing",
+   "icon": "🚲",
+   "requires": [
+    "prek-move-stairs"
+   ],
+   "lessonId": "prek-move-skills-l",
+   "chapterId": "prek-move-ch5",
+   "stage": 5,
+   "course": "prek-move",
+   "blocks": [
+    {
+     "id": "prek-move-skills-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Practice on a trike or bike, or teach 'legs out, legs back' on a swing.\nSafety: helmet for anything with wheels.",
+      "materials": "Trike or bike, helmet",
+      "checklist": [
+       "Pedals and steers, or keeps a swing going"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-paint",
+   "title": "Explores paint and materials",
+   "icon": "🖌️",
+   "requires": [],
+   "lessonId": "prek-create-paint-l",
+   "chapterId": "prek-create-ch3",
+   "stage": 3,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-paint-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Finger paint, stamp with vegetables, glue leaves. Enjoy the process, not the result.",
+      "materials": "Washable paint, paper, glue",
+      "checklist": [
+       "Tries new materials",
+       "Keeps at it for a while"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-music",
+   "title": "Moves to music",
+   "icon": "🥁",
+   "requires": [],
+   "lessonId": "prek-create-music-l",
+   "chapterId": "prek-create-ch3",
+   "stage": 3,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-music-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Dance and freeze. Bang pot drums loud and soft, fast and slow.",
+      "materials": "Music, pots, spoons",
+      "checklist": [
+       "Moves to the beat sometimes",
+       "Stops with the music"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-pretend",
+   "title": "Plays pretend",
+   "icon": "🫖",
+   "requires": [],
+   "lessonId": "prek-create-pretend-l",
+   "chapterId": "prek-create-ch3",
+   "stage": 3,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-pretend-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Have a tea party or feed a doll. Follow their lead.",
+      "materials": "Toy dishes, dolls, boxes",
+      "checklist": [
+       "Uses one thing as another, such as a block phone"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-build",
+   "title": "Builds with a plan",
+   "icon": "🧱",
+   "requires": [
+    "prek-create-pretend"
+   ],
+   "lessonId": "prek-create-build-l",
+   "chapterId": "prek-create-ch4",
+   "stage": 4,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-build-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "'What will you make?' Then build with blocks or boxes and photograph it.",
+      "materials": "Blocks, cardboard boxes",
+      "checklist": [
+       "Says what they're building",
+       "Sticks with it"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-role",
+   "title": "Takes on a role",
+   "icon": "🦸",
+   "requires": [
+    "prek-create-pretend"
+   ],
+   "lessonId": "prek-create-role-l",
+   "chapterId": "prek-create-ch4",
+   "stage": 4,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-role-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Play shop, doctor or bus driver with simple props. Swap roles.",
+      "materials": "Dress-up bits",
+      "checklist": [
+       "Stays in character",
+       "Plays along with another person's idea"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-rhythm",
+   "title": "Copies a rhythm",
+   "icon": "🪘",
+   "requires": [
+    "prek-create-music"
+   ],
+   "lessonId": "prek-create-rhythm-l",
+   "chapterId": "prek-create-ch4",
+   "stage": 4,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-rhythm-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Clap a short pattern for them to echo, then let them lead.",
+      "materials": "Nothing",
+      "checklist": [
+       "Echoes a 3-4 beat clap"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-create",
+   "title": "Makes something and tells about it",
+   "icon": "🏰",
+   "requires": [
+    "prek-create-paint"
+   ],
+   "lessonId": "prek-create-create-l",
+   "chapterId": "prek-create-ch5",
+   "stage": 5,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-create-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Offer a box of scraps: 'Make anything.' Then host an art show where they explain it.",
+      "materials": "Scraps, tape, glue",
+      "checklist": [
+       "Plans and finishes a piece",
+       "Explains their choices"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prek-create-perform",
+   "title": "Sings or acts for others",
+   "icon": "🎤",
+   "requires": [
+    "prek-create-music",
+    "prek-create-role"
+   ],
+   "lessonId": "prek-create-perform-l",
+   "chapterId": "prek-create-ch5",
+   "stage": 5,
+   "course": "prek-create",
+   "blocks": [
+    {
+     "id": "prek-create-perform-b",
+     "type": "offlineTask",
+     "typeVersion": 1,
+     "required": true,
+     "points": 0,
+     "data": {
+      "instructions": "Put on a short family show with a song or story. Clap for effort. Never force it.",
+      "materials": "Nothing",
+      "checklist": [
+       "Joins in a performance",
+       "Remembers most of a song"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

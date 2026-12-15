@@ -1,0 +1,312 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "educate-pe",
+  "title": "PE",
+  "summary": "PE for ages 3 to 5 so far: balance, strength and coordination. Play outside daily.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "pe",
+    "title": "PE"
+  },
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-move",
+      "title": "Moving my body",
+      "summary": "Balance, strength and coordination. Play outside daily.",
+      "icon": "🤸",
+      "color": "#e8a317",
+      "chapters": [
+        "prek-move-ch3",
+        "prek-move-ch4",
+        "prek-move-ch5"
+      ],
+      "ongoing": true
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-move-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-move-run-l",
+        "prek-move-jump-l",
+        "prek-move-kick-l"
+      ]
+    },
+    {
+      "id": "prek-move-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-move-stairs-l",
+        "prek-move-balance-l",
+        "prek-move-catch-l"
+      ]
+    },
+    {
+      "id": "prek-move-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-move-hop-l",
+        "prek-move-skills-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-move-run-l",
+      "title": "Runs and stops",
+      "teaches": [
+        "prek-move-run"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-run-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Play red light, green light.",
+            "materials": "Open space",
+            "checklist": [
+              "Runs without falling often",
+              "Stops on the signal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-jump-l",
+      "title": "Jumps with both feet",
+      "teaches": [
+        "prek-move-jump"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-jump-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Jump over a line of tape and off a low step like a frog.\nSafety: soft landing, low height.",
+            "materials": "Tape, low step",
+            "checklist": [
+              "Takes off and lands with both feet"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-kick-l",
+      "title": "Throws and kicks a ball",
+      "teaches": [
+        "prek-move-kick"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-kick-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Roll, throw and kick a big soft ball to you or into a basket.",
+            "materials": "Soft ball, basket",
+            "checklist": [
+              "Throws overhand",
+              "Kicks a still ball"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-stairs-l",
+      "title": "Climbs stairs and playgrounds",
+      "teaches": [
+        "prek-move-stairs"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-stairs-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Visit a playground often. Count steps as you climb.\nSafety: stay within reach.",
+            "materials": "Stairs, playground",
+            "checklist": [
+              "Climbs stairs alternating feet",
+              "Climbs a small ladder"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-balance-l",
+      "title": "Balances on one foot",
+      "teaches": [
+        "prek-move-balance"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-balance-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Be flamingos. Walk a line of tape heel to toe.",
+            "materials": "Tape",
+            "checklist": [
+              "Stands on one foot for 5 seconds"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-catch-l",
+      "title": "Catches a big ball",
+      "teaches": [
+        "prek-move-catch"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-catch-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Stand close and throw gently to their chest, then step back bit by bit.",
+            "materials": "Large soft ball",
+            "checklist": [
+              "Catches with arms or hands most times"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-hop-l",
+      "title": "Hops and gallops",
+      "teaches": [
+        "prek-move-hop"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-hop-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Hopscotch with chalk. Gallop like horses.",
+            "materials": "Chalk",
+            "checklist": [
+              "Hops 5 times on one foot",
+              "Gallops smoothly"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-move-skills-l",
+      "title": "Pedals or pumps a swing",
+      "teaches": [
+        "prek-move-skills"
+      ],
+      "blocks": [
+        {
+          "id": "prek-move-skills-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Practice on a trike or bike, or teach 'legs out, legs back' on a swing.\nSafety: helmet for anything with wheels.",
+            "materials": "Trike or bike, helmet",
+            "checklist": [
+              "Pedals and steers, or keeps a swing going"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-move-run",
+      "title": "Runs and stops",
+      "icon": "🏃",
+      "requires": []
+    },
+    {
+      "id": "prek-move-jump",
+      "title": "Jumps with both feet",
+      "icon": "🐸",
+      "requires": []
+    },
+    {
+      "id": "prek-move-kick",
+      "title": "Throws and kicks a ball",
+      "icon": "⚽",
+      "requires": []
+    },
+    {
+      "id": "prek-move-stairs",
+      "title": "Climbs stairs and playgrounds",
+      "icon": "🪜",
+      "requires": [
+        "prek-move-jump"
+      ]
+    },
+    {
+      "id": "prek-move-balance",
+      "title": "Balances on one foot",
+      "icon": "🦩",
+      "requires": [
+        "prek-move-run"
+      ]
+    },
+    {
+      "id": "prek-move-catch",
+      "title": "Catches a big ball",
+      "icon": "🏐",
+      "requires": [
+        "prek-move-kick"
+      ]
+    },
+    {
+      "id": "prek-move-hop",
+      "title": "Hops and gallops",
+      "icon": "🐇",
+      "requires": [
+        "prek-move-balance"
+      ]
+    },
+    {
+      "id": "prek-move-skills",
+      "title": "Pedals or pumps a swing",
+      "icon": "🚲",
+      "requires": [
+        "prek-move-stairs"
+      ]
+    }
+  ]
+}

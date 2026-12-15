@@ -3,8 +3,9 @@ import { h, type Child } from "../ui/dom.ts";
 import { burst } from "../ui/fx.ts";
 import * as M from "../models.ts";
 import { createLlmRegistry } from "../ai/llm.ts";
-import { preK } from "./prek.ts";
+import { preK } from "./builtin.ts";
 import { areaForecast } from "./forecast-view.ts";
+import { extractSubject, replaceSubject, subjectsIn, subjectStart } from "./subjects.ts";
 import {
   addArea, hasActivity, emptyCurriculum, makesLoop, finish, mark, newActivity, parseCurriculum, places, removeSkill,
   safeColor, saveSkill, statusOf, STAGE_LIST, STAGE_TITLE,
@@ -207,6 +208,40 @@ function editSkill(doc: CurriculumDoc, place: SkillPlace | null, courseId?: stri
 
 // ---- Curriculum files ----
 
+/** The subjects in a curriculum: take one out as a file, or put a subject file in (replacing that subject). */
+function subjectsModal(doc: CurriculumDoc): void {
+  modal("Subjects", (body, close) => {
+    const list = subjectsIn(doc);
+    body.append(h("p", { class: "muted" }, "Each subject is a file of its own. Export one to share or edit it, or add a subject file to replace that subject here. Skills you already marked are kept when a file keeps their ids."));
+    if (list.length) {
+      body.append(h("div", { class: "subject-list" }, list.map((s) => h("div", { class: "subject-row" },
+        h("span", null, h("b", null, s.title), h("span", { class: "muted" }, " · " + s.skills + " skills")),
+        h("button", { class: "btn sm ghost", onclick: () => download(s.slug + ".json", extractSubject(doc, s.slug)) }, "Export")))));
+    } else {
+      body.append(h("div", { class: "empty" }, "This curriculum has no subjects of its own. You can still add a subject file."));
+    }
+    body.append(actions(
+      h("button", { class: "btn", onclick: () => pickJson((raw) => {
+        const incoming = parseCurriculum(raw);
+        const subject = incoming.subject;
+        if (!subject) throw new Error("That file is not a subject file. Use Import to add it as its own curriculum.");
+        const had = subjectsIn(doc).find((s) => s.slug === subject.slug);
+        const msg = had
+          ? `Replace ${had.title} (${had.skills} skills) with "${subject.title}" from the file (${incoming.skills.length} skills)?`
+          : `Add the subject "${subject.title}" (${incoming.skills.length} skills) to this curriculum?`;
+        if (!confirm(msg)) return;
+        const next = structuredClone(doc);
+        replaceSubject(next, incoming);
+        parseCurriculum(next);
+        close();
+        save(next);
+        toast("Subject updated");
+      }) }, "Add or replace from a file…"),
+      h("button", { class: "btn ghost", onclick: close }, "Close"),
+    ));
+  });
+}
+
 function nameModal(heading: string, label: string, start: string, done: (value: string) => void): void {
   modal(heading, (body, close) => {
     const input = h("input", { value: start, maxlength: 80 });
@@ -310,6 +345,7 @@ function manageBar(doc: CurriculumDoc | null, all: CurriculumDoc[], kids: Kid[])
       h("button", { class: "btn sm ghost", onclick: () => add(all.some((c) => c.id === preK().id) ? { ...preK(), id: M.uid(), title: preK().title + " (fresh copy)" } : preK()) }, "Built-in Pre-K"),
       doc ? h("button", { class: "btn sm ghost", onclick: () => nameModal("Duplicate", "Name of the copy", doc.title + " copy", (name) => add({ ...structuredClone(doc), id: M.uid(), title: name })) }, "Duplicate") : null,
       doc ? h("button", { class: "btn sm ghost", onclick: () => nameModal("Rename", "Name", doc.title, (name) => { doc.title = name; save(doc); }) }, "Rename") : null,
+      doc ? h("button", { class: "btn sm ghost", onclick: () => subjectsModal(doc) }, "Subjects") : null,
       doc ? h("button", { class: "btn sm ghost", onclick: () => download(`${M.slugify(doc.title)}.curriculum.json`, doc) }, "Export") : null,
       doc ? h("button", { class: "btn sm danger", onclick: () => {
         const using = [
@@ -361,16 +397,17 @@ export function curriculumView(): Child[] {
   };
 
   const areas = h("div", { class: "areas" },
-    doc.courses.map((c) => {
+    doc.courses.flatMap((c, i) => {
       const mine = all.filter((p) => p.course.id === c.id);
       const target = editorRoute(doc.id, c.id);
-      return h("a", { class: "area" + (c.id === course?.id ? " on" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: linkClick(target, { scroll: false }) },
+      const head = subjectStart(doc, i);
+      return [head ? h("h3", { class: "subject-head" }, head) : null, h("a", { class: "area" + (c.id === course?.id ? " on" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: linkClick(target, { scroll: false }) },
         h("span", { class: "area-icon" }, c.icon),
         h("span", null, c.title),
         h("span", { class: "per-week", title: "Scheduled lessons a week", "aria-label": `${c.days?.length ?? 0} scheduled a week` }, `(${c.days?.length ?? 0})`),
         h("span", { class: "muted" }, kid ? `${got(mine)}/${mine.length}` : String(mine.length)),
         kid && mine.length ? h("i", { style: `width:${(got(mine) / mine.length) * 100}%` }) : null,
-      );
+      )];
     }),
     h("button", { class: "area add", onclick: () => areaModal(doc) }, "+ Area"),
   );

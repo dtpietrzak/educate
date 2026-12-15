@@ -1,0 +1,378 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "educate-science",
+  "title": "Science",
+  "summary": "Science for ages 3 to 5 so far: looking closely, wondering and finding out.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "science",
+    "title": "Science"
+  },
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-world",
+      "title": "Science & the world",
+      "summary": "Looking closely, wondering and finding out.",
+      "icon": "🔬",
+      "color": "#5fad56",
+      "chapters": [
+        "prek-world-ch3",
+        "prek-world-ch4",
+        "prek-world-ch5"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-world-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-world-senses-l",
+        "prek-world-animals-l",
+        "prek-world-body-l"
+      ]
+    },
+    {
+      "id": "prek-world-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-world-weather-l",
+        "prek-world-daynight-l",
+        "prek-world-grow-l"
+      ]
+    },
+    {
+      "id": "prek-world-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-world-living-l",
+        "prek-world-predict-l",
+        "prek-world-seasons-l",
+        "prek-world-home-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-world-senses-l",
+      "title": "Explores with their senses",
+      "teaches": [
+        "prek-world-senses"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-senses-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Smell, touch and listen on a walk. 'Is it rough or smooth? Loud or quiet?'\nSafety: no tasting unless you say so.",
+            "materials": "Outdoors or a tray of textures",
+            "checklist": [
+              "Describes something using a sense word"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-animals-l",
+      "title": "Knows common animals",
+      "teaches": [
+        "prek-world-animals"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-animals-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make animal sounds and moves. Match babies to grown-ups: puppy and dog, calf and cow.",
+            "materials": "Animal toys or pictures",
+            "checklist": [
+              "Names 10 animals",
+              "Knows some sounds"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-body-l",
+      "title": "Names parts of the body",
+      "teaches": [
+        "prek-world-body"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-body-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sing 'Head, shoulders, knees and toes', then stick a sticker on a named part.",
+            "materials": "Stickers",
+            "checklist": [
+              "Points to and names 8 or more parts"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-weather-l",
+      "title": "Talks about weather",
+      "teaches": [
+        "prek-world-weather"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-weather-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Look out each morning, draw the weather on a calendar and choose clothes to match.",
+            "materials": "Paper calendar, crayons",
+            "checklist": [
+              "Describes today's weather",
+              "Picks suitable clothes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-daynight-l",
+      "title": "Knows day and night routines",
+      "teaches": [
+        "prek-world-daynight"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-daynight-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Draw the day in pictures: wake, eat, play, sleep. Watch for the moon.",
+            "materials": "Picture cards",
+            "checklist": [
+              "Puts morning, afternoon and night activities in order"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-grow-l",
+      "title": "Watches something grow",
+      "teaches": [
+        "prek-world-grow"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-grow-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Plant beans in a clear cup with damp paper towel. Look every day and draw changes.\nSafety: dry beans are a choking risk.",
+            "materials": "Beans, clear cup, paper towel",
+            "checklist": [
+              "Says plants need water and light",
+              "Notices changes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-living-l",
+      "title": "Sorts living and not living",
+      "teaches": [
+        "prek-world-living"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-living-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Collect or photograph things on a walk and sort them. 'Does it grow? Does it eat or drink?'",
+            "materials": "A basket or camera",
+            "checklist": [
+              "Sorts most correctly and says why"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-predict-l",
+      "title": "Guesses, then tests",
+      "teaches": [
+        "prek-world-predict"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-predict-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sink or float: guess first, then try each thing. Ask 'Were you right? What happened?'\nSafety: never leave water unattended.",
+            "materials": "Tub of water, household things",
+            "checklist": [
+              "Makes a guess before testing",
+              "Says what actually happened"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-seasons-l",
+      "title": "Notices seasons changing",
+      "teaches": [
+        "prek-world-seasons"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-seasons-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Adopt a tree. Visit monthly, draw it and compare the drawings.",
+            "materials": "Paper, crayons",
+            "checklist": [
+              "Names the seasons",
+              "Describes one change for each"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-world-home-l",
+      "title": "Knows their place and people",
+      "teaches": [
+        "prek-world-home"
+      ],
+      "blocks": [
+        {
+          "id": "prek-world-home-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Draw a map of your home, then your street. Talk about who helps: doctors, firefighters, mail carriers.",
+            "materials": "Paper, crayons",
+            "checklist": [
+              "Names their town",
+              "Says what some helpers do"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-world-senses",
+      "title": "Explores with their senses",
+      "icon": "👃",
+      "requires": []
+    },
+    {
+      "id": "prek-world-animals",
+      "title": "Knows common animals",
+      "icon": "🐄",
+      "requires": []
+    },
+    {
+      "id": "prek-world-body",
+      "title": "Names parts of the body",
+      "icon": "🦵",
+      "requires": []
+    },
+    {
+      "id": "prek-world-weather",
+      "title": "Talks about weather",
+      "icon": "⛅",
+      "requires": [
+        "prek-world-senses"
+      ]
+    },
+    {
+      "id": "prek-world-daynight",
+      "title": "Knows day and night routines",
+      "icon": "🌙",
+      "requires": [
+        "prek-world-senses"
+      ]
+    },
+    {
+      "id": "prek-world-grow",
+      "title": "Watches something grow",
+      "icon": "🌱",
+      "requires": [
+        "prek-world-senses"
+      ]
+    },
+    {
+      "id": "prek-world-living",
+      "title": "Sorts living and not living",
+      "icon": "🐛",
+      "requires": [
+        "prek-world-grow",
+        "prek-world-animals"
+      ]
+    },
+    {
+      "id": "prek-world-predict",
+      "title": "Guesses, then tests",
+      "icon": "🛁",
+      "requires": [
+        "prek-world-senses"
+      ]
+    },
+    {
+      "id": "prek-world-seasons",
+      "title": "Notices seasons changing",
+      "icon": "🍂",
+      "requires": [
+        "prek-world-weather"
+      ]
+    },
+    {
+      "id": "prek-world-home",
+      "title": "Knows their place and people",
+      "icon": "🗺️",
+      "requires": [
+        "prek-world-daynight"
+      ]
+    }
+  ]
+}

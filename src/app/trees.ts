@@ -4,6 +4,7 @@ import { hasActivity, layoutTree, places, safeColor, stageFor, statusOf, STAGE_L
 import { openSkill } from "./curriculum.ts";
 import { currentKid, state, store } from "./ui.ts";
 import { href, linkClick, navigate } from "./router.ts";
+import { subjectStart } from "./subjects.ts";
 
 const W = 112, H = 104, GAP_X = 12, GAP_Y = 34, LABEL = 40, PAD = 12, GROUND = 64;
 /** The app has no levels past age 5 yet. */
@@ -139,15 +140,16 @@ export function treesView(): Child[] {
     out.push(h("div", { class: "deep galaxy" },
       h("h2", null, kid ? `🌌 ${kid.name}'s galaxy` : "🌌 The galaxy"),
       h("p", { class: "muted" }, kid ? `⭐ ${got(all)} of ${all.length} skills learned. Pick a planet to explore.` : "Pick a planet to explore."),
-      h("div", { class: "areas" }, doc.courses.map((c) => {
+      h("div", { class: "areas" }, doc.courses.flatMap((c, i) => {
         const mine = all.filter((p) => p.course.id === c.id);
         const done = !!kid && mine.length > 0 && got(mine) === mine.length;
         const target = treeRoute(c.id);
-        return h("a", { class: "area" + (done ? " done" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
+        const head = subjectStart(doc, i);
+        return [head ? h("h3", { class: "subject-head" }, head) : null, h("a", { class: "area" + (done ? " done" : ""), href: href(target), style: "--area:" + safeColor(c.color), onclick: (e: MouseEvent) => { scrolled = null; linkClick(target)(e); } },
           // The ring round the planet fills as its skills are learned.
           h("span", { class: "orbit", style: `--p:${percent(mine)}%` }, h("span", { class: "area-icon" }, c.icon)),
           h("span", null, c.title),
-          h("span", { class: "muted" }, mine.some(hasActivity) ? (done ? "⭐ " : "") + count(mine) : "Coming soon"));
+          h("span", { class: "muted" }, mine.some(hasActivity) ? (done ? "⭐ " : "") + count(mine) : "Coming soon"))];
       }),
         h("div", { class: "area soon" }, h("span", { class: "orbit" }, h("span", { class: "area-icon" }, "🚧")), h("span", null, "More subjects"), h("span", { class: "muted" }, "Coming soon")))));
     if (!doc.courses.length) out.push(h("div", { class: "empty" }, "This curriculum is empty. Add an area in the Editor."));

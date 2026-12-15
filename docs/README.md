@@ -8,7 +8,7 @@ likely to change how people learn. These notes are one attempt to think that thr
 
 ## Status
 
-**Proposed.** Except for storage plug-ins, none of this is built. The current app does not follow it, and there is no
+**Proposed.** Except for storage plug-ins and the one-file-per-subject [built-in curriculum](https://github.com/dtpietrzak/educate/blob/master/curriculum/README.md), none of this is built. The current app does not follow it, and there is no
 requirement to stay compatible with the current app's data.
 
 | File | Covers |

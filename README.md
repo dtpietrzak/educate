@@ -19,7 +19,8 @@ devices through storage you own.
   each level is likely to be finished.
 - **Editor.** Change any area, skill or activity. Create, duplicate, import and export curriculums, and
   give an area set lesson days.
-- **Built-in Pre-K curriculum.** Ten areas, from talking and listening to moving and creating. It was
+- **Built-in Pre-K curriculum.** 102 skills across seven subjects (math, reading & writing, science, social
+  studies, art, music and PE), one file per subject in [`curriculum/`](curriculum/README.md). It was
   drafted by AI and has **not been reviewed by an early-childhood educator**.
 - **AI suggestions (optional).** "Suggest an activity" uses an OpenAI-compatible service, Google Gemini
   or Anthropic Claude with your own key. It sends the skill and an approximate age, never a child's
@@ -78,16 +79,21 @@ can require other skills. The types are in [`src/app/model.ts`](src/app/model.ts
 
 To make one, export an existing curriculum from the Editor, change it and import it.
 
+The built-in curriculum is one such file per subject in [`curriculum/`](curriculum/README.md): swap, edit
+or add a single subject without touching the others. That README covers the format, stages, how
+prerequisites work across subjects, and how to contribute.
+
 ## Project layout
 
 | Path | Holds |
 |---|---|
-| `src/app/` | The app: screens, data rules, sync and the built-in curriculum |
+| `src/app/` | The app: screens, data rules and sync |
+| `curriculum/` | The built-in curriculum, one JSON file per subject |
 | `src/app/backends/` | Storage plug-ins |
 | `src/ai/` | AI providers |
 | `src/ui/` | Shared DOM helpers and effects |
 | `src/docs/`, `docs/` | The `/docs/` page and the notes it shows |
-| `test/` | Tests |
+| `test/` | Tests, including checks on the curriculum files |
 
 ## Design docs
 

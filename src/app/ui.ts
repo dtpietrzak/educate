@@ -3,7 +3,7 @@ import { h, s } from "../ui/dom.ts";
 import { createStore, emptyData } from "./store.ts";
 import { createBackends, type Backend } from "./backends/index.ts";
 import { adopt, sync } from "./sync.ts";
-import { preK } from "./prek.ts";
+import { preK } from "./builtin.ts";
 import { safeColor, type Kid, type Stage } from "./model.ts";
 import type { Route } from "./router.ts";
 

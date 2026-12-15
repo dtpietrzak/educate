@@ -1,0 +1,728 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "educate-social-studies",
+  "title": "Social studies",
+  "summary": "Social studies for ages 3 to 5 so far: feelings, friends, getting along and looking after yourself.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "social-studies",
+    "title": "Social studies"
+  },
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-heart",
+      "title": "Feelings & friends",
+      "summary": "Knowing feelings, calming down and getting along.",
+      "icon": "💛",
+      "color": "#c75fa3",
+      "chapters": [
+        "prek-heart-ch3",
+        "prek-heart-ch4",
+        "prek-heart-ch5"
+      ]
+    },
+    {
+      "id": "prek-self",
+      "title": "Looking after myself",
+      "summary": "Everyday independence and staying safe.",
+      "icon": "🧦",
+      "color": "#8a6d5a",
+      "chapters": [
+        "prek-self-ch3",
+        "prek-self-ch4",
+        "prek-self-ch5"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-heart-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-heart-feel-l",
+        "prek-heart-comfort-l",
+        "prek-heart-separate-l",
+        "prek-heart-turns-l"
+      ]
+    },
+    {
+      "id": "prek-heart-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-heart-calm-l",
+        "prek-heart-share-l",
+        "prek-heart-words-l"
+      ]
+    },
+    {
+      "id": "prek-heart-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-heart-empathy-l",
+        "prek-heart-rules-l",
+        "prek-heart-solve-l"
+      ]
+    },
+    {
+      "id": "prek-self-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-self-cup-l",
+        "prek-self-wash-l",
+        "prek-self-undress-l",
+        "prek-self-tidy-l"
+      ]
+    },
+    {
+      "id": "prek-self-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-self-toilet-l",
+        "prek-self-dress-l",
+        "prek-self-teeth-l"
+      ]
+    },
+    {
+      "id": "prek-self-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-self-fasten-l",
+        "prek-self-contact-l",
+        "prek-self-safety-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-heart-feel-l",
+      "title": "Names happy, sad and mad",
+      "teaches": [
+        "prek-heart-feel"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-feel-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make faces in a mirror. Name feelings as they happen: 'You look mad that we stopped.'",
+            "materials": "Mirror",
+            "checklist": [
+              "Labels happy, sad and mad in self or others"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-comfort-l",
+      "title": "Accepts comfort when upset",
+      "teaches": [
+        "prek-heart-comfort"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-comfort-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make a calm corner together with a soft toy and blanket. Sit with them; don't send them there as punishment.",
+            "materials": "Cushion, soft toy",
+            "checklist": [
+              "Lets you help them settle",
+              "Uses a comfort item"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-separate-l",
+      "title": "Says goodbye and copes",
+      "teaches": [
+        "prek-heart-separate"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-separate-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Practice short, cheerful goodbyes with a promise you keep: 'Back after your snack.'",
+            "materials": "Nothing",
+            "checklist": [
+              "Settles within a few minutes",
+              "Trusts you'll return"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-turns-l",
+      "title": "Takes short turns",
+      "teaches": [
+        "prek-heart-turns"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-turns-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Roll a ball: 'My turn, your turn.' Then add a second child or toy.",
+            "materials": "A ball",
+            "checklist": [
+              "Waits for one turn without grabbing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-calm-l",
+      "title": "Uses a way to calm down",
+      "teaches": [
+        "prek-heart-calm"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-calm-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Practice 'balloon breaths' when calm: smell the flower, blow the candle. Use it together when upset.",
+            "materials": "Nothing",
+            "checklist": [
+              "Takes calming breaths with a reminder",
+              "Comes back to play"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-share-l",
+      "title": "Shares and waits",
+      "teaches": [
+        "prek-heart-share"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-share-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Use a sand timer for popular toys. Bake and hand out pieces.",
+            "materials": "A sand timer",
+            "checklist": [
+              "Hands over a toy when the time is up",
+              "Offers to share sometimes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-words-l",
+      "title": "Uses words instead of hitting",
+      "teaches": [
+        "prek-heart-words"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-words-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Act out with toys: two bears want one car. Practice 'Stop, I'm using it' and 'Can I have a turn?'",
+            "materials": "Two soft toys",
+            "checklist": [
+              "Uses words in a real disagreement",
+              "Asks an adult for help"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-empathy-l",
+      "title": "Notices how others feel",
+      "teaches": [
+        "prek-heart-empathy"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-empathy-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "While reading, ask 'How do they feel? What could help?' Make a get-well card for someone.",
+            "materials": "Books, paper",
+            "checklist": [
+              "Guesses another's feeling",
+              "Offers help or comfort"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-rules-l",
+      "title": "Follows group rules",
+      "teaches": [
+        "prek-heart-rules"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-rules-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Make 3 family rules with pictures together. Play a simple board game that has rules.",
+            "materials": "Paper, a simple game",
+            "checklist": [
+              "Follows the rules with few reminders",
+              "Copes with losing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-heart-solve-l",
+      "title": "Solves small problems with friends",
+      "teaches": [
+        "prek-heart-solve"
+      ],
+      "blocks": [
+        {
+          "id": "prek-heart-solve-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "When a squabble happens: name the problem, think of two ideas, pick one and try it.",
+            "materials": "Nothing",
+            "checklist": [
+              "Suggests a fair idea",
+              "Tries it"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-cup-l",
+      "title": "Drinks from a cup and uses a spoon",
+      "teaches": [
+        "prek-self-cup"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-cup-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Let them pour from a tiny jug and scoop at meals. Expect spills and have a cloth ready.",
+            "materials": "Small cup, spoon, cloth",
+            "checklist": [
+              "Drinks and scoops with little spilling"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-wash-l",
+      "title": "Washes and dries hands",
+      "teaches": [
+        "prek-self-wash"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-wash-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sing while soaping: backs, between fingers, thumbs. Put a step stool at the sink.\nSafety: check water temperature.",
+            "materials": "Soap, stool, towel",
+            "checklist": [
+              "Washes all over and dries without much help"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-undress-l",
+      "title": "Takes off clothes and shoes",
+      "teaches": [
+        "prek-self-undress"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-undress-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Race to take off socks and coat. Show one step at a time.",
+            "materials": "Loose clothes",
+            "checklist": [
+              "Removes shoes, socks and coat"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-tidy-l",
+      "title": "Helps tidy up",
+      "teaches": [
+        "prek-self-tidy"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-tidy-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Picture labels on bins. Sing a clean-up song and do it together.",
+            "materials": "Bins and labels",
+            "checklist": [
+              "Puts several things where they belong when asked"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-toilet-l",
+      "title": "Uses the toilet",
+      "teaches": [
+        "prek-self-toilet"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-toilet-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Follow your child's readiness, keep it calm and never shame accidents. Teach wiping and washing after. Some children are ready earlier or later.",
+            "materials": "Child seat or potty",
+            "checklist": [
+              "Goes in time during the day",
+              "Wipes and washes with reminders"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-dress-l",
+      "title": "Dresses with little help",
+      "teaches": [
+        "prek-self-dress"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-dress-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Lay clothes out the right way round. Offer two choices. Flip-the-coat trick for jackets.",
+            "materials": "Easy clothes",
+            "checklist": [
+              "Puts on shirt, pants and shoes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-teeth-l",
+      "title": "Brushes teeth with help",
+      "teaches": [
+        "prek-self-teeth"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-teeth-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Brush together for two minutes with a song. They go first, you finish.",
+            "materials": "Toothbrush, toothpaste",
+            "checklist": [
+              "Brushes all areas with coaching"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-fasten-l",
+      "title": "Manages zippers and buttons",
+      "teaches": [
+        "prek-self-fasten"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-fasten-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Practice on a coat laid on the table, big buttons first.",
+            "materials": "Coat, shirt with large buttons",
+            "checklist": [
+              "Zips a coat once started",
+              "Does large buttons"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-contact-l",
+      "title": "Knows names and how to get help",
+      "teaches": [
+        "prek-self-contact"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-contact-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Sing your phone number. Practice full name, parents' names and calling emergency services on a toy phone.",
+            "materials": "Toy phone",
+            "checklist": [
+              "Says full name and a parent's name",
+              "Knows when to call for help",
+              "Says your number"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-self-safety-l",
+      "title": "Follows basic safety rules",
+      "teaches": [
+        "prek-self-safety"
+      ],
+      "blocks": [
+        {
+          "id": "prek-self-safety-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Practice at real places: stop at the curb, hold hands in parking lots. Talk about safe and unsafe touch, and that their body is theirs to say no about.",
+            "materials": "Walks outside",
+            "checklist": [
+              "Stops at the curb",
+              "Knows to tell a trusted adult if something feels wrong"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-heart-feel",
+      "title": "Names happy, sad and mad",
+      "icon": "😊",
+      "requires": []
+    },
+    {
+      "id": "prek-heart-comfort",
+      "title": "Accepts comfort when upset",
+      "icon": "🤗",
+      "requires": []
+    },
+    {
+      "id": "prek-heart-separate",
+      "title": "Says goodbye and copes",
+      "icon": "👋",
+      "requires": []
+    },
+    {
+      "id": "prek-heart-turns",
+      "title": "Takes short turns",
+      "icon": "🔄",
+      "requires": []
+    },
+    {
+      "id": "prek-heart-calm",
+      "title": "Uses a way to calm down",
+      "icon": "🎈",
+      "requires": [
+        "prek-heart-comfort",
+        "prek-heart-feel"
+      ]
+    },
+    {
+      "id": "prek-heart-share",
+      "title": "Shares and waits",
+      "icon": "🤝",
+      "requires": [
+        "prek-heart-turns"
+      ]
+    },
+    {
+      "id": "prek-heart-words",
+      "title": "Uses words instead of hitting",
+      "icon": "🛑",
+      "requires": [
+        "prek-heart-feel",
+        "prek-heart-turns"
+      ]
+    },
+    {
+      "id": "prek-heart-empathy",
+      "title": "Notices how others feel",
+      "icon": "🫂",
+      "requires": [
+        "prek-heart-feel"
+      ]
+    },
+    {
+      "id": "prek-heart-rules",
+      "title": "Follows group rules",
+      "icon": "📋",
+      "requires": [
+        "prek-heart-share"
+      ]
+    },
+    {
+      "id": "prek-heart-solve",
+      "title": "Solves small problems with friends",
+      "icon": "💡",
+      "requires": [
+        "prek-heart-words",
+        "prek-heart-share"
+      ]
+    },
+    {
+      "id": "prek-self-cup",
+      "title": "Drinks from a cup and uses a spoon",
+      "icon": "🥤",
+      "requires": []
+    },
+    {
+      "id": "prek-self-wash",
+      "title": "Washes and dries hands",
+      "icon": "🧼",
+      "requires": []
+    },
+    {
+      "id": "prek-self-undress",
+      "title": "Takes off clothes and shoes",
+      "icon": "👕",
+      "requires": []
+    },
+    {
+      "id": "prek-self-tidy",
+      "title": "Helps tidy up",
+      "icon": "🧺",
+      "requires": []
+    },
+    {
+      "id": "prek-self-toilet",
+      "title": "Uses the toilet",
+      "icon": "🚽",
+      "requires": [
+        "prek-self-wash"
+      ]
+    },
+    {
+      "id": "prek-self-dress",
+      "title": "Dresses with little help",
+      "icon": "👖",
+      "requires": [
+        "prek-self-undress"
+      ]
+    },
+    {
+      "id": "prek-self-teeth",
+      "title": "Brushes teeth with help",
+      "icon": "🪥",
+      "requires": [
+        "prek-self-wash"
+      ]
+    },
+    {
+      "id": "prek-self-fasten",
+      "title": "Manages zippers and buttons",
+      "icon": "🤐",
+      "requires": [
+        "prek-self-dress"
+      ]
+    },
+    {
+      "id": "prek-self-contact",
+      "title": "Knows names and how to get help",
+      "icon": "📞",
+      "requires": [
+        "prek-world-home"
+      ]
+    },
+    {
+      "id": "prek-self-safety",
+      "title": "Follows basic safety rules",
+      "icon": "🚸",
+      "requires": []
+    }
+  ]
+}

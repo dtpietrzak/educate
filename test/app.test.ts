@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { preK } from "../src/app/prek.ts";
+import "./setup.ts";
+import { preK } from "../src/app/builtin.ts";
 import { forecast, trajectory, lessonsByWeek } from "../src/app/forecast.ts";
 import { addArea, emptyCurriculum, makesLoop, mark, choices, classroomDay, assess, finish, hasActivity, progressToGoal, layoutTree, weekPlan, parseCurriculum, places, removeSkill, saveSkill, newActivity, type Kid } from "../src/app/model.ts";
 import { createStore } from "../src/app/store.ts";

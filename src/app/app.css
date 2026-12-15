@@ -38,6 +38,10 @@ html { overflow-x: clip; }
 .area i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--area); }
 .area.add { align-items: center; justify-content: center; border-style: dashed; color: var(--muted); }
 .area-summary { margin: 4px 2px; }
+.subject-head { grid-column: 1 / -1; margin: 8px 2px 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.subject-head:first-child { margin-top: 0; }
+.subject-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.subject-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; }
 
 .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .areas[hidden], .stages[hidden], .results[hidden] { display: none; }

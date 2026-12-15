@@ -1,0 +1,154 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "educate-music",
+  "title": "Music",
+  "summary": "Music for ages 3 to 5 so far: moving to music, rhythm and performing.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "music",
+    "title": "Music"
+  },
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-music",
+      "title": "Music",
+      "summary": "Moving to music, keeping a beat and performing for others.",
+      "icon": "🎵",
+      "color": "#4a5fc1",
+      "chapters": [
+        "prek-music-ch3",
+        "prek-music-ch4",
+        "prek-music-ch5"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-music-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-create-music-l"
+      ]
+    },
+    {
+      "id": "prek-music-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-create-rhythm-l"
+      ]
+    },
+    {
+      "id": "prek-music-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-create-perform-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-create-music-l",
+      "title": "Moves to music",
+      "teaches": [
+        "prek-create-music"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-music-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Dance and freeze. Bang pot drums loud and soft, fast and slow.",
+            "materials": "Music, pots, spoons",
+            "checklist": [
+              "Moves to the beat sometimes",
+              "Stops with the music"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-rhythm-l",
+      "title": "Copies a rhythm",
+      "teaches": [
+        "prek-create-rhythm"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-rhythm-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Clap a short pattern for them to echo, then let them lead.",
+            "materials": "Nothing",
+            "checklist": [
+              "Echoes a 3-4 beat clap"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-perform-l",
+      "title": "Sings or acts for others",
+      "teaches": [
+        "prek-create-perform"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-perform-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Put on a short family show with a song or story. Clap for effort. Never force it.",
+            "materials": "Nothing",
+            "checklist": [
+              "Joins in a performance",
+              "Remembers most of a song"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-create-music",
+      "title": "Moves to music",
+      "icon": "🥁",
+      "requires": []
+    },
+    {
+      "id": "prek-create-rhythm",
+      "title": "Copies a rhythm",
+      "icon": "🪘",
+      "requires": [
+        "prek-create-music"
+      ]
+    },
+    {
+      "id": "prek-create-perform",
+      "title": "Sings or acts for others",
+      "icon": "🎤",
+      "requires": [
+        "prek-create-music",
+        "prek-create-role"
+      ]
+    }
+  ]
+}

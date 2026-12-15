@@ -1,0 +1,217 @@
+{
+  "format": "educate/curriculum",
+  "specVersion": 1,
+  "id": "educate-art",
+  "title": "Art",
+  "summary": "Art for ages 3 to 5 so far: making, building and pretend play.",
+  "license": "CC-BY-4.0",
+  "subject": {
+    "slug": "art",
+    "title": "Art"
+  },
+  "generated": {
+    "model": "claude-sonnet-5-5",
+    "reviewedByHuman": false
+  },
+  "courses": [
+    {
+      "id": "prek-art",
+      "title": "Art & pretend",
+      "summary": "Making, building and pretending.",
+      "icon": "🎨",
+      "color": "#9b3fc4",
+      "chapters": [
+        "prek-art-ch3",
+        "prek-art-ch4",
+        "prek-art-ch5"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "id": "prek-art-ch3",
+      "title": "Around 3",
+      "stage": 3,
+      "lessons": [
+        "prek-create-paint-l",
+        "prek-create-pretend-l"
+      ]
+    },
+    {
+      "id": "prek-art-ch4",
+      "title": "Around 4",
+      "stage": 4,
+      "lessons": [
+        "prek-create-build-l",
+        "prek-create-role-l"
+      ]
+    },
+    {
+      "id": "prek-art-ch5",
+      "title": "Ready for K",
+      "stage": 5,
+      "lessons": [
+        "prek-create-create-l"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "prek-create-paint-l",
+      "title": "Explores paint and materials",
+      "teaches": [
+        "prek-create-paint"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-paint-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Finger paint, stamp with vegetables, glue leaves. Enjoy the process, not the result.",
+            "materials": "Washable paint, paper, glue",
+            "checklist": [
+              "Tries new materials",
+              "Keeps at it for a while"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-pretend-l",
+      "title": "Plays pretend",
+      "teaches": [
+        "prek-create-pretend"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-pretend-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Have a tea party or feed a doll. Follow their lead.",
+            "materials": "Toy dishes, dolls, boxes",
+            "checklist": [
+              "Uses one thing as another, such as a block phone"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-build-l",
+      "title": "Builds with a plan",
+      "teaches": [
+        "prek-create-build"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-build-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "'What will you make?' Then build with blocks or boxes and photograph it.",
+            "materials": "Blocks, cardboard boxes",
+            "checklist": [
+              "Says what they're building",
+              "Sticks with it"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-role-l",
+      "title": "Takes on a role",
+      "teaches": [
+        "prek-create-role"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-role-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Play shop, doctor or bus driver with simple props. Swap roles.",
+            "materials": "Dress-up bits",
+            "checklist": [
+              "Stays in character",
+              "Plays along with another person's idea"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prek-create-create-l",
+      "title": "Makes something and tells about it",
+      "teaches": [
+        "prek-create-create"
+      ],
+      "blocks": [
+        {
+          "id": "prek-create-create-b",
+          "type": "offlineTask",
+          "typeVersion": 1,
+          "required": true,
+          "points": 0,
+          "data": {
+            "instructions": "Offer a box of scraps: 'Make anything.' Then host an art show where they explain it.",
+            "materials": "Scraps, tape, glue",
+            "checklist": [
+              "Plans and finishes a piece",
+              "Explains their choices"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "prek-create-paint",
+      "title": "Explores paint and materials",
+      "icon": "🖌️",
+      "requires": []
+    },
+    {
+      "id": "prek-create-pretend",
+      "title": "Plays pretend",
+      "icon": "🫖",
+      "requires": []
+    },
+    {
+      "id": "prek-create-build",
+      "title": "Builds with a plan",
+      "icon": "🧱",
+      "requires": [
+        "prek-create-pretend"
+      ]
+    },
+    {
+      "id": "prek-create-role",
+      "title": "Takes on a role",
+      "icon": "🦸",
+      "requires": [
+        "prek-create-pretend"
+      ]
+    },
+    {
+      "id": "prek-create-create",
+      "title": "Makes something and tells about it",
+      "icon": "🏰",
+      "requires": [
+        "prek-create-paint"
+      ]
+    }
+  ]
+}

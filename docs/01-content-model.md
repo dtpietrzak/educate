@@ -19,6 +19,15 @@ teach the same skill in different ways, and proof of it means the same thing.
 Two authors share a skill by using the same skill id, which in practice means importing a common
 skill package. Mapping between separate skill sets can be added later as its own document type.
 
+## Subjects in the app today
+
+The built-in curriculum is split into one file per subject, in [`curriculum/`](https://github.com/dtpietrzak/educate/tree/master/curriculum).
+A subject file is a normal curriculum document with a `subject` (`slug` and `title`), so it can be
+uploaded, edited, replaced or shared by itself. Prerequisites may name a skill in another subject by its
+skill id; a file on its own ignores a prerequisite it can't find. The app joins the files into one
+curriculum and tags each course with its subject. The format, stages, ids and how to contribute are in
+[curriculum/README.md](https://github.com/dtpietrzak/educate/blob/master/curriculum/README.md).
+
 ## Blocks
 
 A lesson is an ordered list of blocks. Blocks are the only extension point. "YouTube video with
